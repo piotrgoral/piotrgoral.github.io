@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit the Map, Select the Layers — Plato's Key</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --ink: #222220;
+    --muted: #6b6b66;
+    --line: #DEDED8;
+    --card: #F2F2EE;
+    --donor: #C8783A;    /* Donor LLM (warm amber) */
+    --recip: #4A78A8;    /* Recipient LLM (steel blue) */
+    --match: #3FAE5A;    /* Map sR / train split / success (emerald) */
+    --miss: #E06666;     /* Mismatch / failure (coral) */
+    --warn: #D9822B;     /* Scale s */
+    --val: #2C9A9A;      /* Validation split (teal) */
+    --red: #D64545;      /* mKNN / early layers */
+    --test: #6B50B8;     /* Test split (violet) */
+    --ease: cubic-bezier(.65, 0, .35, 1);
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  /* ---------- stage: fixed 1080x1080, scaled to fit ---------- */
+  .stage {
+    position: relative; width: 1080px; height: 1080px; flex: none;
+    background: var(--bg); overflow: hidden; transform-origin: center center;
+  }
+  .stage > * { position: absolute; }
+  .stage > :not(.docTitle) { translate: 0 40px; }
+
+  /* ---------- top chrome ---------- */
+  .docTitle {
+    left: 56px; right: 56px; top: 26px;
+    font-size: 23px; line-height: 1; font-weight: 700; letter-spacing: -.01em;
+  }
+  .docTitle span { color: var(--muted); font-weight: 500; }
+
+  .bars { left: 56px; right: 56px; top: 30px; display: flex; gap: 8px; }
+  .bar { flex: 1; height: 6px; border-radius: 3px; background: #E4E4DF; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 3px; }
+  .bar.done i { width: 100%; }
+  .bar.live i { animation: fill linear forwards; }
+  .bar.full i { width: 100%; animation: none; }
+  @keyframes fill { from { width: 0 } to { width: 100% } }
+  .bar:nth-child(n+2):nth-child(-n+5) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
+  .bar:nth-child(n+2):nth-child(-n+5) i { background: var(--match); }
+  .bar:nth-child(n+6) { background: color-mix(in srgb, var(--val) 22%, #E4E4DF); }
+  .bar:nth-child(n+6) i { background: var(--val); }
+
+  .header {
+    left: 56px; top: 56px; font: 600 18px/1 var(--mono);
+    letter-spacing: .06em; color: var(--muted); text-transform: uppercase;
+    transition: opacity .25s;
+  }
+  .header b { color: var(--ink); font-weight: 700; }
+  .header .g { color: var(--match); }
+  .header .v { color: var(--val); }
+
+  .question {
+    left: 56px; right: 56px; top: 88px;
+    font-size: 31px; line-height: 1.18; font-weight: 700; letter-spacing: -.02em;
+    white-space: nowrap;
+    transition: opacity .25s;
+  }
+  .question em { font-style: normal; color: var(--donor); }
+  .question em.b { color: var(--recip); }
+  .question em.g { color: var(--match); }
+  .question em.w { color: var(--warn); }
+  .question em.v { color: var(--val); }
+  .fading { opacity: 0 !important; }
+
+  /* ---------- Step 1: staging bar ---------- */
+  .prepChrome {
+    left: 0; top: 0; width: 1080px; height: 1080px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s ease;
+  }
+  .m-prep .prepChrome { opacity: 1; }
+  .prepPairBar {
+    position: absolute; left: 320px; top: 138px; width: 440px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .prepPairLine { width: 146px; border-top: 2.5px dashed #CBCBC2; position: relative; }
+  .prepPairTag {
+    position: absolute; left: 50%; top: -31px; transform: translateX(-50%);
+    font: 700 14.5px/1 var(--mono); letter-spacing: .02em;
+    color: var(--muted); white-space: nowrap;
+    background: var(--bg); padding: 0 8px;
+  }
+  .prepPairTag b { color: var(--ink); }
+  .prepPairTag .g { color: var(--match); }
+
+  /* ---------- Model columns (whole model; layer blocks appear from step 6) ---------- */
+  .modelCol {
+    top: 250px; width: 92px;
+    display: flex; flex-direction: column; gap: 6px;
+    opacity: 1; pointer-events: none;
+    transition: opacity .45s ease;
+  }
+  #donorCol { left: 40px; }
+  #recipCol { left: 948px; }
+  .m-fit .modelCol { opacity: 0; }
+
+  .stackTitle {
+    font: 700 13px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+    text-align: center; margin-bottom: 2px;
+  }
+  #donorCol .stackTitle { color: var(--donor); }
+  #recipCol .stackTitle { color: var(--recip); }
+
+  .modelShell {
+    position: relative;
+    padding: 8px; border-radius: 18px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 10px 24px rgba(0,0,0,.04);
+    display: flex; flex-direction: column; gap: 6px;
+    overflow: hidden;
+    transition: border-color .35s ease, box-shadow .35s ease;
+  }
+  #donorCol .modelShell { border-color: color-mix(in srgb, var(--donor) 45%, var(--line)); }
+  #recipCol .modelShell { border-color: color-mix(in srgb, var(--recip) 45%, var(--line)); }
+  #donorShell.is-pulsing { box-shadow: 0 0 0 4px color-mix(in srgb, var(--donor) 18%, transparent), 0 8px 20px rgba(0,0,0,.06); }
+  #recipShell.is-pulsing { box-shadow: 0 0 0 4px color-mix(in srgb, var(--recip) 18%, transparent), 0 8px 20px rgba(0,0,0,.06); }
+  .shellPulse {
+    position: absolute; left: 0; right: 0; top: -64px; height: 64px;
+    opacity: 0; pointer-events: none; z-index: 1;
+  }
+  #donorCol .shellPulse { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--donor) 32%, transparent), transparent); }
+  #recipCol .shellPulse { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--recip) 32%, transparent), transparent); }
+  .shellPulse.firing { animation: shellSweep .46s ease-out forwards; }
+  @keyframes shellSweep {
+    0%   { top: -64px; opacity: 0; }
+    20%  { opacity: 1; }
+    100% { top: 330px; opacity: 0; }
+  }
+  .shellFrozen {
+    font: 700 10.5px/1 var(--mono); padding: 4px 0; border-radius: 6px; text-align: center;
+    background: var(--card); border: 1px solid var(--line); color: var(--ink);
+  }
+
+  .lBlock {
+    position: relative;
+    height: 88px; border-radius: 11px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    opacity: 0; transform: scale(.92);
+    transition: opacity .45s ease, transform .3s var(--ease),
+                background-color .2s, border-color .2s, color .2s, box-shadow .2s;
+  }
+  .m-val1 .lBlock, .m-val2 .lBlock, .m-sweep .lBlock, .m-final .lBlock { opacity: 1; transform: none; }
+  .lBlock .lTag { font: 700 15.5px/1 var(--mono); }
+  .lBlock .lSub { font: 600 9.5px/1 var(--mono); opacity: .62; text-transform: uppercase; letter-spacing: .02em; }
+  #donorCol .lBlock.active {
+    background: var(--donor); border-color: var(--donor); color: #fff;
+    transform: scale(1.06); box-shadow: 0 6px 14px color-mix(in srgb, var(--donor) 28%, transparent);
+  }
+  #recipCol .lBlock.active {
+    background: var(--recip); border-color: var(--recip); color: #fff;
+    transform: scale(1.06); box-shadow: 0 6px 14px color-mix(in srgb, var(--recip) 28%, transparent);
+  }
+  .m-final .lBlock:not(.best) { opacity: .4; }
+  .lBlock.best {
+    background: var(--match) !important; border-color: var(--match) !important; color: #fff !important;
+    transform: scale(1.08); box-shadow: 0 8px 18px color-mix(in srgb, var(--match) 30%, transparent);
+  }
+
+  /* ---------- Key-space boxes (steps 1–5) ---------- */
+  .spaceBox {
+    border-radius: 22px; background: #FFFFFF;
+    border: 2px solid var(--line);
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 12px 30px rgba(0,0,0,.05);
+    transition: left .7s var(--ease), top .7s var(--ease), width .7s var(--ease), height .7s var(--ease),
+                opacity .45s ease, border-color .35s ease;
+  }
+  #boxA { left: 146px; top: 226px; width: 344px; height: 420px; border-color: color-mix(in srgb, var(--donor) 40%, var(--line)); }
+  #boxB { left: 590px; top: 226px; width: 344px; height: 420px; border-color: color-mix(in srgb, var(--recip) 40%, var(--line)); }
+
+  .m-fit #boxA {
+    left: 56px; top: 214px; width: 568px; height: 438px;
+    border-color: color-mix(in srgb, var(--match) 55%, var(--line));
+  }
+  .m-fit #boxB {
+    left: 56px; top: 214px; width: 568px; height: 438px;
+    opacity: 0; pointer-events: none;
+    transition: left .7s var(--ease), top .7s var(--ease), width .7s var(--ease), height .7s var(--ease),
+                opacity .35s ease .4s, border-color .35s ease;
+  }
+  .m-val1 .spaceBox, .m-val2 .spaceBox, .m-sweep .spaceBox, .m-final .spaceBox { opacity: 0; pointer-events: none; }
+
+  .spaceGrid {
+    position: absolute; inset: 0; border-radius: 20px; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(0,0,0,.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0,0,0,.032) 1px, transparent 1px);
+    background-size: 38px 38px;
+  }
+  #boxB .spaceGrid { background-size: 32px 32px; }
+  .spaceLabel {
+    position: absolute; left: 0; right: 0; top: -35px;
+    display: flex; align-items: center; justify-content: space-between;
+    font: 700 15px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .spaceLabel .dimTag {
+    display: inline-block; vertical-align: 1px;
+    font-size: 12.5px; font-weight: 700; text-transform: none; letter-spacing: 0;
+    color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    padding: 3px 8px; border-radius: 6px; margin-left: 8px;
+  }
+  #boxA .spaceLabel { color: var(--donor); }
+  #boxB .spaceLabel { color: var(--recip); }
+  .m-fit #boxA .spaceLabel { color: var(--match); }
+  .m-fit #boxB .spaceLabel { opacity: 0; }
+
+  /* ---------- Steps 3–5: how R and s are obtained ---------- */
+  .svdPanel {
+    left: 652px; top: 214px; width: 372px; height: 438px;
+    border-radius: 22px; background: #FFFFFF;
+    border: 2px solid color-mix(in srgb, var(--match) 50%, var(--line));
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 12px 30px rgba(0,0,0,.05);
+    padding: 18px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    opacity: 0; transform: translateX(22px); pointer-events: none;
+    transition: opacity .45s ease, transform .55s var(--ease);
+  }
+  .m-fit .svdPanel { opacity: 1; transform: none; }
+  .svdTop {
+    display: flex; align-items: center; justify-content: space-between;
+    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em;
+    color: var(--match);
+  }
+  .svdBadge {
+    font: 700 11px/1 var(--mono); padding: 4px 8px; border-radius: 6px;
+    background: color-mix(in srgb, var(--match) 12%, #fff);
+    border: 1px solid color-mix(in srgb, var(--match) 40%, var(--line));
+    color: var(--match); text-transform: none; letter-spacing: 0;
+  }
+  .svdStep {
+    border-radius: 13px; background: var(--card); border: 1.5px solid var(--line);
+    padding: 10px 14px;
+    transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease, opacity .3s ease;
+  }
+  .svdStep.is-done { opacity: .62; }
+  .svdStep.is-active {
+    border-color: var(--match);
+    background: color-mix(in srgb, var(--match) 8%, #fff);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--match) 15%, transparent);
+  }
+  .svdStep.is-scale {
+    border-color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 8%, #fff);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 15%, transparent);
+  }
+  .svdNum {
+    font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin-bottom: 5px;
+  }
+  .svdMath { font: 700 15.5px/1.3 var(--mono); color: var(--ink); }
+  .svdMath b.a { color: var(--donor); }
+  .svdMath b.b { color: var(--recip); }
+  .svdMath b.g { color: var(--match); }
+  .svdMath b.w { color: var(--warn); }
+  .svdSub { font: 500 12.5px/1.3 Inter, sans-serif; color: var(--muted); margin-top: 4px; }
+  .svdArrow { text-align: center; font: 700 14px/1 var(--mono); color: var(--muted); }
+
+  /* ---------- Shared centre panel (steps 6–9) ---------- */
+  .midPanel {
+    left: 160px; top: 214px; width: 760px; height: 438px;
+    border-radius: 22px; background: #FFFFFF;
+    border: 2px solid color-mix(in srgb, var(--val) 45%, var(--line));
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 12px 30px rgba(0,0,0,.05);
+    opacity: 0; transform: translateY(14px); pointer-events: none;
+    transition: opacity .45s ease, transform .55s var(--ease);
+  }
+  .m-val1 #valPanel, .m-val2 #vcPanel, .m-sweep #heatPanel, .m-final #heatPanel { opacity: 1; transform: none; }
+  .pHead {
+    position: absolute; left: 0; right: 0; top: 18px; text-align: center;
+    font: 700 13.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--val);
+  }
+  .pHead .a { color: var(--donor); } .pHead .b { color: var(--recip); }
+
+  /* ---------- Step 6: one validation swap ---------- */
+  .vpBox {
+    position: absolute; width: 220px; border-radius: 14px;
+    background: #fff; border: 2px solid var(--line);
+    padding: 10px 12px; text-align: center;
+    transition: opacity .35s ease, border-color .3s ease, background-color .3s ease, box-shadow .3s ease, transform .3s var(--ease);
+  }
+  .vpL { left: 24px; } .vpR { right: 24px; }
+  .vpLbl { font: 700 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .vpText { font: 600 16px/1.25 Inter, sans-serif; margin-top: 7px; color: var(--ink); white-space: nowrap; }
+  .vpText b.a { color: var(--donor); } .vpText b.b { color: var(--recip); }
+  #vpDonorPrompt, #vpRecipPrompt { top: 52px; }
+  #vpDonorPrompt { border-color: color-mix(in srgb, var(--donor) 45%, var(--line)); }
+  #vpRecipPrompt { border-color: color-mix(in srgb, var(--recip) 45%, var(--line)); }
+
+  .vpKey { top: 160px; height: 84px; opacity: 0; transform: scale(.92); display: flex; flex-direction: column; justify-content: center; }
+  .vpKey.on { opacity: 1; transform: none; }
+  .vpKey .kBig { font: 800 22px/1 var(--mono); }
+  .vpKey .kSub { font: 600 12px/1.25 Inter, sans-serif; color: var(--muted); margin-top: 6px; }
+  #vpZA { border-color: var(--donor); background: color-mix(in srgb, var(--donor) 10%, #fff); }
+  #vpZA .kBig { color: var(--donor); }
+  #vpZB { border-color: var(--recip); background: color-mix(in srgb, var(--recip) 9%, #fff); }
+  #vpZB .kBig { color: var(--recip); }
+  #vpZB.swapped {
+    border-color: var(--match); background: color-mix(in srgb, var(--match) 12%, #fff);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--match) 18%, transparent);
+  }
+  #vpZB.swapped .kBig { color: #24783a; }
+
+  #vpMap {
+    left: 268px; width: 220px; top: 156px; height: 92px;
+    border-color: color-mix(in srgb, var(--match) 45%, var(--line));
+    opacity: .35; display: flex; flex-direction: column; justify-content: center;
+  }
+  #vpMap.on { opacity: 1; }
+  #vpMap.active {
+    border-color: var(--match);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--match) 18%, transparent), 0 10px 24px rgba(0,0,0,.08);
+    transform: scale(1.04);
+  }
+  #vpMap .vpLbl { color: var(--match); }
+  #vpMap .mMath { font: 700 14px/1.3 var(--mono); margin-top: 8px; color: var(--ink); white-space: nowrap; }
+  .mMath b.g { color: var(--match); } .mMath b.w { color: var(--warn); }
+  .mMath b.a { color: var(--donor); } .mMath b.b { color: var(--recip); }
+
+  .vpOut { top: 296px; height: 92px; display: flex; flex-direction: column; justify-content: center; background: #FAFAF7; }
+  .vpOut .oVal { font: 800 22px/1.2 Inter, sans-serif; color: var(--ink); margin-top: 7px; }
+  .vpOut .oVal s { color: var(--muted); font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--miss); margin-right: 6px; }
+  #vpRecipOut.is-flip { border-color: var(--match); background: color-mix(in srgb, var(--match) 9%, #fff); }
+  #vpRecipOut.is-flip .oVal { color: #24783a; }
+  #vpVerdict {
+    position: absolute; left: 268px; width: 220px; top: 312px; text-align: center;
+    font: 700 15px/1.35 Inter, sans-serif; color: #24783a;
+    opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s var(--ease);
+  }
+  #vpVerdict.on { opacity: 1; transform: none; }
+  #vpVerdict span { display: block; font: 600 12px/1.3 var(--mono); color: var(--muted); margin-top: 4px; }
+  .vpFoot {
+    position: absolute; left: 0; right: 0; bottom: 16px; text-align: center;
+    font: 500 13px/1.3 var(--mono); color: var(--muted);
+  }
+
+  /* ---------- Step 7: all validation swaps ---------- */
+  .vcHead {
+    position: absolute; left: 28px; right: 28px; top: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font: 700 13.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--val);
+  }
+  .vcHead .cnt { color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 16px; }
+  .vcHead .cnt b { color: var(--match); }
+  .vcGrid {
+    position: absolute; left: 28px; right: 28px; top: 58px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  }
+  .vChip {
+    border-radius: 12px; padding: 14px 6px; text-align: center;
+    background: var(--card); border: 2px solid transparent;
+    opacity: .4;
+    transition: background-color .22s, border-color .22s, transform .22s var(--ease), opacity .22s;
+  }
+  .vChip .vq { font: 600 12.5px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .vChip .vq .a { color: var(--donor); font-weight: 700; } .vChip .vq .b { color: var(--recip); font-weight: 700; }
+  .vChip .va { margin-top: 10px; font: 800 15px/1 Inter, sans-serif; color: transparent; white-space: nowrap; }
+  .vChip .vs { margin-top: 5px; font: 600 10.5px/1 var(--mono); color: transparent; text-transform: uppercase; letter-spacing: .03em; }
+  .vChip.active { opacity: 1; background: #fff; border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .vChip.hit  { opacity: 1; background: color-mix(in srgb, var(--match) 9%, #fff); border-color: color-mix(in srgb, var(--match) 60%, var(--line)); }
+  .vChip.miss { opacity: 1; background: #fff; border-color: color-mix(in srgb, var(--miss) 45%, var(--line)); }
+  .vChip.hit .va { color: #24783a; } .vChip.hit .vs { color: #24783a; }
+  .vChip.miss .va { color: #b03a3a; } .vChip.miss .vs { color: #b03a3a; }
+  .vcScore {
+    position: absolute; left: 28px; right: 28px; bottom: 22px; height: 110px;
+    border-radius: 16px; border: 2px solid var(--line); background: #FAFAF7;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+    transition: border-color .3s ease, background-color .3s ease;
+  }
+  .vcScore.on { border-color: var(--val); background: color-mix(in srgb, var(--val) 7%, #fff); }
+  .vcScore .sLbl { font: 700 13px/1.35 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .vcScore .sLbl b { color: var(--ink); }
+  .vcScore .sLbl .a { color: var(--donor); } .vcScore .sLbl .b { color: var(--recip); }
+  .vcScore .sVal { font: 800 52px/1 var(--mono); color: var(--muted); opacity: .35; transition: opacity .35s ease, color .35s ease; }
+  .vcScore.on .sVal { opacity: 1; color: var(--val); }
+
+  /* ---------- Steps 8–9: layer-pair heatmap ---------- */
+  #heatPanel { left: 190px; width: 700px; }
+  .hmGrid {
+    position: absolute; left: 28px; right: 28px; top: 50px;
+    display: grid; grid-template-columns: 104px repeat(3, 1fr); gap: 10px; align-items: center;
+  }
+  .hmCol, .hmRow { font: 700 14px/1.15 var(--mono); text-align: center; }
+  .hmCol { color: var(--recip); padding-bottom: 2px; }
+  .hmRow { color: var(--donor); text-align: right; padding-right: 8px; }
+  .hmRow small, .hmCol small { display: block; font: 600 10.5px/1.2 var(--mono); opacity: .7; }
+  .hmCorner { font: 600 12px/1.2 var(--mono); color: var(--muted); text-align: right; padding-right: 8px; }
+  .hmCorner .a { color: var(--donor); } .hmCorner .b { color: var(--recip); }
+  .hmCell {
+    position: relative;
+    height: 92px; border-radius: 13px; background: var(--card);
+    border: 2px solid transparent;
+    display: grid; place-items: center; align-content: center; gap: 4px;
+    font: 700 28px/1 var(--mono); color: transparent;
+    transition: background-color .2s, border-color .2s, transform .2s var(--ease), opacity .35s, box-shadow .2s, color .2s;
+  }
+  .hmCell.filled { color: var(--ink); }
+  .hmCell.active { border-color: var(--ink); transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,.12); z-index: 2; }
+  .hmCell.bestCell {
+    background: var(--match) !important; color: #fff !important; border-color: #2b8a42;
+    transform: scale(1.07); box-shadow: 0 10px 24px color-mix(in srgb, var(--match) 35%, transparent); z-index: 2;
+  }
+  .m-final .hmCell:not(.bestCell):not(.early) { opacity: .38; }
+  .m-final .hmCell.early:not(.bestCell):not(.mknn) { opacity: .75; border-color: color-mix(in srgb, var(--red) 70%, transparent); background: color-mix(in srgb, var(--red) 9%, #fff) !important; }
+  .m-final .hmCell.mknn { opacity: 1; color: #fff !important; border-color: #8f1f1f; background: #C62828 !important; transform: scale(1.07); box-shadow: 0 10px 24px color-mix(in srgb, var(--red) 40%, transparent); z-index: 2; }
+  .m-final .hmCol.early, .m-final .hmRow.early { color: var(--red); opacity: 1; }
+  .icSub b.mk { color: var(--red); font-weight: 800; }
+  .hmTag { font: 700 10.5px/1 var(--mono); white-space: nowrap; text-transform: uppercase; letter-spacing: .03em; color: rgba(255,255,255,.92); }
+  .hmFoot {
+    position: absolute; left: 0; right: 0; bottom: 16px; text-align: center;
+    font: 500 13px/1.3 var(--mono); color: var(--muted);
+  }
+
+  /* ---------- SVG overlays ---------- */
+  .underSvg, .overSvg { left: 0; top: 0; width: 1080px; height: 1080px; pointer-events: none; }
+  .underSvg { z-index: 3; }
+  .overSvg { z-index: 7; }
+  .drawCurve { stroke-dasharray: 900; stroke-dashoffset: 900; animation: drawCurveAnim .6s var(--ease) forwards; }
+  @keyframes drawCurveAnim { to { stroke-dashoffset: 0; } }
+  .fadeInSvg { opacity: 0; animation: fadeInSvg .45s ease forwards; }
+  @keyframes fadeInSvg { to { opacity: 1; } }
+
+  /* ---------- Key chips (morphing nodes) ---------- */
+  .nodeItem {
+    position: absolute; z-index: 5;
+    transform: translate(-50%, -50%);
+    transition: left .65s var(--ease), top .65s var(--ease),
+                transform .38s var(--ease), opacity .35s ease,
+                box-shadow .3s ease, border-color .3s ease, background-color .3s ease;
+    user-select: none;
+  }
+  .nodeItem.no-pos-trans { transition: transform .25s ease, opacity .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .keyNode {
+    padding: 6px 10px; border-radius: 10px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    font: 700 15px/1 var(--mono); color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    white-space: nowrap;
+  }
+  .keyNode.donor { border-color: color-mix(in srgb, var(--donor) 60%, var(--line)); background: color-mix(in srgb, var(--donor) 9%, #fff); }
+  .keyNode.recip { border-color: color-mix(in srgb, var(--recip) 60%, var(--line)); background: color-mix(in srgb, var(--recip) 8%, #fff); }
+  .nodeItem.is-hidden  { opacity: 0; transform: translate(-50%, -50%) scale(.72); pointer-events: none; transition: none; }
+  .nodeItem.is-fadeout { opacity: 0; transform: translate(-50%, -50%) scale(.82); pointer-events: none; }
+  .nodeItem.is-staged  { z-index: 9; transform: translate(-50%, -50%) scale(1.16); box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+  .nodeItem.is-inmodel { z-index: 9; transform: translate(-50%, -50%) scale(.62); opacity: .8; }
+  .nodeItem.fast-fly { transition: left .2s var(--ease), top .2s var(--ease), transform .18s var(--ease), opacity .16s ease; }
+  .no-trans, .no-trans * { transition: none !important; }
+
+  /* ---------- Bottom info band ---------- */
+  .infoBand { left: 56px; right: 56px; top: 690px; height: 196px; pointer-events: none; }
+  .infoCard {
+    position: absolute; inset: 0;
+    border-radius: 20px; background: #FFFFFF; border: 2px solid var(--line);
+    box-shadow: 0 2px 12px rgba(0,0,0,.045);
+    padding: 20px 30px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 11px;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .42s ease, transform .42s var(--ease);
+  }
+  .infoCard.on { opacity: 1; transform: none; }
+  .icKick { font: 700 14.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .icMain { font-size: 25px; line-height: 1.26; font-weight: 700; color: var(--ink); max-width: 900px; }
+  .icMain b.a { color: var(--donor); }
+  .icMain b.b { color: var(--recip); }
+  .icMain b.g { color: var(--match); }
+  .icMain b.w { color: var(--warn); }
+  .icMain b.v { color: var(--val); }
+  .icSub { font-size: 18px; color: var(--muted); line-height: 1.36; max-width: 880px; }
+  .icSub b { color: var(--ink); }
+  .icFormula {
+    font: 600 16.5px/1.2 var(--mono); color: var(--ink);
+    background: var(--card); border: 1px solid var(--line);
+    padding: 7px 14px; border-radius: 8px;
+  }
+  .icFormula b.g { color: var(--match); } .icFormula b.w { color: var(--warn); }
+  .icFormula b.a { color: var(--donor); } .icFormula b.b { color: var(--recip); }
+  .icFormula b.v { color: var(--val); }
+  .splitRow { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: nowrap; }
+  .spLbl { font: 700 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; margin: 0 2px 0 8px; }
+  .sp { font: 700 12.5px/1 var(--mono); padding: 5px 8px; border-radius: 6px; border: 1.5px solid; background: #fff; }
+  .sp.tr { color: #24783a; border-color: color-mix(in srgb, var(--match) 55%, var(--line)); background: color-mix(in srgb, var(--match) 8%, #fff); }
+  .sp.va { color: #1f7272; border-color: color-mix(in srgb, var(--val) 55%, var(--line)); background: color-mix(in srgb, var(--val) 8%, #fff); }
+  .sp.te { color: #523b98; border-color: color-mix(in srgb, var(--test) 55%, var(--line)); background: color-mix(in srgb, var(--test) 8%, #fff); }
+  .spLbl.tr { color: var(--match); } .spLbl.va { color: var(--val); } .spLbl.te { color: var(--test); }
+
+  /* Step 8 readout card */
+  .rdCard { flex-direction: row; justify-content: space-between; align-items: center; text-align: left; gap: 26px; padding: 20px 34px; }
+  .rdKick { font: 700 13px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .rdPair { font: 700 22px/1.3 var(--mono); color: var(--ink); margin-top: 8px; white-space: nowrap; }
+  .rdPair .a { color: var(--donor); } .rdPair .b { color: var(--recip); }
+  .rdList { display: flex; flex-direction: column; gap: 8px; width: 330px; }
+  .rdItem {
+    font: 600 15px/1.25 Inter, sans-serif; color: var(--muted);
+    padding: 8px 12px; border-radius: 9px; background: var(--card); border: 1.5px solid var(--line);
+    transition: border-color .2s, background-color .2s, color .2s;
+  }
+  .rdItem b.g { color: var(--match); } .rdItem b.v { color: var(--val); }
+  .rdItem.on { color: var(--ink); border-color: color-mix(in srgb, var(--val) 60%, var(--line)); background: color-mix(in srgb, var(--val) 7%, #fff); }
+  .rdRight { text-align: right; min-width: 150px; }
+  .rdScoreLbl { font: 700 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .rdScore { font: 800 50px/1 var(--mono); color: var(--val); margin-top: 8px; }
+
+  /* ---------- Bottom caption ---------- */
+  .cap {
+    left: 72px; right: 72px; top: 912px; text-align: center;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .4s ease, transform .4s var(--ease);
+  }
+  .cap.on { opacity: 1; transform: none; }
+  .cap .l3 { font-size: 19.5px; color: var(--muted); line-height: 1.32; }
+  .cap .l3 b { color: var(--ink); }
+
+  /* ---------- Playback controls (outside #stage) ---------- */
+  .controls {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #fff; border-top: 1px solid var(--line);
+    font: 500 14px/1 var(--mono); z-index: 20;
+  }
+  .controls button {
+    font: inherit; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer;
+  }
+  .controls button:hover { background: #E9E9E4; border-color: #c9c9c2; }
+  .controls .pos { min-width: 56px; text-align: center; color: var(--muted); }
+  .controls .hint { position: absolute; right: 16px; color: var(--muted); font-size: 12px; pointer-events: none; }
+  @media (max-width: 1000px) {
+    .controls { gap: 6px; }
+    .controls button { padding: 8px 10px; }
+    .controls .hint { display: none; }
+  }
+  .controls .speed { display: flex; align-items: center; gap: 8px; margin-left: 10px; color: var(--muted); }
+  .controls .speed input { width: 120px; accent-color: var(--ink); cursor: pointer; }
+  .controls .speed output { min-width: 44px; color: var(--ink); }
+  body.no-controls .controls { display: none; }
+</style>
+</head>
+<body>
+
+<div class="stage m-prep" id="stage">
+  <div class="docTitle">Plato's Key (2026) <span>· Fit the Map, Select the Layers</span></div>
+  <div class="bars" id="bars"></div>
+  <div class="header" id="header"><b>Step 1 of 9</b></div>
+  <div class="question" id="question"></div>
+
+  <!-- Step 1 staging bar -->
+  <div class="prepChrome">
+    <div class="prepPairBar">
+      <div class="prepPairLine"><div class="prepPairTag" id="prepPairTag"></div></div>
+    </div>
+  </div>
+
+  <!-- Frozen Donor / Recipient LLMs (layer blocks revealed from step 6) -->
+  <div class="modelCol" id="donorCol">
+    <div class="stackTitle">Donor<br>LLM A</div>
+    <div class="modelShell" id="donorShell">
+      <div class="shellPulse" id="donorPulse"></div>
+      <div class="shellFrozen">FROZEN</div>
+    </div>
+  </div>
+  <div class="modelCol" id="recipCol">
+    <div class="stackTitle">Recipient<br>LLM B</div>
+    <div class="modelShell" id="recipShell">
+      <div class="shellPulse" id="recipPulse"></div>
+      <div class="shellFrozen">FROZEN</div>
+    </div>
+  </div>
+
+  <!-- Key spaces -->
+  <div class="spaceBox" id="boxA">
+    <div class="spaceGrid"></div>
+    <div class="spaceLabel"><span id="boxATitle">Donor keys z<sub>A</sub><span class="dimTag">3584-D</span></span></div>
+  </div>
+  <div class="spaceBox" id="boxB">
+    <div class="spaceGrid"></div>
+    <div class="spaceLabel"><span>Recipient keys z<sub>B</sub><span class="dimTag">4096-D</span></span></div>
+  </div>
+
+  <!-- Steps 3–5: how R and s are obtained -->
+  <div class="svdPanel" id="svdPanel">
+    <div class="svdTop"><span>How R and s are obtained</span><span class="svdBadge">0 gradients</span></div>
+    <div class="svdStep" id="svdStep1">
+      <div class="svdNum">1 · Center both clouds</div>
+      <div class="svdMath"><b class="a">Z̃<sub>A</sub></b> = Z<sub>A</sub> − μ<sub>A</sub> &nbsp; <b class="b">Z̃<sub>B</sub></b> = Z<sub>B</sub> − μ<sub>B</sub></div>
+      <div class="svdSub">one key per column · training facts only</div>
+    </div>
+    <div class="svdArrow">↓</div>
+    <div class="svdStep" id="svdStep2">
+      <div class="svdNum">2 · Rotation (orthogonal Procrustes)</div>
+      <div class="svdMath"><b class="b">Z̃<sub>B</sub></b><b class="a">Z̃<sub>A</sub></b>ᵀ = UΣVᵀ ⇒ <b class="g">R = UVᵀ</b></div>
+      <div class="svdSub">one thin SVD · semi-orthogonal if widths differ</div>
+    </div>
+    <div class="svdArrow">↓</div>
+    <div class="svdStep" id="svdStep3">
+      <div class="svdNum">3 · One global scale</div>
+      <div class="svdMath"><b class="w">s</b> = ‖<b class="b">Z̃<sub>B</sub></b>‖<sub>F</sub> / ‖<b class="a">Z̃<sub>A</sub></b>‖<sub>F</sub></div>
+      <div class="svdSub">match the recipient's overall spread</div>
+    </div>
+  </div>
+
+  <!-- Step 6: one validation swap -->
+  <div class="midPanel" id="valPanel">
+    <div class="pHead">Validation fact · layer pair (<span class="a">ℓ<sub>A</sub> = Mid</span>, <span class="b">ℓ<sub>B</sub> = Mid</span>)</div>
+    <div class="vpBox vpL" id="vpDonorPrompt"><div class="vpLbl">Donor A reads</div><div class="vpText">The capital of <b class="a">France</b> is</div></div>
+    <div class="vpBox vpR" id="vpRecipPrompt"><div class="vpLbl">Recipient B reads</div><div class="vpText">The capital of <b class="b">Germany</b> is</div></div>
+    <div class="vpBox vpL vpKey" id="vpZA"><div class="kBig">z<sub>A</sub></div><div class="kSub">key of "France" at ℓ<sub>A</sub></div></div>
+    <div class="vpBox" id="vpMap"><div class="vpLbl">Map · fit on train facts</div><div class="mMath"><b class="b">ẑ</b> = μ<sub>B</sub> + <b class="w">s</b><b class="g">R</b>(<b class="a">z<sub>A</sub></b> − μ<sub>A</sub>)</div></div>
+    <div class="vpBox vpR vpKey" id="vpZB"><div class="kBig" id="vpZBBig">z<sub>B</sub></div><div class="kSub" id="vpZBSub">key of "Germany" at ℓ<sub>B</sub></div></div>
+    <div class="vpBox vpL vpOut" id="vpDonorOut"><div class="vpLbl">Donor answers</div><div class="oVal">Paris</div></div>
+    <div id="vpVerdict">✓ flipped to the donor's answer<span>counts as 1 transfer</span></div>
+    <div class="vpBox vpR vpOut" id="vpRecipOut"><div class="vpLbl" id="vpRecipOutLbl">Recipient answers</div><div class="oVal" id="vpRecipOutVal">Berlin</div></div>
+    <div class="vpFoot">no weights change · one hidden state at one layer is overwritten</div>
+  </div>
+
+  <!-- Step 7: all validation swaps -->
+  <div class="midPanel" id="vcPanel">
+    <div class="vcHead"><span>Validation swaps · donor subject → recipient prompt</span><span class="cnt" id="vcCount">0 / 0 flipped</span></div>
+    <div class="vcGrid" id="vcGrid"></div>
+    <div class="vcScore" id="vcScore">
+      <div class="sLbl">Validation transfer accuracy<br>for (<span class="a">ℓ<sub>A</sub> = Mid</span>, <span class="b">ℓ<sub>B</sub> = Mid</span>)</div>
+      <div class="sVal" id="vcScoreVal">—</div>
+    </div>
+  </div>
+
+  <!-- Steps 8–9: layer-pair heatmap -->
+  <div class="midPanel" id="heatPanel">
+    <div class="pHead">Validation transfer accuracy (%) per layer pair</div>
+    <div class="hmGrid" id="hmGrid">
+      <div class="hmCorner"><span class="a">ℓ<sub>A</sub></span> \ <span class="b">ℓ<sub>B</sub></span></div>
+    </div>
+    <div class="hmFoot">map R, s refit on train facts for every pair</div>
+  </div>
+
+  <svg class="underSvg" id="underSvg" viewBox="0 0 1080 1080"></svg>
+  <svg class="overSvg" id="overSvg" viewBox="0 0 1080 1080"></svg>
+
+  <!-- Bottom info band: one card per step -->
+  <div class="infoBand">
+    <div class="infoCard on" id="card1">
+      <div class="icKick">Collect · training facts</div>
+      <div class="icMain">Run each fact through the frozen <b class="a">Donor</b> &amp; <b class="b">Recipient</b>; its <b>key</b> = the hidden state at the <b>last subject token</b></div>
+      <div class="splitRow">
+        <span class="spLbl tr">train</span><span class="sp tr">Japan</span><span class="sp tr">Italy</span><span class="sp tr">Egypt</span><span class="sp tr">Spain</span><span class="sp tr">Peru</span><span class="sp tr">Kenya</span>
+        <span class="spLbl va">val</span><span class="sp va">France</span><span class="sp va">Germany</span><span class="sp va">Norway</span><span class="sp va">…</span>
+        <span class="spLbl te">test</span><span class="sp te">Sweden</span><span class="sp te">…</span>
+      </div>
+    </div>
+
+    <div class="infoCard" id="card2">
+      <div class="icKick">Fit · center</div>
+      <div class="icMain">Subtract each LLM's <b>mean key μ</b>, so both clouds sit around the origin</div>
+      <div class="icFormula"><b class="a">Z̃<sub>A</sub></b> = Z<sub>A</sub> − μ<sub>A</sub> &nbsp;&nbsp;&nbsp; <b class="b">Z̃<sub>B</sub></b> = Z<sub>B</sub> − μ<sub>B</sub></div>
+    </div>
+
+    <div class="infoCard" id="card3">
+      <div class="icKick">Fit · what we want</div>
+      <div class="icMain">Every training fact gives a <b class="a">donor</b> key and a <b class="b">recipient</b> key — find one map that brings <b>each pair</b> together</div>
+      <div class="icFormula"><b class="w">s</b> <b class="g">R</b> <b class="a">z̃<sub>A</sub></b> ≈ <b class="b">z̃<sub>B</sub></b> &nbsp; for every training fact</div>
+    </div>
+
+    <div class="infoCard" id="card4">
+      <div class="icKick">Fit · rotation</div>
+      <div class="icMain">One thin SVD gives the <b class="g">rotation R</b> that best lines up the pairs — closed form, no gradients</div>
+      <div class="icFormula"><b class="b">Z̃<sub>B</sub></b> <b class="a">Z̃<sub>A</sub></b>ᵀ = UΣVᵀ &nbsp;⇒&nbsp; <b class="g">R = UVᵀ</b></div>
+    </div>
+
+    <div class="infoCard" id="card5">
+      <div class="icKick">Fit · scale → map done</div>
+      <div class="icMain">One number <b class="w">s</b> matches the <b class="b">recipient's</b> overall spread</div>
+      <div class="icFormula"><b class="b">ẑ<sub>B</sub></b> = μ<sub>B</sub> + <b class="w">s</b> <b class="g">R</b> (<b class="a">z<sub>A</sub></b> − μ<sub>A</sub>) &nbsp;·&nbsp; <b class="w">s</b> = ‖Z̃<sub>B</sub>‖<sub>F</sub> / ‖Z̃<sub>A</sub>‖<sub>F</sub></div>
+    </div>
+
+    <div class="infoCard" id="card6">
+      <div class="icKick">Select · one validation swap</div>
+      <div class="icMain">Map the <b class="a">donor's "France"</b> key and write it over the <b class="b">recipient's "Germany"</b> key — success if the recipient now gives the <b class="a">donor's answer</b></div>
+    </div>
+
+    <div class="infoCard" id="card7">
+      <div class="icKick">Select · validation transfer accuracy</div>
+      <div class="icMain">Share of <b class="v">validation</b> swaps where the recipient gives the <b class="a">donor's answer</b></div>
+      <div class="icFormula">(ℓ<sub>A</sub>, ℓ<sub>B</sub>) = (Mid, Mid): &nbsp;4 / 10 = <b class="v">40%</b></div>
+    </div>
+
+    <div class="infoCard rdCard" id="card8">
+      <div>
+        <div class="rdKick" id="rdKick">Layer pair 1 / 9</div>
+        <div class="rdPair" id="rdPair">—</div>
+      </div>
+      <div class="rdList">
+        <div class="rdItem" id="rd1">① refit R, s on <b class="g">train</b> keys</div>
+        <div class="rdItem" id="rd2">② swap the <b class="v">validation</b> facts</div>
+        <div class="rdItem" id="rd3">③ count answers that flip</div>
+      </div>
+      <div class="rdRight">
+        <div class="rdScoreLbl">val transfer acc</div>
+        <div class="rdScore" id="rdScore">—</div>
+      </div>
+    </div>
+
+    <div class="infoCard" id="card9">
+      <div class="icKick">Select · swap layers</div>
+      <div class="icMain">Keep the pair with the best <b class="v">validation</b> accuracy: (<b class="a">ℓ<sub>A</sub></b>, <b class="b">ℓ<sub>B</sub></b>) = (<b class="g">Mid</b>, <b class="g">Mid</b>)</div>
+      <div class="icSub">Only now are the held-out <b>test</b> facts used — once — to report transfer accuracy.</div>
+      <div class="icSub" style="font-size:16px; max-width:940px; margin-top:-2px;"><b class="mk">Note: mKNN</b> peaks in the <b class="mk">early layers</b> (red), not where transfer works — probably the issues from the <b>Aristotelian view</b> / <b>back to Plato's cave</b>.</div>
+    </div>
+  </div>
+
+  <div class="cap on" id="cap"><div class="l3" id="capL3"></div></div>
+
+  <div id="nodesLayer" style="inset:0; pointer-events:none;"></div>
+</div>
+
+<div class="controls" id="controls">
+  <button id="prevBtn" title="Previous step (←)">◀ Prev</button>
+  <button id="stopBtn" title="Stop / play (space)">■ Stop</button>
+  <button id="nextBtn" title="Next step (→)">Next ▶</button>
+  <button id="replayBtn" title="Replay this step (R)">↻ Replay</button>
+  <span class="pos" id="pos"></span>
+  <label class="speed" title="Playback speed">speed <input type="range" id="speedIn" min="0.25" max="2" step="0.25" value="1"><output id="speedVal">1×</output></label>
+  <span class="hint">space · ← →</span>
+</div>
+
+<script>
+(() => {
+  // ---------------- Data ----------------
+  // Six training facts ("The capital of X is") that both LLMs recall.
+  const FACTS = ['Japan', 'Italy', 'Egypt', 'Spain', 'Peru', 'Kenya'];
+  const N = FACTS.length;
+
+  // Shared "platonic" layout (centered in code), in normalized box units
+  const P_RAW = [
+    [-0.34, -0.26], // Japan
+    [ 0.10, -0.34], // Italy
+    [ 0.36, -0.04], // Egypt
+    [-0.12,  0.02], // Spain
+    [-0.30,  0.32], // Peru
+    [ 0.26,  0.34], // Kenya
+  ];
+  const meanRaw = P_RAW.reduce((m, p) => [m[0] + p[0] / N, m[1] + p[1] / N], [0, 0]);
+  const P = P_RAW.map(([x, y]) => [x - meanRaw[0], y - meanRaw[1]]);
+
+  // Recipient residual after the best rotation+scale (rotation is not exact)
+  const RES = [
+    [ 0.03, -0.105], [-0.03, 0.105], [ 0.02, 0.105],
+    [-0.03, -0.105], [ 0.03, -0.105], [-0.02, -0.105],
+  ];
+
+  const THETA_A = 172;          // donor cloud is rotated...
+  const SCALE_A = 0.74;         // ...and has a smaller spread
+  const MU_A = [0.38, 0.60];    // raw donor mean (box units) — visibly off-center
+  const MU_B = [0.60, 0.42];    // raw recipient mean
+
+  const LAYERS = [['Early', '~5% depth'], ['Mid', '~30% depth'], ['Late', '~90% depth']];
+  // Validation transfer accuracy (%) for (ℓA row, ℓB col)
+  const HEAT = [
+    [ 0, 10,  0],
+    [10, 40, 20],
+    [ 0, 10, 10],
+  ];
+  const BEST = [1, 1];
+
+  // Validation swaps: donor subject → recipient prompt, donor answer, recipient's own answer, flipped?
+  const VAL = [
+    ['France', 'Germany', 'Paris', 'Berlin', true],
+    ['Mexico', 'Chile', 'Mexico City', 'Santiago', false],
+    ['Norway', 'Greece', 'Oslo', 'Athens', true],
+    ['Poland', 'Cuba', 'Warsaw', 'Havana', false],
+    ['Ghana', 'Nepal', 'Accra', 'Kathmandu', false],
+    ['Germany', 'France', 'Berlin', 'Paris', true],
+    ['Chile', 'Mexico', 'Santiago', 'Mexico City', false],
+    ['Greece', 'Norway', 'Athens', 'Oslo', false],
+    ['Cuba', 'Poland', 'Havana', 'Warsaw', true],
+    ['Nepal', 'Ghana', 'Kathmandu', 'Accra', false],
+  ];
+
+  // One message per step: header group, question, caption
+  const STEPS = {
+    1: { grp: 'Collect keys', q: 'Collect <em>keys</em> from training facts <em class="b">both LLMs</em> recall',
+         cap: '8,800 facts · 16 relations (capitals, authors, …) · split <b>by subject</b> into train / val / test' },
+    2: { grp: '<span class="g">Fit the map</span>', q: 'Fit the map ①: <em class="g">center</em> each cloud on its mean',
+         cap: 'μ = the average key over the training facts — computed separately for each LLM' },
+    3: { grp: '<span class="g">Fit the map</span>', q: 'Fit the map ②: same facts, <em>different</em> coordinates',
+         cap: 'Toy 2-D picture — real keys have 1,536–5,120 dimensions, and the two widths can differ' },
+    4: { grp: '<span class="g">Fit the map</span>', q: 'Fit the map ③: one <em class="g">rotation R</em>',
+         cap: '"Rotation" also covers reflections and semi-orthogonal maps between different widths' },
+    5: { grp: '<span class="g">Fit the map</span>', q: 'Fit the map ④: one global <em class="w">scale s</em>',
+         cap: 'Fit once on <b>&lt; 5,000</b> training facts · fancier maps (ridge, MLP) win only <b>7%</b> of comparisons' },
+    6: { grp: '<span class="v">Select the layers</span>', q: 'Does the map work? Try one <em class="v">validation</em> fact',
+         cap: 'The keys above were read at one layer of each LLM — here (Mid, Mid)' },
+    7: { grp: '<span class="v">Select the layers</span>', q: 'Repeat on all <em class="v">validation</em> facts → accuracy',
+         cap: 'Validation facts only — <b>test facts stay untouched</b>' },
+    8: { grp: '<span class="v">Select the layers</span>', q: 'Repeat for <em class="v">every pair of layers</em>',
+         cap: 'Toy: 3 × 3 layer pairs — the paper sweeps layers across the depth of both LLMs' },
+    9: { grp: '<span class="v">Select the layers</span>', q: 'Keep the pair with the <em class="g">highest validation accuracy</em>',
+         cap: 'Paper: transfer peaks at <b>22–38%</b> of depth · median <b>test</b> transfer accuracy <b>41%</b> over 20 model pairs' },
+  };
+
+  // ---------------- Geometry ----------------
+  const BOX = {
+    A: { x: 146, y: 226, w: 344, h: 420 },
+    B: { x: 590, y: 226, w: 344, h: 420 },
+    M: { x: 56,  y: 214, w: 568, h: 438 },
+  };
+  const PADX = 0.11, PADY = 0.10;
+  function toStageXY(box, [nx, ny]) {
+    return [box.x + (PADX + nx * (1 - 2 * PADX)) * box.w, box.y + (PADY + ny * (1 - 2 * PADY)) * box.h];
+  }
+  function rot([x, y], deg) {
+    const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    return [x * c - y * s, x * s + y * c];
+  }
+  const donorRel = (i, deg, s) => { const [x, y] = rot(P[i], deg); return [x * s, y * s]; };
+  const recipRel = i => [P[i][0] + RES[i][0], P[i][1] + RES[i][1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+
+  function donorPos(mode, i, deg = THETA_A, s = SCALE_A) {
+    if (mode === 'raw')    return toStageXY(BOX.A, add(MU_A, donorRel(i, deg, s)));
+    if (mode === 'center') return toStageXY(BOX.A, add([0.5, 0.5], donorRel(i, deg, s)));
+    return toStageXY(BOX.M, add([0.5, 0.5], donorRel(i, deg, s)));
+  }
+  function recipPos(mode, i) {
+    if (mode === 'raw')    return toStageXY(BOX.B, add(MU_B, recipRel(i)));
+    if (mode === 'center') return toStageXY(BOX.B, add([0.5, 0.5], recipRel(i)));
+    return toStageXY(BOX.M, add([0.5, 0.5], recipRel(i)));
+  }
+
+  // ---------------- DOM ----------------
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const nodesLayer = $('nodesLayer');
+  const underSvg = $('underSvg');
+  const overSvg = $('overSvg');
+  const headerEl = $('header');
+  const qEl = $('question');
+  const capEl = $('cap');
+  const capL3 = $('capL3');
+  const prepPairTag = $('prepPairTag');
+  const cards = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => $('card' + i));
+
+  // Layer blocks in both model shells (hidden until step 6)
+  const donorBlocks = [], recipBlocks = [];
+  [['donorShell', donorBlocks], ['recipShell', recipBlocks]].forEach(([shellId, list]) => {
+    const shell = $(shellId);
+    LAYERS.forEach(([name, depth]) => {
+      const b = document.createElement('div');
+      b.className = 'lBlock';
+      b.innerHTML = `<span class="lTag">${name}</span><span class="lSub">${depth}</span>`;
+      shell.appendChild(b);
+      list.push(b);
+    });
+  });
+
+  // Key chips for the training facts
+  const donorNodes = [], recipNodes = [];
+  FACTS.forEach(name => {
+    const a = document.createElement('div');
+    a.className = 'nodeItem keyNode donor is-hidden';
+    a.textContent = name;
+    nodesLayer.appendChild(a);
+    donorNodes.push(a);
+    const b = document.createElement('div');
+    b.className = 'nodeItem keyNode recip is-hidden';
+    b.textContent = name;
+    nodesLayer.appendChild(b);
+    recipNodes.push(b);
+  });
+  const allNodes = [...donorNodes, ...recipNodes];
+
+  // Validation chips
+  const vcGrid = $('vcGrid');
+  const vChips = VAL.map(([a, b]) => {
+    const ch = document.createElement('div');
+    ch.className = 'vChip';
+    ch.innerHTML = `<div class="vq"><span class="a">${a}</span> → <span class="b">${b}</span></div><div class="va">…</div><div class="vs">&nbsp;</div>`;
+    vcGrid.appendChild(ch);
+    return ch;
+  });
+
+  // Heatmap
+  const hmGrid = $('hmGrid');
+  LAYERS.forEach(([name, depth]) => {
+    const c = document.createElement('div');
+    c.className = 'hmCol' + (hmGrid.querySelectorAll('.hmCol').length === 0 ? ' early' : '');
+    c.innerHTML = `${name}<small>${depth}</small>`;
+    hmGrid.appendChild(c);
+  });
+  const hmCells = LAYERS.map(() => []);
+  const hmRows = [];
+  LAYERS.forEach(([name, depth], r) => {
+    const rl = document.createElement('div');
+    rl.className = 'hmRow' + (r === 0 ? ' early' : '');
+    rl.innerHTML = `${name}<small>${depth}</small>`;
+    hmGrid.appendChild(rl);
+    hmRows.push(rl);
+    LAYERS.forEach((_, c) => {
+      const cell = document.createElement('div');
+      cell.className = 'hmCell' + (r === 0 || c === 0 ? ' early' : '');
+      cell.innerHTML = `<span>${HEAT[r][c]}%</span>`;
+      hmGrid.appendChild(cell);
+      hmCells[r][c] = cell;
+    });
+  });
+  const cellBg = v => `color-mix(in srgb, var(--val) ${Math.round(8 + (v / 40) * 60)}%, #F4F4F0)`;
+
+  // ---------------- Helpers ----------------
+  function swapHtml(el, html) {
+    if (el.dataset.html === html) return;
+    el.dataset.html = html;
+    el.classList.add('fading');
+    setTimeout(() => { el.innerHTML = html; el.classList.remove('fading'); }, 150);
+  }
+  function setCaption(html) {
+    if (capEl.dataset.html === html) return;
+    capEl.dataset.html = html;
+    capEl.classList.remove('on');
+    setTimeout(() => { capL3.innerHTML = html; if (html) capEl.classList.add('on'); }, 150);
+  }
+  function setStep(n) {
+    const m = STEPS[n];
+    swapHtml(headerEl, `<b>Step ${n} of 9</b> · ${m.grp}`);
+    swapHtml(qEl, m.q);
+    setCaption(m.cap);
+    cards.forEach((c, i) => c.classList.toggle('on', i === n - 1));
+  }
+  function setMode(mode) { stage.className = `stage m-${mode}`; }
+  function place(el, [x, y]) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+  function clearNodeClasses() {
+    allNodes.forEach(el => el.classList.remove('is-hidden', 'is-fadeout', 'is-staged', 'is-inmodel', 'fast-fly', 'no-pos-trans'));
+  }
+  function clearBlocks() {
+    [...donorBlocks, ...recipBlocks].forEach(b => b.classList.remove('active', 'best'));
+  }
+  function setSvd(states) {
+    ['svdStep1', 'svdStep2', 'svdStep3'].forEach((id, i) => {
+      const el = $(id);
+      el.classList.remove('is-active', 'is-done', 'is-scale');
+      if (states[i]) el.classList.add(states[i]);
+    });
+  }
+  function fireModelPulse() {
+    [['donorShell', 'donorPulse'], ['recipShell', 'recipPulse']].forEach(([s, p]) => {
+      const shell = $(s), pulse = $(p);
+      shell.classList.add('is-pulsing');
+      pulse.classList.remove('firing');
+      void pulse.offsetWidth;
+      pulse.classList.add('firing');
+      timers.push(later(() => shell.classList.remove('is-pulsing'), 360));
+    });
+  }
+  // Element box in stage-local SVG coordinates (both SVGs share the stage's 40px translate)
+  function rectOf(el) {
+    const sr = stage.getBoundingClientRect();
+    const sc = sr.width / 1080;
+    const r = el.getBoundingClientRect();
+    const l = (r.left - sr.left) / sc, t = (r.top - sr.top) / sc - 40;
+    const w = r.width / sc, h = r.height / sc;
+    return { l, t, r: l + w, b: t + h, cx: l + w / 2, cy: t + h / 2 };
+  }
+  const MARKERS = `
+    <defs>
+      <marker id="ar-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3FAE5A"/></marker>
+      <marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C8783A"/></marker>
+      <marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4A78A8"/></marker>
+      <marker id="ar-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D9822B"/></marker>
+    </defs>`;
+  const pill = (x, y, w, text, fill, stroke, color, fs = 12.5) =>
+    `<rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>` +
+    `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${fs}" font-weight="700" fill="${color}">${text}</text>`;
+  const hCurve = (x1, y1, x2, y2) => {
+    const dx = (x2 - x1) * 0.5;
+    return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+  };
+
+  // ---------------- rAF animation for the donor cloud ----------------
+  let raf = null;
+  function cancelAnim() { if (raf !== null) { cancelAnimationFrame(raf); raf = null; } }
+  function animateDonor(from, to, ms, onFrame, onDone) {
+    cancelAnim();
+    donorNodes.forEach(el => el.classList.add('no-pos-trans'));
+    const t0 = performance.now();
+    const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const tick = now => {
+      const p = Math.min((now - t0) * speed / ms, 1), e = ease(p);
+      const deg = from.deg + (to.deg - from.deg) * e;
+      const s = from.s + (to.s - from.s) * e;
+      for (let i = 0; i < N; i++) place(donorNodes[i], donorPos('merged', i, deg, s));
+      if (onFrame) onFrame(deg, s);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else {
+        raf = null;
+        donorNodes.forEach(el => el.classList.remove('no-pos-trans'));
+        if (onDone) onDone();
+      }
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
+  // ---------------- Step 1: collect keys through the whole model ----------------
+  function applyPrep(itemIdx, phase) {
+    const quick = itemIdx >= 2;
+    clearNodeClasses();
+    if (phase === 'done') prepPairTag.innerHTML = `<b>6</b> training facts · <span class="g">both LLMs answer them correctly</span>`;
+    else prepPairTag.innerHTML = `"The capital of <b>${FACTS[itemIdx]}</b> is" · train <b>${itemIdx + 1} / 6</b>`;
+
+    for (let i = 0; i < N; i++) {
+      const a = donorNodes[i], b = recipNodes[i];
+      if (quick && i === itemIdx) { a.classList.add('fast-fly'); b.classList.add('fast-fly'); }
+      const landed = phase === 'done' || i < itemIdx || (i === itemIdx && phase === 'land');
+      if (landed) {
+        place(a, donorPos('raw', i));
+        place(b, recipPos('raw', i));
+      } else if (i === itemIdx && phase === 'stage') {
+        place(a, [408, 168]); place(b, [672, 168]);
+        a.classList.add('is-staged'); b.classList.add('is-staged');
+      } else if (i === itemIdx && phase === 'in') {
+        place(a, [86, 326]); place(b, [994, 326]);
+        a.classList.add('is-inmodel'); b.classList.add('is-inmodel');
+      } else if (i === itemIdx && phase === 'out') {
+        place(a, [86, 594]); place(b, [994, 594]);
+        a.classList.add('is-inmodel'); b.classList.add('is-inmodel');
+      } else {
+        place(a, [408, 168]); place(b, [672, 168]);
+        a.classList.add('is-hidden'); b.classList.add('is-hidden');
+      }
+    }
+    if (phase === 'in') fireModelPulse();
+  }
+
+  // ---------------- Step 2: centering ----------------
+  function renderCenterSvg(phase) {
+    let under = MARKERS, over = '';
+    [['A', MU_A, '#C8783A', 'ar-amber'], ['B', MU_B, '#4A78A8', 'ar-blue']].forEach(([k, mu, col, mk]) => {
+      const bx = BOX[k];
+      const [cx, cy] = toStageXY(bx, [0.5, 0.5]);
+      const [mx, my] = phase === 'mu' ? toStageXY(bx, mu) : [cx, cy];
+      const sub = k === 'A' ? 'A' : 'B';
+      // origin axes
+      under += `<g class="fadeInSvg">`;
+      under += `<line x1="${bx.x + 14}" y1="${cy}" x2="${bx.x + bx.w - 14}" y2="${cy}" stroke="#B9B9B1" stroke-width="1.6" stroke-dasharray="3 5"/>`;
+      under += `<line x1="${cx}" y1="${bx.y + 14}" x2="${cx}" y2="${bx.y + bx.h - 14}" stroke="#B9B9B1" stroke-width="1.6" stroke-dasharray="3 5"/>`;
+      under += `<text x="${cx + 8}" y="${bx.y + 30}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#8f8f87">origin 0</text>`;
+      under += `</g>`;
+      if (phase === 'mu') {
+        over += `<g class="fadeInSvg">`;
+        over += `<path class="drawCurve" style="animation-delay:.5s" d="M ${mx} ${my} L ${cx} ${cy}" stroke="${col}" stroke-width="3" stroke-dasharray="6 5" fill="none" marker-end="url(#${mk})"/>`;
+        over += `<circle cx="${mx}" cy="${my}" r="8" fill="${col}" stroke="#fff" stroke-width="3"/>`;
+        over += pill(mx, my + 26, 92, `mean μ_${sub}`, '#FFFFFF', col, col, 12.5);
+        over += pill(cx, bx.y + bx.h - 24, 190, `subtract μ_${sub}: move to 0`, '#FAFAF7', '#D5D5CE', col, 12);
+        over += `</g>`;
+      } else {
+        over += `<g class="fadeInSvg" style="animation-delay:.45s">`;
+        over += `<circle cx="${cx}" cy="${cy}" r="8" fill="${col}" stroke="#fff" stroke-width="3"/>`;
+        over += pill(cx, bx.y + bx.h - 24, 160, `centered: mean = 0`, '#EEF8F0', '#3FAE5A', '#24783a', 12);
+        over += `</g>`;
+      }
+    });
+    underSvg.innerHTML = under;
+    overSvg.innerHTML = MARKERS + over;
+  }
+
+  // ---------------- Steps 3–5: merged space with pair lines ----------------
+  // underSvg holds a static decor group + a live group redrawn each animation frame.
+  function setFitSvg(decor) {
+    underSvg.innerHTML = MARKERS + `<g id="fitDecor">${decor}</g><g id="fitLive"></g>`;
+  }
+  function spreadRadius(s) {
+    const r = Math.sqrt(P.reduce((m, [x, y]) => m + x * x + y * y, 0) / N) * s;
+    return [r * (1 - 2 * PADX) * BOX.M.w, r * (1 - 2 * PADY) * BOX.M.h];
+  }
+  function drawLive(deg, s, opts = {}) {
+    const g = $('fitLive');
+    if (!g) return;
+    let html = '';
+    const [cx, cy] = toStageXY(BOX.M, [0.5, 0.5]);
+    if (opts.ring) {
+      const [ax, ay] = spreadRadius(s);
+      html += `<ellipse cx="${cx}" cy="${cy}" rx="${ax}" ry="${ay}" fill="none" stroke="#C8783A" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>`;
+    }
+    for (let i = 0; i < N; i++) {
+      const [dx, dy] = donorPos('merged', i, deg, s);
+      const [rx, ry] = recipPos('merged', i);
+      html += `<line x1="${dx}" y1="${dy}" x2="${rx}" y2="${ry}" stroke="${opts.color || '#E06666'}" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>`;
+    }
+    g.innerHTML = html;
+  }
+  function originCross() {
+    const [cx, cy] = toStageXY(BOX.M, [0.5, 0.5]);
+    return `<line x1="${cx - 12}" y1="${cy}" x2="${cx + 12}" y2="${cy}" stroke="#B5B5AD" stroke-width="2"/>` +
+           `<line x1="${cx}" y1="${cy - 12}" x2="${cx}" y2="${cy + 12}" stroke="#B5B5AD" stroke-width="2"/>`;
+  }
+
+  // ---------------- Step 6: one validation swap ----------------
+  function renderVal(ph) {
+    $('vpZA').classList.toggle('on', ph >= 1);
+    $('vpZB').classList.toggle('on', ph >= 1);
+    $('vpMap').classList.toggle('on', ph >= 2);
+    $('vpMap').classList.toggle('active', ph === 2 || ph === 3);
+    const swapped = ph >= 3;
+    $('vpZB').classList.toggle('swapped', swapped);
+    $('vpZBBig').innerHTML = swapped ? 'ẑ<sub>B</sub>' : 'z<sub>B</sub>';
+    $('vpZBSub').innerHTML = swapped ? `mapped "France" key, written in` : `key of "Germany" at ℓ<sub>B</sub>`;
+    $('vpRecipOut').classList.toggle('is-flip', ph >= 4);
+    $('vpRecipOutLbl').textContent = ph >= 4 ? 'Recipient now answers' : 'Recipient answers';
+    $('vpRecipOutVal').innerHTML = ph >= 4 ? '<s>Berlin</s>Paris ✓' : 'Berlin';
+    $('vpVerdict').classList.toggle('on', ph >= 4);
+
+    let html = MARKERS;
+    const anim = p => (ph === p ? 'class="drawCurve"' : '');
+    if (ph >= 1) {
+      const db = rectOf(donorBlocks[1]), rb = rectOf(recipBlocks[1]);
+      const za = rectOf($('vpZA')), zb = rectOf($('vpZB'));
+      html += `<path ${anim(1)} d="${hCurve(db.r + 3, db.cy, za.l - 7, za.cy)}" fill="none" stroke="#C8783A" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ar-amber)"/>`;
+      if (ph < 3) {
+        html += `<path ${anim(1)} d="${hCurve(rb.l - 3, rb.cy, zb.r + 7, zb.cy)}" fill="none" stroke="#4A78A8" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ar-blue)"/>`;
+      }
+      if (ph >= 2) {
+        const mp = rectOf($('vpMap'));
+        html += `<path ${anim(2)} d="M ${za.r + 3} ${za.cy} L ${mp.l - 7} ${mp.cy}" fill="none" stroke="#C8783A" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ar-amber)"/>`;
+        if (ph >= 3) {
+          html += `<path ${anim(3)} d="M ${mp.r + 3} ${mp.cy} L ${zb.l - 7} ${zb.cy}" fill="none" stroke="#3FAE5A" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ar-green)"/>`;
+          html += `<path ${anim(3)} d="${hCurve(zb.r + 3, zb.cy, rb.l - 7, rb.cy)}" fill="none" stroke="#3FAE5A" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ar-green)"/>`;
+        }
+      }
+    }
+    overSvg.innerHTML = html;
+  }
+
+  // ---------------- Step 7: all validation swaps ----------------
+  function renderValChips(k) {
+    let hits = 0;
+    vChips.forEach((ch, i) => {
+      ch.classList.remove('active', 'hit', 'miss');
+      const [, , dAns, rAns, ok] = VAL[i];
+      const va = ch.querySelector('.va'), vs = ch.querySelector('.vs');
+      if (i < k) {
+        ch.classList.add(ok ? 'hit' : 'miss');
+        if (ok) hits++;
+        va.textContent = ok ? `${dAns} ✓` : `${rAns} ✗`;
+        vs.textContent = ok ? "donor's answer" : 'kept its own';
+      } else if (i === k) {
+        ch.classList.add('active');
+        va.textContent = '…';
+        vs.innerHTML = '&nbsp;';
+      } else {
+        va.textContent = '…';
+        vs.innerHTML = '&nbsp;';
+      }
+    });
+    const done = Math.min(k, VAL.length);
+    $('vcCount').innerHTML = `<b>${hits}</b> / ${done} flipped`;
+    const final = done === VAL.length;
+    $('vcScore').classList.toggle('on', final);
+    $('vcScoreVal').textContent = final ? `${Math.round(100 * hits / done)}%` : '—';
+  }
+
+  // ---------------- Steps 8–9: layer sweep ----------------
+  function renderSweep(k, p) {
+    clearBlocks();
+    const r = Math.floor(k / 3), c = k % 3;
+    hmCells.flat().forEach((cell, idx) => {
+      cell.classList.remove('active', 'bestCell', 'mknn');
+      const tag = cell.querySelector('.hmTag');
+      if (tag) tag.remove();
+      const filled = idx < k || (idx === k && p >= 3);
+      cell.classList.toggle('filled', filled);
+      cell.style.background = filled ? cellBg(HEAT[Math.floor(idx / 3)][idx % 3]) : '';
+    });
+    hmCells[r][c].classList.add('active');
+    donorBlocks[r].classList.add('active');
+    recipBlocks[c].classList.add('active');
+    $('rdKick').textContent = `Layer pair ${k + 1} / 9`;
+    $('rdPair').innerHTML = `<span class="a">ℓ<sub>A</sub> ${LAYERS[r][0]}</span> × <span class="b">ℓ<sub>B</sub> ${LAYERS[c][0]}</span>`;
+    [1, 2, 3].forEach(j => $('rd' + j).classList.toggle('on', p >= j));
+    $('rdScore').textContent = p >= 3 ? `${HEAT[r][c]}%` : '…';
+  }
+  function renderFinal() {
+    clearBlocks();
+    const [br, bc] = BEST;
+    hmCells.flat().forEach((cell, idx) => {
+      cell.classList.remove('active', 'bestCell', 'mknn');
+      const tag = cell.querySelector('.hmTag');
+      if (tag) tag.remove();
+      cell.classList.add('filled');
+      cell.style.background = cellBg(HEAT[Math.floor(idx / 3)][idx % 3]);
+    });
+    hmCells[0][0].classList.add('mknn');
+    hmCells[0][0].insertAdjacentHTML('beforeend', `<span class="hmTag">mKNN peak</span>`);
+    const best = hmCells[br][bc];
+    best.classList.add('bestCell');
+    best.insertAdjacentHTML('beforeend', `<span class="hmTag">best val</span>`);
+    donorBlocks[br].classList.add('best');
+    recipBlocks[bc].classList.add('best');
+    timers.push(later(() => {
+      const db = rectOf(donorBlocks[br]), rb = rectOf(recipBlocks[bc]);
+      const hp = rectOf($('heatPanel')), row = rectOf(hmRows[br]);
+      let html = MARKERS;
+      html += `<path class="drawCurve" d="${hCurve(db.r + 3, db.cy, hp.l - 6, row.cy)}" fill="none" stroke="#3FAE5A" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" opacity=".8"/>`;
+      html += `<path class="drawCurve" d="${hCurve(rb.l - 3, rb.cy, hp.r + 6, row.cy)}" fill="none" stroke="#3FAE5A" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" opacity=".8"/>`;
+      overSvg.innerHTML = html;
+    }, 350));
+  }
+
+  // ---------------- State machine ----------------
+  function applyState(name) {
+    cancelAnim();
+    const n = parseInt(name.slice(1), 10);
+    setStep(n);
+    if (n !== 2) overSvg.innerHTML = '';
+
+    if (n === 1) {
+      setMode('prep');
+      clearBlocks();
+      underSvg.innerHTML = '';
+      $('boxATitle').innerHTML = `Donor keys z<sub>A</sub><span class="dimTag">3584-D</span>`;
+      if (name === 's1_done') applyPrep(0, 'done');
+      else {
+        const [, i, phase] = name.split('_');
+        applyPrep(parseInt(i, 10), phase);
+      }
+      return;
+    }
+
+    if (n === 2) {
+      setMode('center');
+      clearBlocks();
+      clearNodeClasses();
+      $('boxATitle').innerHTML = `Donor keys z<sub>A</sub><span class="dimTag">3584-D</span>`;
+      const phase = name === 's2_mu' ? 'mu' : 'shift';
+      const mode = phase === 'mu' ? 'raw' : 'center';
+      for (let i = 0; i < N; i++) { place(donorNodes[i], donorPos(mode, i)); place(recipNodes[i], recipPos(mode, i)); }
+      renderCenterSvg(phase);
+      return;
+    }
+
+    if (n >= 3 && n <= 5) {
+      setMode('fit');
+      clearBlocks();
+      clearNodeClasses();
+      $('boxATitle').innerHTML = `Centered keys · both LLMs<span class="dimTag">shared origin</span>`;
+      for (let i = 0; i < N; i++) place(recipNodes[i], recipPos('merged', i));
+
+      if (n === 3) {
+        setSvd(['is-done', null, null]);
+        for (let i = 0; i < N; i++) place(donorNodes[i], donorPos('merged', i));
+        setFitSvg(originCross() +
+          `<g class="fadeInSvg" style="animation-delay:.7s">` +
+          pill(BOX.M.x + 150, BOX.M.y + BOX.M.h - 26, 250, 'same fact, different place', '#FFF3F3', '#E06666', '#C44242', 12.5) +
+          `</g>`);
+        // pair lines appear once the clouds have merged
+        const live = $('fitLive');
+        live.setAttribute('class', 'fadeInSvg');
+        live.setAttribute('style', 'animation-delay:.7s');
+        drawLive(THETA_A, SCALE_A);
+      } else if (n === 4) {
+        setSvd(['is-done', 'is-active', null]);
+        for (let i = 0; i < N; i++) place(donorNodes[i], donorPos('merged', i));
+        const [cx, cy] = toStageXY(BOX.M, [0.5, 0.5]);
+        const r = 150;
+        setFitSvg(originCross() +
+          `<g class="fadeInSvg"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#3FAE5A" stroke-width="2" stroke-dasharray="6 6" opacity="0.32"/>` +
+          `<path d="M ${cx + r * 0.72} ${cy - r * 0.69} A ${r} ${r} 0 0 0 ${cx - r * 0.55} ${cy - r * 0.83}" fill="none" stroke="#3FAE5A" stroke-width="3.2" stroke-linecap="round" marker-end="url(#ar-green)"/>` +
+          pill(cx, cy - r - 18, 128, 'rotate by R', '#EEF8F0', '#3FAE5A', '#24783a') + `</g>`);
+        drawLive(THETA_A, SCALE_A);
+        timers.push(later(() => {
+          animateDonor({ deg: THETA_A, s: SCALE_A }, { deg: 0, s: SCALE_A }, 1700, (d, s) => drawLive(d, s));
+        }, 500));
+      } else {
+        setSvd(['is-done', 'is-done', 'is-scale']);
+        const [cx, cy] = toStageXY(BOX.M, [0.5, 0.5]);
+        const [bx, by] = spreadRadius(1);
+        let decor = originCross() +
+          `<g class="fadeInSvg"><ellipse cx="${cx}" cy="${cy}" rx="${bx}" ry="${by}" fill="none" stroke="#4A78A8" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>` +
+          pill(BOX.M.x + BOX.M.w - 112, BOX.M.y + 26, 196, 'scale by s = ‖Z̃_B‖ / ‖Z̃_A‖', '#FFF7EC', '#D9822B', '#9a5210', 11.5) + `</g>`;
+        if (name === 's5_res') {
+          decor += `<g class="fadeInSvg">` + pill(BOX.M.x + 140, BOX.M.y + BOX.M.h - 26, 236, 'small residual — not exact', '#FFF3F3', '#E06666', '#C44242', 12) + `</g>`;
+          for (let i = 0; i < N; i++) place(donorNodes[i], donorPos('merged', i, 0, 1));
+          setFitSvg(decor);
+          drawLive(0, 1, { ring: true });
+        } else {
+          for (let i = 0; i < N; i++) place(donorNodes[i], donorPos('merged', i, 0, SCALE_A));
+          setFitSvg(decor);
+          drawLive(0, SCALE_A, { ring: true });
+          timers.push(later(() => {
+            animateDonor({ deg: 0, s: SCALE_A }, { deg: 0, s: 1 }, 1300, (d, s) => drawLive(d, s, { ring: true }));
+          }, 450));
+        }
+      }
+      return;
+    }
+
+    // Steps 6–9: keys space is gone, layers appear
+    clearNodeClasses();
+    allNodes.forEach(el => el.classList.add('is-fadeout'));
+    underSvg.innerHTML = '';
+
+    if (n === 6) {
+      setMode('val1');
+      clearBlocks();
+      donorBlocks[1].classList.add('active');
+      recipBlocks[1].classList.add('active');
+      renderVal(parseInt(name.split('_')[1], 10));
+    } else if (n === 7) {
+      setMode('val2');
+      clearBlocks();
+      donorBlocks[1].classList.add('active');
+      recipBlocks[1].classList.add('active');
+      renderValChips(parseInt(name.split('_')[1], 10));
+    } else if (n === 8) {
+      setMode('sweep');
+      const [, k, p] = name.split('_');
+      renderSweep(parseInt(k, 10), parseInt(p, 10));
+    } else if (n === 9) {
+      setMode('final');
+      renderFinal();
+    }
+  }
+
+  // ---------------- Timeline ----------------
+  const s1Steps = [
+    [0, 's1_0_stage'], [480, 's1_0_in'], [960, 's1_0_out'], [1440, 's1_0_land'],
+    [2000, 's1_1_stage'], [2480, 's1_1_in'], [2960, 's1_1_out'], [3440, 's1_1_land'],
+  ];
+  for (let i = 2; i < N; i++) {
+    const base = 4020 + (i - 2) * 480;
+    s1Steps.push([base, `s1_${i}_stage`], [base + 110, `s1_${i}_in`], [base + 220, `s1_${i}_out`], [base + 330, `s1_${i}_land`]);
+  }
+  s1Steps.push([6050, 's1_done']);
+
+  const s7Steps = [[0, 's7_0']];
+  for (let k = 1; k <= VAL.length; k++) s7Steps.push([500 + (k - 1) * 330, `s7_${k}`]);
+
+  const s8Steps = [
+    [0, 's8_0_1'], [450, 's8_0_2'], [900, 's8_0_3'],
+    [1500, 's8_1_1'], [1950, 's8_1_2'], [2400, 's8_1_3'],
+  ];
+  for (let k = 2; k < 9; k++) s8Steps.push([3000 + (k - 2) * 420, `s8_${k}_3`]);
+
+  const slides = [
+    { dur: 7000, steps: s1Steps },
+    { dur: 4400, steps: [[0, 's2_mu'], [1900, 's2_shift']] },
+    { dur: 3800, steps: [[0, 's3']] },
+    { dur: 4000, steps: [[0, 's4']] },
+    { dur: 4600, steps: [[0, 's5_scale'], [2300, 's5_res']] },
+    { dur: 6800, steps: [[0, 's6_0'], [1000, 's6_1'], [2100, 's6_2'], [3200, 's6_3'], [4400, 's6_4']] },
+    { dur: 5800, steps: s7Steps },
+    { dur: 7000, steps: s8Steps },
+    { dur: 6000, steps: [[0, 's9']] },
+  ];
+
+  const barsEl = $('bars');
+  const bars = slides.map(() => {
+    const b = document.createElement('div');
+    b.className = 'bar';
+    b.innerHTML = '<i></i>';
+    barsEl.appendChild(b);
+    return b;
+  });
+
+  const params = new URLSearchParams(location.search);
+  let running = !params.has('pause');
+  let idx = Math.min(Math.max((parseInt(params.get('slide'), 10) || 1) - 1, 0), slides.length - 1);
+  let timers = [];
+  let speed = Math.min(Math.max(parseFloat(params.get('speed')) || 1, 0.25), 2);
+  // Timeline clock runs at `speed`: step timers are scaled, CSS transitions/animations get playbackRate
+  function later(fn, ms) { return setTimeout(fn, ms / speed); }
+  (function syncRates() {
+    for (const a of document.getAnimations()) if (a.playbackRate !== speed) a.playbackRate = speed;
+    requestAnimationFrame(syncRates);
+  })();
+  let advance = null;
+  let startedAt = 0;
+  let elapsed = 0;
+
+  function play(i) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    clearTimeout(advance);
+    cancelAnim();
+    idx = i;
+    elapsed = 0;
+    startedAt = performance.now();
+    const slide = slides[i];
+    bars.forEach((b, j) => {
+      b.className = 'bar' + (j < i ? ' done' : '');
+      b.firstChild.style.animationDuration = '';
+      b.firstChild.style.animationPlayState = '';
+    });
+    const live = bars[i];
+    void live.offsetWidth;
+    live.classList.add('live');
+    live.firstChild.style.animationDuration = slide.dur + 'ms';
+    slide.steps.forEach(([t, name]) => timers.push(later(() => applyState(name), t)));
+    if (running) advance = later(next, slide.dur);
+    else live.className = 'bar full';
+    updateControls();
+  }
+
+  function setRunning(on) {
+    if (on === running) return;
+    running = on;
+    const live = bars[idx];
+    if (!on) {
+      clearTimeout(advance);
+      elapsed += (performance.now() - startedAt) * speed;
+      live.firstChild.style.animationPlayState = 'paused';
+    } else {
+      startedAt = performance.now();
+      if (live.classList.contains('full')) { play(idx); return; }
+      live.firstChild.style.animationPlayState = 'running';
+      advance = later(next, Math.max(slides[idx].dur - elapsed, 0));
+    }
+    updateControls();
+  }
+
+  const next = () => play((idx + 1) % slides.length);
+  const prev = () => play((idx - 1 + slides.length) % slides.length);
+
+  // ---------------- Controls, parent sync & scaling ----------------
+  const stopBtn = $('stopBtn');
+  const posEl = $('pos');
+  const ANIM_ID = 'pk-transfer';
+
+  function notifyParent() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'anim-state', id: ANIM_ID, index: idx, total: slides.length, running }, '*');
+    }
+  }
+  function updateControls() {
+    stopBtn.textContent = running ? '■ Stop' : '▶ Play';
+    posEl.textContent = `${idx + 1} / ${slides.length}`;
+    notifyParent();
+  }
+  $('prevBtn').onclick = prev;
+  $('nextBtn').onclick = next;
+  const replay = () => play(idx);
+  (document.getElementById('replayBtn')).onclick = replay;
+  const speedIn = document.getElementById('speedIn');
+  const speedVal = document.getElementById('speedVal');
+  function setSpeed(v) {
+    if (running && !bars[idx].classList.contains('full')) {
+      const now = performance.now();
+      elapsed += (now - startedAt) * speed;
+      startedAt = now;
+      clearTimeout(advance);
+      speed = v;
+      advance = later(next, Math.max(slides[idx].dur - elapsed, 0));
+    } else speed = v;
+    speedIn.value = v;
+    speedVal.textContent = v + '×';
+  }
+  speedIn.oninput = () => setSpeed(parseFloat(speedIn.value));
+  setSpeed(speed);
+  stopBtn.onclick = () => setRunning(!running);
+
+  addEventListener('keydown', e => {
+    if (window.parent && window.parent !== window && ['ArrowRight', 'ArrowLeft', 't', 'T', 'n', 'N'].includes(e.key)) {
+      e.preventDefault();
+      window.parent.postMessage({ type: 'anim-key', id: ANIM_ID, key: e.key, shiftKey: e.shiftKey }, '*');
+      return;
+    }
+    if (e.key === ' ') { e.preventDefault(); setRunning(!running); }
+    else if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'h' || e.key === 'H') { document.body.classList.toggle('no-controls'); fit(); }
+  });
+
+  addEventListener('message', e => {
+    const d = e.data;
+    if (!d || d.type !== 'anim-cmd') return;
+    if (d.action === 'goto') {
+      const target = Math.min(Math.max(Number(d.index) || 0, 0), slides.length - 1);
+      if (running) setRunning(false);
+      play(target);
+    } else if (d.action === 'toggle-play') {
+      setRunning(!running);
+    } else if (d.action === 'query') {
+      notifyParent();
+    }
+  });
+
+  if (params.has('rec')) document.body.classList.add('no-controls');
+
+  function fit() {
+    const ctl = document.body.classList.contains('no-controls') ? 0 : 56;
+    const h = innerHeight - ctl;
+    const s = Math.min(innerWidth / 1080, h / 1080);
+    stage.style.transform = `scale(${s})`;
+    stage.style.marginBottom = ctl + 'px';
+  }
+  addEventListener('resize', fit);
+  fit();
+
+  if (idx > 0) {
+    document.body.classList.add('no-trans');
+    applyState(slides[idx].steps[0][1]);
+    void stage.offsetWidth;
+    document.body.classList.remove('no-trans');
+  }
+  play(idx);
+})();
+</script>
+</body>
+</html>

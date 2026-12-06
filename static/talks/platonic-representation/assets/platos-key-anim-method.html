@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plato's Key · Figure 1 — Extract, Map, Swap</title>
+<!-- Extracted from https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key (Cheng, Liu, Yau, Ré). Adapted for deck step control (?pause). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-accent-light: #fff0ef; --color-accent: #b63629; --color-wash: #f6f6f6; --color-stroke: #eee;
+  --color-text-tertiary: #888; --color-text-secondary: #666; --color-text-primary: #212121; --color-text: #444;
+  --font-size-xxs: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: #fff; overflow: hidden;
+  font-family: DM Sans, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+  color: var(--color-text); }
+figure { margin: 0; height: 100%; display: flex; flex-direction: column; padding: 12px 18px 10px; }
+.anim-stage { background: #fff; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.anim-stage svg { display: block; width: 100%; height: 100%; font-family: inherit; }
+.anim-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.anim-step { font-family: inherit; font-size: 13px; line-height: 1; padding: 5px 11px 5px 5px; border: 1px solid #d5d9df;
+  border-radius: 999px; background: #fff; color: var(--color-text-secondary); cursor: pointer; display: inline-flex;
+  align-items: center; gap: 7px; }
+.anim-step .n { width: 18px; height: 18px; border-radius: 50%; background: #eee; color: var(--color-text-secondary);
+  font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.anim-step.on { border-color: var(--color-accent); color: var(--color-text-primary); }
+.anim-step.on .n { background: var(--color-accent); color: #fff; }
+.icon-btn { font-family: inherit; font-size: 17px; line-height: 1; width: 32px; height: 28px; padding: 0 0 2px;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d5d9df; background: #fff;
+  color: var(--color-text-primary); border-radius: 6px; cursor: pointer; }
+.anim-bar .icon-btn { margin-left: auto; }
+.anim-cap { margin-top: 8px; font-size: var(--font-size-xxs); line-height: 1.45; color: var(--color-text); min-height: 2.9em; }
+.anim-cap p { margin: 0; }
+figcaption { margin-top: 4px; font-size: 12px; color: var(--color-text-secondary); }
+figcaption .src { color: var(--color-text-tertiary); }
+html.embedded figcaption { display: none; }
+html.embedded figure { padding: 4px 6px 2px; }
+</style>
+</head>
+<body>
+<script>
+var PK = (function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var ICON = {
+    Pause: '<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><rect width="3.5" height="12" rx="1" ' +
+           'fill="currentColor"/><rect x="6.5" width="3.5" height="12" rx="1" fill="currentColor"/></svg>',
+    Play: '<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 .8L9.6 6 1 11.2z" ' +
+          'fill="currentColor"/></svg>',
+    Replay: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+            'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/>' +
+            '<path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+  };
+  function set(e, at) { for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function mk(parent, tag, at) { var e = document.createElementNS(NS, tag); parent.appendChild(e); return set(e, at || {}); }
+  function txt(parent, s, at) { var e = mk(parent, "text", at); e.textContent = s; return e; }
+  function span(parent, s, at) { mk(parent, "tspan", at).textContent = s; }
+  function ease(u) { u = Math.min(1, Math.max(0, u)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function lerp(a, b, u) { return a.map(function (v, i) { return v + (b[i] - v) * u; }); }
+  function rgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
+  function curve(a, b, h, u) {  // the point a fraction u along a curve from a to b that bows h to the side
+    var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.sqrt(dx * dx + dy * dy) || 1, v = 1 - u;
+    var cx = (a[0] + b[0]) / 2 + h * dy / n, cy = (a[1] + b[1]) / 2 - h * dx / n;
+    return [v * v * a[0] + 2 * v * u * cx + u * u * b[0], v * v * a[1] + 2 * v * u * cy + u * u * b[1]];
+  }
+  function run(o) {  // o: id, T (loop, s), START (each step's start), REST (the finished frame), build(root, wide, svg), draw(t)
+    var fig = document.getElementById(o.id), svg = fig.querySelector("svg"), btn = fig.querySelector(".anim-play");
+    var steps = fig.querySelectorAll(".anim-step"), caps = fig.querySelectorAll(".anim-cap p");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var DECK = /[?&]pause/.test(location.search), stopAt = null, lastK = -1;
+    var t = DECK ? 0 : o.REST, want = DECK ? false : !reduce, vis = DECK, started = false, raf = null, last = null, wide = null, root = null;
+    function build() {
+      var w = DECK || fig.clientWidth >= 560;
+      if (w === wide) return;
+      wide = w;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      root = mk(svg, "g");
+      o.build(root, w, svg);
+    }
+    function render() {
+      set(root, {opacity: Math.min(1, t / 0.4, (o.T - t) / 0.6)});
+      o.draw(t);
+      var k = 0;
+      while (k + 1 < o.START.length && t >= o.START[k + 1]) k++;
+      Array.prototype.forEach.call(steps, function (b, j) {
+        b.classList.toggle("on", j === k);
+        b.setAttribute("aria-pressed", j === k ? "true" : "false");
+      });
+      Array.prototype.forEach.call(caps, function (c, j) { c.hidden = j !== k; });
+      if (k !== lastK) { lastK = k; notify(k); }
+    }
+    function frame(now) {
+      if (last !== null) t += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (stopAt !== null && t >= stopAt) {  // deck: hold the end of the current step
+        t = stopAt; stopAt = null; want = false; raf = null; render(); sync(); return;
+      }
+      if (o.once && t >= o.REST) {  // played once: hold the finished frame
+        t = o.REST;
+        want = false;
+        raf = null;
+        render();
+        sync();
+        return;
+      }
+      if (t >= o.T) t -= o.T;
+      render();
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() {  // run while wanted and on screen
+      var s = want ? "Pause" : o.once && t >= o.REST ? "Replay" : "Play";
+      btn.innerHTML = ICON[s];
+      btn.setAttribute("aria-label", s);
+      if (want && vis && !raf) { last = null; raf = requestAnimationFrame(frame); }
+      if (!(want && vis) && raf) { cancelAnimationFrame(raf); raf = null; }
+    }
+    btn.onclick = function () {
+      want = !want;
+      stopAt = null;
+      if (want && o.once && t >= o.REST) t = 0;  // replay from the start
+      sync();
+    };
+    window.__anims = window.__anims || {};
+    window.__anims[o.id] = function (s) { want = false; sync(); t = s; render(); };  // lets a screenshot script show any frame
+    Array.prototype.forEach.call(steps, function (b, k) {
+      b.onclick = function () {  // while playing, replay from that step; paused, show where it ends
+        if (DECK) { goto(k); return; }
+        if (want) t = o.START[k];
+        else { t = k + 1 < o.START.length ? o.START[k + 1] - 0.05 : o.REST; render(); }
+      };
+    });
+    function stepEnd(k) { return k + 1 < o.START.length ? o.START[k + 1] - 0.05 : o.REST; }
+    function goto(k) {  // play step k from its start, then hold its last frame
+      k = Math.max(0, Math.min(o.START.length - 1, k | 0));
+      t = k === 0 ? 0 : o.START[k]; stopAt = stepEnd(k); want = true; render(); sync();
+    }
+    function notify(k) {
+      if (window.parent && window.parent !== window)
+        window.parent.postMessage({type: 'anim-state', id: 'pk-' + o.id, index: k, total: o.START.length, running: want}, '*');
+    }
+    window.__pkGoto = goto;
+    window.__pkToggle = function () { btn.onclick(); };
+    window.__pkNotify = function () { notify(lastK < 0 ? 0 : lastK); };
+    if (DECK) {
+      vis = true;
+    } else if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        vis = es[es.length - 1].isIntersecting;
+        if (vis && want && !started) { started = true; t = 0; }
+        sync();
+      }, {threshold: 0.35}).observe(fig);
+    } else {
+      vis = true;
+      if (want) t = 0;
+    }
+    var rt = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { build(); render(); }, 150);
+    });
+    build();
+    render();
+    sync();
+  }
+  return {set: set, mk: mk, txt: txt, span: span, ease: ease, lerp: lerp, rgb: rgb, curve: curve, run: run};
+})();
+var ANIM_ID = 'pk-mx';
+</script>
+<figure class="anim" id="mx" data-fig="method">
+<div class="anim-stage"><svg role="img" aria-label="Animation of one transfer: (1) extract the donor’s representation, (2) rotate and scale it, (3) swap it into the recipient"></svg></div>
+<div class="anim-bar">
+<button type="button" class="anim-step"><span class="n">1</span>Extract</button>
+<button type="button" class="anim-step"><span class="n">2</span>Map</button>
+<button type="button" class="anim-step"><span class="n">3</span>Swap</button>
+<button type="button" class="icon-btn anim-play" aria-label="Pause"></button>
+</div>
+<div class="anim-cap">
+<p><strong>Extract.</strong> Take the donor’s hidden state at “France”.</p>
+<p hidden><strong>Map.</strong> Rotate and scale the state into the recipient’s representation space.</p>
+<p hidden><strong>Swap.</strong> Replace the recipient’s state at “Germany”. The recipient now answers “Paris” instead of “Berlin”.</p>
+</div>
+<figcaption><strong>Figure 1.</strong> Transferring a representation between LLMs. We swap a single hidden state. Tokens run left to right, layers bottom to top.<span class="src"> · Animation: Cheng, Liu, Yau &amp; Ré, <em>Plato&rsquo;s Key</em>, Hazy Research (Nov 2026)</span></figcaption>
+</figure>
+<script>
+(function () {
+  var RED = [182, 54, 41], RED_S = [233, 170, 161], RED_T = [246, 216, 211], BLUE = [36, 104, 176], BLUE_S = [168, 196, 230],
+      BLUE_T = [220, 232, 245], IDLE = [238, 238, 238];
+  var DONOR = ["The", "capital", "of", "France", "is"], RECIP = ["The", "capital", "of", "Germany", "is"];
+  var SUBJ = 3, LAST = 4, ROWS = 6, MID = 2;  // token columns; layer rows (0 = input); MID is the patched middle layer
+  // subjects as the recipient lays them out (px around the middle panel's centre); the donor's layout is the same, rotated
+  // by -TH, shrunk by 1/SC and shifted by SH, so one rotation and scale carry it onto the recipient's
+  var PTS = [["France", 36, -22], ["Germany", 14, -42], ["Italy", 30, 12], ["Japan", -44, -8], ["Brazil", -18, 38],
+             ["Egypt", -2, 14], ["Canada", -36, -38]];
+  var TH = 1.15, SC = 1.4, SH = [-12, 10];
+  var START = [0.5, 3.6, 6.8];  // when each step starts (s); the animation loops until paused
+  var G = null, el = null;
+
+  function geo(w) {  // side by side (wide), or stacked on phones
+    return w ? {W: 680, H: 292, cw: 34, ch: 18, C: {x: 340, y: 163, k: 1, ty: 32},
+                D: {x: 52, dx: 46, y: 248, dy: 34, tx: 35, ty: 32, tok: 278, lab: 30},
+                R: {x: 444, dx: 46, y: 248, dy: 34, tx: 427, ty: 32, tok: 278, lab: 422}}
+             : {W: 360, H: 646, cw: 40, ch: 18, C: {x: 180, y: 328, k: 0.92, ty: 254},
+                D: {x: 64, dx: 58, y: 198, dy: 28, tx: 44, ty: 22, tok: 226, lab: 40},
+                R: {x: 64, dx: 58, y: 606, dy: 28, tx: 44, ty: 434, tok: 634, lab: 40}};
+  }
+  function cell(P, r, c) { return [P.x + c * P.dx, P.y - r * P.dy]; }
+  function q(i) { return [G.C.x + PTS[i][1] * G.C.k, G.C.y + PTS[i][2] * G.C.k]; }
+  function pA(i, u) {  // the donor's subject i, carried a fraction u of the way onto the recipient's layout
+    var k = G.C.k, a = -TH * (1 - u), s = 1 / SC + (1 - 1 / SC) * u, x = PTS[i][1] * k, y = PTS[i][2] * k;
+    return [G.C.x + s * (x * Math.cos(a) - y * Math.sin(a)) + SH[0] * k * (1 - u),
+            G.C.y + s * (x * Math.sin(a) + y * Math.cos(a)) + SH[1] * k * (1 - u)];
+  }
+
+  function build(root, wide, svg) {
+    G = geo(wide);
+    svg.setAttribute("viewBox", "0 0 " + G.W + " " + G.H);
+    el = {};
+    function mk(tag, at) { return PK.mk(root, tag, at); }
+    function txt(s, at) { return PK.txt(root, s, at); }
+    function grid(P, toks, color, title, sub) {
+      el.titles.push(txt(title, {x: P.x + 2 * P.dx, y: P.ty, "text-anchor": "middle", "font-size": 11, "font-weight": 700, "letter-spacing": "0.08em", fill: color}));
+      var cells = [];
+      for (var r = 0; r < ROWS; r++) {
+        cells.push([]);
+        for (var c = 0; c < 5; c++) {
+          var p = cell(P, r, c);
+          cells[r].push(mk("rect", {x: p[0] - G.cw / 2, y: p[1] - G.ch / 2, width: G.cw, height: G.ch, rx: 4}));
+        }
+      }
+      toks.forEach(function (s, c) {
+        txt(s, {x: P.x + c * P.dx, y: P.tok, "text-anchor": "middle", "font-size": 12.5, "font-weight": c === SUBJ ? 700 : 400,
+                fill: c === SUBJ ? color : "#666666"});
+      });
+      var lab = txt("ℓ", {x: P.lab, y: P.y - MID * P.dy + 4, "text-anchor": "end", "font-size": 13, "font-style": "italic",
+                          fill: "#888888"});
+      PK.span(lab, sub, {dy: 3, "font-size": 9, "font-style": "normal"});
+      return cells;
+    }
+    el.titles = [];
+    el.d = grid(G.D, DONOR, "#b63629", "DONOR LLM", "A");
+    el.r = grid(G.R, RECIP, "#2468b0", "RECIPIENT LLM", "B");
+    var C = G.C, R0 = 68 * C.k;
+    el.titles.push(txt("ROTATE + SCALE", {x: C.x, y: C.ty, "text-anchor": "middle", "font-size": 11, "font-weight": 700,
+                                          "letter-spacing": "0.08em", fill: "#212121"}));
+    mk("circle", {cx: C.x, cy: C.y, r: R0, fill: "#fafafa", stroke: "#ececec"});
+    el.axB = [0, 1].map(function () { return mk("line", {stroke: "#2468b0", "stroke-width": 1}); });
+    el.axA = [0, 1].map(function () { return mk("line", {stroke: "#b63629", "stroke-width": 1}); });
+    el.pB = PTS.map(function () { return mk("circle", {r: 4.2, fill: "#ffffff", stroke: "#2468b0", "stroke-width": 1.6}); });
+    el.pA = PTS.map(function (p, i) { return mk("circle", {r: i ? 3.8 : 5, fill: "#b63629"}); });
+    el.lDe = txt("Germany", {"font-size": 10.5, fill: "#2468b0"});
+    el.lFr = txt("France", {"font-size": 10.5, "font-weight": 700, fill: "#b63629"});
+    var ly = C.y + R0 + 16;  // legend under the circle
+    mk("circle", {cx: C.x - 50, cy: ly - 3.5, r: 3.8, fill: "#b63629"});
+    txt("donor", {x: C.x - 43, y: ly, "font-size": 10.5, fill: "#666666"});
+    mk("circle", {cx: C.x + 6, cy: ly - 3.5, r: 3.8, fill: "#ffffff", stroke: "#2468b0", "stroke-width": 1.6});
+    txt("recipient", {x: C.x + 13, y: ly, "font-size": 10.5, fill: "#666666"});
+    var o = cell(G.R, ROWS - 1, LAST), oy = o[1] - G.ch / 2, bw = 18;
+    el.berlin = txt("Berlin", {x: o[0], y: oy - 26, "text-anchor": "middle", "font-size": 12, fill: "#666666"});
+    try { bw = el.berlin.getBBox().width / 2 + 2; } catch (e) { /* not laid out yet: keep the estimate */ }
+    el.strike = mk("line", {x1: o[0] - bw, x2: o[0] + bw, y1: oy - 30, y2: oy - 30, stroke: "#888888", "stroke-width": 1.4});
+    el.paris = txt("Paris", {x: o[0], y: oy - 8, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#b63629"});
+    PK.span(el.paris, " ✓", {fill: "#238828"});
+    el.ringA = mk("circle", {fill: "none", stroke: "#b63629", "stroke-width": 2});
+    el.ringB = mk("circle", {fill: "none", stroke: "#b63629", "stroke-width": 2});
+    el.dot = mk("circle", {r: 5.5, fill: "#b63629", stroke: "#ffffff", "stroke-width": 1.5});
+  }
+
+  function draw(t) {
+    function E(a, b) { return PK.ease((t - a) / (b - a)); }
+    var D = G.D, R = G.R, C = G.C, lerp = PK.lerp, rgb = PK.rgb, set = PK.set, r, c, f, p, k;
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < 5; c++) {  // 1. the donor reads its prompt up to the middle layer; its state at "France" lights up
+        f = lerp(IDLE, c === SUBJ ? RED_S : RED_T, r <= MID ? E(0.5 + r * 0.38, 0.8 + r * 0.38) : 0);
+        if (r === MID && c === SUBJ) f = lerp(f, RED, E(1.7, 2.1));
+        set(el.d[r][c], {fill: rgb(f)});
+        // 3. the recipient reads its own prompt; the patched state, and what it feeds above, turn the donor's colour
+        f = lerp(IDLE, c === SUBJ ? BLUE_S : BLUE_T, E(6.8 + r * 0.18, 7.0 + r * 0.18));
+        if (r === MID && c === SUBJ) f = lerp(lerp(f, BLUE, E(7.15, 7.45)), RED, E(9.1, 9.3));
+        if (r > MID && (c === SUBJ || c === LAST)) {
+          k = r - MID - 1;
+          f = lerp(f, c === SUBJ ? RED_S : RED_T, E(9.45 + k * 0.25, 9.7 + k * 0.25));
+        }
+        set(el.r[r][c], {fill: rgb(f)});
+      }
+    }
+    [[el.ringA, cell(D, MID, SUBJ), 1.9], [el.ringB, cell(R, MID, SUBJ), 9.2]].forEach(function (g) {
+      var v = (t - g[2]) / 0.8;
+      set(g[0], {cx: g[1][0], cy: g[1][1], r: 10 + 18 * Math.max(0, v), opacity: v > 0 && v < 1 ? 0.7 * (1 - v) : 0});
+    });
+    // 2. the donor's layout of subjects turns and scales onto the recipient's
+    var oA = E(2.5, 3.1), oB = E(3.6, 4.2), rot = E(4.4, 6.4), L = 58 * C.k, a = -TH * (1 - rot), s = 1 / SC + (1 - 1 / SC) * rot;
+    var sx = SH[0] * C.k * (1 - rot), sy = SH[1] * C.k * (1 - rot);
+    [[1, 0], [0, 1]].forEach(function (d, j) {
+      set(el.axB[j], {x1: C.x - L * d[0], y1: C.y - L * d[1], x2: C.x + L * d[0], y2: C.y + L * d[1], opacity: 0.35 * oB});
+      var ux = (d[0] * Math.cos(a) - d[1] * Math.sin(a)) * L * s, uy = (d[0] * Math.sin(a) + d[1] * Math.cos(a)) * L * s;
+      set(el.axA[j], {x1: C.x + sx - ux, y1: C.y + sy - uy, x2: C.x + sx + ux, y2: C.y + sy + uy, opacity: 0.35 * oA});
+    });
+    PTS.forEach(function (pt, i) {
+      var b = q(i), d = pA(i, rot);
+      set(el.pB[i], {cx: b[0], cy: b[1], opacity: oB});
+      set(el.pA[i], {cx: d[0], cy: d[1], opacity: i ? oA : (t >= 3.3 ? 1 : 0)});
+    });
+    p = pA(0, rot);
+    set(el.lFr, {x: p[0] + 8, y: p[1] - 7, opacity: t >= 3.3 ? 1 : 0});
+    p = q(1);
+    set(el.lDe, {x: p[0] + 7, y: p[1] - 6, opacity: oB});
+    if (t >= 2.3 && t < 3.3) p = PK.curve(cell(D, MID, SUBJ), pA(0, 0), 40, E(2.3, 3.3));  // the state travels to the middle
+    else if (t >= 8.3 && t < 9.2) p = PK.curve(q(0), cell(R, MID, SUBJ), 34, E(8.3, 9.2));  // and on, in place of "Germany"
+    else p = null;
+    set(el.dot, p ? {cx: p[0], cy: p[1], opacity: 1} : {opacity: 0});
+    set(el.berlin, {opacity: E(7.9, 8.2) * (1 - 0.45 * E(10.3, 10.6))});
+    set(el.strike, {opacity: E(10.3, 10.6)});
+    set(el.paris, {opacity: E(10.35, 10.85)});
+  }
+
+  PK.run({id: "mx", T: 13, START: START, REST: 12, once: false, build: build, draw: draw});
+})();
+</script>
+
+<script>
+(function () {
+  var embedded = window.parent && window.parent !== window;
+  if (embedded) document.documentElement.classList.add('embedded');
+  addEventListener('keydown', function (e) {
+    if (embedded && ['ArrowRight', 'ArrowLeft', 't', 'T', 'n', 'N'].indexOf(e.key) >= 0) {
+      e.preventDefault();
+      window.parent.postMessage({type: 'anim-key', id: ANIM_ID, key: e.key, shiftKey: e.shiftKey}, '*');
+      return;
+    }
+    if (e.key === ' ') { e.preventDefault(); window.__pkToggle(); }
+  });
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'anim-cmd') return;
+    if (d.action === 'goto') window.__pkGoto(Number(d.index) || 0);
+    else if (d.action === 'toggle-play') window.__pkToggle();
+    else if (d.action === 'query') window.__pkNotify();
+  });
+})();
+</script>
+</body>
+</html>

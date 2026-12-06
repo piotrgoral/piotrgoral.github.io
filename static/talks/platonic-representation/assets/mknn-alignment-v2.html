@@ -1,0 +1,1536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutual k-NN Alignment (v2) — The Platonic Representation Hypothesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --ink: #222220;
+    --muted: #6b6b66;
+    --line: #DEDED8;
+    --card: #F2F2EE;
+    --frame: #FFFFFF;
+    --text: #C8783A;     /* Text Model accent (warm amber) */
+    --img: #4A78A8;      /* Image Model accent (steel blue) */
+    --match: #3FAE5A;    /* Mutual neighbor / best layer (emerald) */
+    --miss: #E06666;     /* Non-mutual neighbor / cannot compare (coral) */
+    --warn: #D9822B;     /* Kernel/distance highlight */
+    --ease: cubic-bezier(.65, 0, .35, 1);
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  /* ---------- stage: fixed 1080x1080, scaled to fit ---------- */
+  .stage {
+    position: relative; width: 1080px; height: 1080px; flex: none;
+    background: var(--bg); overflow: hidden; transform-origin: center center;
+  }
+  .stage > * { position: absolute; }
+  .stage > :not(.docTitle) { translate: 0 40px; }
+
+  /* ---------- top chrome ---------- */
+  .docTitle {
+    left: 56px; right: 56px; top: 26px;
+    font-size: 23px; line-height: 1; font-weight: 700; letter-spacing: -.01em;
+  }
+  .docTitle span { color: var(--muted); font-weight: 500; }
+
+  .bars { left: 56px; right: 56px; top: 30px; display: flex; gap: 8px; }
+  .bar { flex: 1; height: 6px; border-radius: 3px; background: #E4E4DF; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 3px; }
+  .bar.done i { width: 100%; }
+  .bar.live i { animation: fill linear forwards; }
+  .bar.full i { width: 100%; animation: none; }
+  @keyframes fill { from { width: 0 } to { width: 100% } }
+  .bar:nth-child(2), .bar:nth-child(3) { background: color-mix(in srgb, var(--text) 20%, #E4E4DF); }
+  .bar:nth-child(2) i, .bar:nth-child(3) i { background: var(--text); }
+  .bar:nth-child(4), .bar:nth-child(5) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
+  .bar:nth-child(4) i, .bar:nth-child(5) i { background: var(--match); }
+
+  .header {
+    left: 56px; top: 56px; font: 600 18px/1 var(--mono);
+    letter-spacing: .06em; color: var(--muted); text-transform: uppercase;
+    transition: opacity .25s;
+  }
+  .header b { color: var(--ink); font-weight: 700; }
+
+  .is-ff .nodeItem {
+    transition: left .22s var(--ease), top .22s var(--ease),
+                transform .18s var(--ease), opacity .18s ease,
+                box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+  }
+
+  .question {
+    left: 56px; right: 56px; top: 88px;
+    font-size: 38px; line-height: 1.16; font-weight: 700; letter-spacing: -.015em;
+    transition: opacity .25s;
+  }
+  .question em { font-style: normal; color: var(--text); }
+  .question em.b { color: var(--img); }
+  .question em.g { color: var(--match); }
+  .question em.r { color: var(--miss); }
+  .fading { opacity: 0 !important; }
+
+  /* ---------- Step 1: Data Prep Staging & Flow Arrows ---------- */
+  .prepChrome {
+    left: 0; top: 0; width: 1080px; height: 1080px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .45s ease;
+  }
+  .m-prep .prepChrome { opacity: 1; }
+
+  .prepPairBar {
+    position: absolute; left: 320px; top: 134px; width: 440px; height: 56px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .prepPairLine {
+    width: 146px; border-top: 2.5px dashed #CBCBC2;
+    position: relative;
+  }
+  .prepPairTag {
+    position: absolute; left: 50%; top: -24px; transform: translateX(-50%);
+    font: 700 16px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap;
+    background: var(--bg); padding: 0 8px;
+  }
+  .prepPairTag b { color: var(--ink); }
+
+  /* ---------- Embedding space boxes (Steps 1, 2, 3, 4 — steady position, no vertical jump) ---------- */
+  .spaceBox {
+    border-radius: 22px; background: #FFFFFF;
+    border: 2px solid var(--line);
+    box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 12px 30px rgba(0,0,0,.05);
+    opacity: 0; transform: scale(.96);
+    transition: left .75s var(--ease), top .75s var(--ease), width .75s var(--ease), height .75s var(--ease),
+                opacity .45s ease, transform .6s var(--ease), border-color .35s ease, box-shadow .55s var(--ease);
+  }
+
+  #textBox { left: 146px; top: 226px; width: 344px; height: 420px; border-color: color-mix(in srgb, var(--text) 35%, var(--line)); }
+  #imgBox  { left: 590px; top: 226px; width: 344px; height: 420px; border-color: color-mix(in srgb, var(--img) 35%, var(--line)); }
+
+  .m-prep #textBox, .m-embed #textBox, .m-layers #textBox { opacity: 1; transform: none; }
+  .m-prep #imgBox,  .m-embed #imgBox,  .m-layers #imgBox  { opacity: 1; transform: none; }
+  .m-layers .spaceBox {
+    box-shadow:
+      0 2px 6px rgba(0,0,0,.05),
+      9px 9px 0 -2px #FFFFFF,
+      9px 9px 0 0px #D8D8D0,
+      18px 18px 0 -2px #FAFAF7,
+      18px 18px 0 0px #E3E3DC;
+  }
+
+  /* Subtle coordinate grid inside boxes */
+  .spaceGrid {
+    position: absolute; inset: 0; border-radius: 20px; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(0,0,0,.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0,0,0,.032) 1px, transparent 1px);
+    background-size: 38px 38px;
+  }
+  #imgBox .spaceGrid { background-size: 32px 32px; }
+
+  .spaceLabel {
+    position: absolute; left: 0; right: 0; top: -35px;
+    display: flex; align-items: center; justify-content: space-between;
+    font: 700 16px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .spaceLabel .dimTag {
+    display: inline-block; vertical-align: 1px;
+    font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0;
+    color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    padding: 3px 8px; border-radius: 6px; margin-left: 8px;
+  }
+  #textBox .spaceLabel { color: var(--text); }
+  #imgBox  .spaceLabel { color: var(--img); }
+
+  .spaceFoot {
+    position: absolute; left: 0; right: 0; top: calc(100% + 10px);
+    text-align: center;
+    font: 500 14.5px/1.2 var(--mono); color: var(--muted);
+    opacity: 0; transition: opacity .35s ease;
+    pointer-events: none;
+  }
+  .show-pool .spaceFoot { opacity: 1; }
+
+  .spaceSvg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border-radius: 20px; overflow: hidden; pointer-events: none;
+  }
+  .spaceSvg .absGroup, .spaceSvg .knnGroup {
+    transition: opacity .5s ease;
+  }
+
+  /* ---------- Center k-badge (Steps 2 & 3) ---------- */
+  .midBadge {
+    left: 490px; top: 388px; width: 100px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    opacity: 0; transform: scale(.9); pointer-events: none;
+    transition: opacity .4s ease, transform .45s var(--ease);
+  }
+  .m-embed .midBadge { opacity: 1; transform: none; }
+  .midBadge .kPill {
+    display: inline-block; padding: 8px 13px; border-radius: 12px;
+    background: #fff; border: 2px solid var(--line);
+    font: 700 20px/1 var(--mono); color: var(--ink);
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .midBadge .kSub {
+    margin-top: 8px; font: 600 12.5px/1.25 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .02em;
+  }
+  .midBadge .kPrh {
+    display: block; margin-top: 5px; font: 500 10px/1.2 var(--mono);
+    color: var(--muted); opacity: .88; text-transform: none; letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Shared morphing dataset nodes (6 text + 6 image) ---------- */
+  .nodeItem {
+    position: absolute; z-index: 4;
+    transform: translate(-50%, -50%);
+    transition: left .65s var(--ease), top .65s var(--ease),
+                transform .38s var(--ease), opacity .35s ease,
+                box-shadow .3s ease, border-color .3s ease, background-color .3s ease;
+    user-select: none;
+  }
+  .textNode {
+    padding: 8px 14px; border-radius: 11px;
+    background: #FFFFFF; border: 2px solid color-mix(in srgb, var(--text) 38%, var(--line));
+    font: 700 18px/1 var(--mono); color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+    white-space: nowrap;
+  }
+  .imgNode {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: #FFFFFF; border: 2px solid color-mix(in srgb, var(--img) 38%, var(--line));
+    display: grid; place-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  }
+  .imgNode svg { width: 38px; height: 38px; display: block; }
+
+  .m-layers .imgNode { width: 54px; height: 54px; border-radius: 13px; }
+  .m-layers .imgNode svg { width: 36px; height: 36px; }
+
+  .m-final .nodeItem { opacity: 0; pointer-events: none; }
+
+  /* Step 1 flight states */
+  .nodeItem.is-hidden  { opacity: 0; transform: translate(-50%, -50%) scale(.75); pointer-events: none; transition: none; }
+  .no-trans, .no-trans * { transition: none !important; }
+  .nodeItem.is-staged  { z-index: 9; transform: translate(-50%, -50%) scale(1.18); box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+  .nodeItem.is-inmodel { z-index: 9; transform: translate(-50%, -50%) scale(.62); opacity: .78; }
+  .nodeItem.fast-fly {
+    transition: left .2s var(--ease), top .2s var(--ease),
+                transform .18s var(--ease), opacity .16s ease;
+  }
+
+  /* Node highlight states */
+  .nodeItem.is-dim  { opacity: .35; }
+  .nodeItem.is-soft { opacity: .62; }
+  .nodeItem.is-anchor {
+    z-index: 8; transform: translate(-50%, -50%) scale(1.12);
+    background: var(--ink); color: #FFFFFF;
+    border-color: var(--ink); border-width: 3px;
+    box-shadow: 0 0 0 5px rgba(34,34,32,.16), 0 8px 18px rgba(0,0,0,.16);
+  }
+  .nodeItem.is-nbr {
+    z-index: 6; transform: translate(-50%, -50%) scale(1.06);
+    border-color: var(--warn); border-width: 2.5px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 18%, transparent);
+  }
+  .nodeItem.is-match {
+    z-index: 7; transform: translate(-50%, -50%) scale(1.08);
+    border-color: var(--match); border-width: 3px;
+    background: color-mix(in srgb, var(--match) 10%, #fff);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--match) 20%, transparent);
+  }
+  .nodeItem.is-miss {
+    z-index: 6; transform: translate(-50%, -50%) scale(1.04);
+    border-color: var(--miss); border-width: 2.5px;
+    background: color-mix(in srgb, var(--miss) 8%, #fff);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--miss) 16%, transparent);
+  }
+  .nodeItem.is-third {
+    opacity: .68;
+    border-style: dashed;
+  }
+
+  .nodeBadge {
+    position: absolute; top: -10px; right: -10px;
+    width: 21px; height: 21px; border-radius: 50%;
+    display: grid; place-items: center;
+    font: 800 11.5px/1 var(--mono); color: #fff;
+    opacity: 0; transform: scale(.4);
+    transition: opacity .22s ease, transform .26s var(--ease);
+  }
+  .nodeItem.is-match .nodeBadge { background: var(--match); opacity: 1; transform: scale(1); }
+  .nodeItem.is-miss  .nodeBadge { background: var(--miss);  opacity: 1; transform: scale(1); }
+
+  /* ---------- Steps 1, 2 & 3 info band (unified position & white card styling) ---------- */
+  .infoBand {
+    left: 56px; right: 56px; top: 696px; height: 196px;
+    pointer-events: none;
+  }
+  .prepCard, .kernelCard, .overlapCard, .loopCard {
+    position: absolute; inset: 0;
+    border-radius: 20px; background: #FFFFFF; border: 2px solid var(--line);
+    box-shadow: 0 2px 12px rgba(0,0,0,.045);
+    padding: 24px 32px;
+    display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .45s ease, transform .45s var(--ease);
+  }
+
+  .prepCard { text-align: center; align-items: center; }
+  .prepCard .pKick { font: 700 15px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .prepCard .pMain { font-size: 28px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+  .prepCard .pMain b.t { color: var(--text); }
+  .prepCard .pMain b.i { color: var(--img); }
+  .prepCard .pSub  { font-size: 19px; color: var(--muted); line-height: 1.35; }
+  .show-prep .prepCard { opacity: 1; transform: none; }
+
+  .kernelCard {
+    text-align: center; align-items: center;
+  }
+  .kernelCard .kMain {
+    font-size: 25px; line-height: 1.32; font-weight: 700; color: var(--ink);
+  }
+  .kernelCard .kMain code {
+    font-family: var(--mono); font-size: 21px; font-weight: 700;
+    background: rgba(217,130,43,.14); padding: 3px 9px; border-radius: 7px; color: #9a5210;
+  }
+  .kernelCard .kSub {
+    font-size: 19px; color: var(--muted); line-height: 1.4;
+  }
+  .show-kernel .kernelCard { opacity: 1; transform: none; }
+
+  /* Step 2b: Plain-English Green/Red mutual neighbor overlap card + compact formula below */
+  .overlapCard {
+    align-items: center; text-align: center; gap: 10px;
+  }
+  .show-overlap .overlapCard { opacity: 1; transform: none; }
+  .ovMain { font-size: 30px; line-height: 1.28; font-weight: 700; color: var(--ink); }
+  .ovMain b.g { color: var(--match); }
+  .ovMain b.r { color: var(--miss); }
+  .ovSub  { font-size: 19px; color: var(--muted); line-height: 1.35; }
+  .ovFormulaSmall {
+    margin-top: 2px;
+    font: 600 16px/1.2 var(--mono); color: var(--muted);
+    background: var(--card); border: 1px solid var(--line);
+    padding: 6px 14px; border-radius: 8px;
+  }
+  .ovFormulaSmall b { color: var(--match); font-weight: 700; }
+
+  /* Loop ribbon card (Step 3) */
+  .loopCard { justify-content: space-between; padding: 18px 24px; }
+  .show-loop .loopCard { opacity: 1; transform: none; }
+  .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .chip {
+    border-radius: 12px; padding: 12px 6px; text-align: center;
+    background: var(--card); border: 2px solid transparent;
+    transition: background-color .22s, border-color .22s, transform .22s var(--ease), opacity .22s;
+    opacity: .42;
+  }
+  .chip.done { opacity: 1; background: #fff; border-color: var(--line); }
+  .chip.active {
+    opacity: 1; background: var(--ink); border-color: var(--ink);
+    transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.14);
+  }
+  .chip .cName { font: 600 15.5px/1 var(--mono); color: var(--muted); }
+  .chip .cVal  { margin-top: 8px; font: 800 24px/1 var(--mono); color: var(--ink); }
+  .chip .cVal.hi { color: var(--match); }
+  .chip.active .cName { color: rgba(255,255,255,.78); }
+  .chip.active .cVal  { color: #FFFFFF; }
+  .chip.active .cVal.hi { color: #7EE096; }
+  .loopFoot {
+    display: flex; align-items: center; justify-content: space-between;
+    font: 600 18.5px/1 var(--mono); color: var(--muted);
+    padding-top: 10px; border-top: 1px solid var(--line);
+  }
+  .loopFoot .avgVal {
+    font-size: 25px; font-weight: 800; color: var(--ink);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .35s ease, transform .35s var(--ease), color .35s ease;
+  }
+  .loopFoot .avgVal.ready { opacity: 1; transform: none; color: var(--text); }
+
+  /* ---------- Unified Text Model / Image Model Rounded Box (Steps 1–5) ---------- */
+  .layerStack {
+    top: 256px; width: 88px;
+    display: flex; flex-direction: column; gap: 6px;
+    opacity: 1; pointer-events: none;
+    transition: opacity .5s ease, left .75s var(--ease), top .75s var(--ease);
+  }
+  #textLayers { left: 44px; }
+  #imgLayers  { left: 948px; }
+  .m-final #textLayers  { left: 76px; top: 288px; }
+  .m-final #imgLayers   { left: 916px; top: 288px; }
+
+  .stackTitle {
+    font: 700 13.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    text-align: center; margin-bottom: 2px;
+  }
+  #textLayers .stackTitle { color: var(--text); }
+  #imgLayers  .stackTitle { color: var(--img); }
+
+  /* Single outer rounded rectangle that stays identical from Steps 1–5; layers reveal inside in Steps 4–5 */
+  .modelShell {
+    position: relative;
+    padding: 8px; border-radius: 18px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 10px 24px rgba(0,0,0,.04);
+    display: flex; flex-direction: column; gap: 8px;
+    overflow: hidden;
+    transition: border-color .35s ease, box-shadow .35s ease;
+  }
+  #textLayers .modelShell { border-color: color-mix(in srgb, var(--text) 42%, var(--line)); }
+  #imgLayers  .modelShell { border-color: color-mix(in srgb, var(--img) 42%, var(--line)); }
+
+  .modelShell.is-pulsing#textShell {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 16%, transparent), 0 8px 20px rgba(0,0,0,.06);
+  }
+  .modelShell.is-pulsing#imgShell {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--img) 16%, transparent), 0 8px 20px rgba(0,0,0,.06);
+  }
+  .shellPulse {
+    position: absolute; left: 0; right: 0; top: -64px; height: 64px;
+    opacity: 0; pointer-events: none; z-index: 1;
+  }
+  #textLayers .shellPulse {
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--text) 30%, transparent), transparent);
+  }
+  #imgLayers .shellPulse {
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--img) 30%, transparent), transparent);
+  }
+  .shellPulse.firing { animation: shellSweep .46s ease-out forwards; }
+  @keyframes shellSweep {
+    0%   { top: -64px; opacity: 0; }
+    20%  { opacity: 1; }
+    100% { top: 260px; opacity: 0; }
+  }
+
+  .lBlock {
+    height: 92px; border-radius: 11px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    opacity: 0; transform: scale(.92);
+    transition: opacity .45s ease, transform .35s var(--ease),
+                background-color .22s, border-color .22s, color .22s, box-shadow .22s;
+  }
+  .m-layers .lBlock, .m-final .lBlock { opacity: 1; transform: none; }
+  .lBlock .lTag { font: 700 15.5px/1 var(--mono); }
+  .lBlock .lSub { font: 500 12px/1 var(--mono); opacity: .68; text-transform: uppercase; }
+  #textLayers .lBlock.active {
+    background: var(--text); border-color: var(--text); color: #fff;
+    transform: scale(1.06); box-shadow: 0 6px 16px color-mix(in srgb, var(--text) 28%, transparent);
+  }
+  #imgLayers .lBlock.active {
+    background: var(--img); border-color: var(--img); color: #fff;
+    transform: scale(1.06); box-shadow: 0 6px 16px color-mix(in srgb, var(--img) 28%, transparent);
+  }
+  .m-final .lBlock:not(.best) { opacity: .4; }
+  .m-final .lBlock.best {
+    background: var(--match) !important; border-color: var(--match) !important; color: #fff !important;
+    transform: scale(1.08); box-shadow: 0 8px 20px color-mix(in srgb, var(--match) 30%, transparent);
+  }
+
+  /* ---------- Steps 4 & 5: 3x3 Layer-Pair Heatmap & Reported Alignment ---------- */
+  .matrixPanel {
+    left: 56px; right: 56px; top: 670px; height: 252px;
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+    opacity: 0; transform: translateY(16px); pointer-events: none;
+    transition: opacity .5s ease, transform .6s var(--ease), top .75s var(--ease), height .75s var(--ease);
+  }
+  .m-layers .matrixPanel { opacity: 1; transform: none; }
+  .m-final  .matrixPanel {
+    opacity: 1; transform: none;
+    left: 206px; right: 206px; top: 248px; height: 560px;
+    flex-direction: column; justify-content: center; gap: 28px;
+  }
+
+  .liveReadout {
+    display: none;
+    flex: 1; height: 224px; border-radius: 20px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    padding: 22px 26px; flex-direction: column; justify-content: center; gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    transition: border-color .25s, background-color .25s, width .6s var(--ease), height .6s var(--ease);
+  }
+  .liveReadout.is-best {
+    border-color: var(--match);
+    background: color-mix(in srgb, var(--match) 6%, #fff);
+  }
+  .m-final .liveReadout {
+    display: flex;
+    flex: none; width: 100%; height: auto; padding: 24px 30px;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    border-color: var(--match); border-width: 2.5px;
+    background: color-mix(in srgb, var(--match) 8%, #fff);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--match) 16%, transparent);
+  }
+  .lrKicker { font: 700 15.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .lrPair { font: 700 25px/1.2 var(--mono); color: var(--ink); }
+  .lrPair .t { color: var(--text); }
+  .lrPair .i { color: var(--img); }
+  .lrScore { font: 800 50px/1 var(--mono); color: var(--ink); }
+  .liveReadout.is-best .lrScore, .m-final .lrScore { color: var(--match); }
+  .lrNote { font-size: 18px; color: var(--muted); font-weight: 500; }
+  .liveReadout.is-best .lrNote { color: #24783a; font-weight: 700; }
+
+  .heatmapWrap {
+    flex: none; width: 560px; height: 244px; border-radius: 20px;
+    background: #FFFFFF; border: 2px solid var(--line);
+    padding: 14px 26px 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    transition: width .65s var(--ease), height .65s var(--ease), padding .65s var(--ease);
+  }
+  .m-final .heatmapWrap { width: 100%; height: 344px; padding: 18px 28px 22px; gap: 12px; }
+  .hmTitle {
+    font: 700 14px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase;
+    color: var(--muted); text-align: center;
+  }
+  .m-final .hmTitle { font-size: 15px; }
+
+  .hmGrid {
+    display: grid; grid-template-columns: 74px repeat(3, 1fr); gap: 8px; align-items: center;
+  }
+  .m-final .hmGrid { grid-template-columns: 92px repeat(3, 1fr); gap: 12px; }
+  .hmCol, .hmRow {
+    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; text-align: center;
+  }
+  .hmCol { color: var(--img); padding-bottom: 2px; }
+  .hmRow { color: var(--text); text-align: right; padding-right: 6px; }
+  .hmCorner { font: 600 12px/1.1 var(--mono); color: var(--muted); text-align: right; padding-right: 6px; }
+  .hmCell {
+    height: 46px; border-radius: 10px; background: var(--card);
+    border: 2px solid transparent;
+    display: grid; place-items: center;
+    font: 700 20px/1 var(--mono); color: transparent;
+    transition: background-color .25s, color .25s, border-color .25s, transform .25s var(--ease), opacity .4s;
+  }
+  .m-final .hmCell { height: 68px; font-size: 28px; border-radius: 14px; }
+  .hmCell.filled { color: var(--ink); }
+  .hmCell.active {
+    border-color: var(--ink); transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  }
+  .hmCell.bestCell {
+    background: var(--match) !important; color: #fff !important;
+    border-color: #2b8a42;
+  }
+  .m-final .hmCell:not(.bestCell) { opacity: .35; }
+  .m-final .hmCell.bestCell {
+    transform: scale(1.07);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--match) 35%, transparent);
+  }
+
+  /* Final wires connecting Mid layers to the heatmap */
+  .finalWires {
+    left: 0; top: 0; width: 1080px; height: 1080px;
+    pointer-events: none; opacity: 0; transition: opacity .5s ease .2s;
+  }
+  .m-final .finalWires { opacity: 1; }
+  .finalWires path {
+    fill: none; stroke: var(--match); stroke-width: 4; stroke-dasharray: 8 6;
+    stroke-linecap: round; opacity: .75;
+  }
+
+  /* ---------- Bottom captions ---------- */
+  .cap {
+    left: 72px; right: 72px; top: 922px; text-align: center;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .45s ease, transform .45s var(--ease);
+  }
+  .m-final .cap { top: 862px; }
+  .cap.on { opacity: 1; transform: none; }
+  .cap .l1 { font: 600 16.5px/1 var(--mono); letter-spacing: .07em; color: var(--muted); text-transform: uppercase; }
+  .cap .l2 { font-size: 30px; line-height: 1.24; font-weight: 700; margin-top: 9px; color: var(--ink); }
+  .cap .l2 b.t { color: var(--text); }
+  .cap .l2 b.i { color: var(--img); }
+  .cap .l2 b.g { color: var(--match); }
+  .cap .l2 b.w { color: var(--warn); }
+  .cap .l2 b.r { color: var(--miss); }
+  .cap .l3 { font-size: 21px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
+
+  /* ---------- Playback controls (outside #stage) ---------- */
+  .controls {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #fff; border-top: 1px solid var(--line);
+    font: 500 14px/1 var(--mono); z-index: 20;
+  }
+  .controls button {
+    font: inherit; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer;
+  }
+  .controls button:hover { background: #E9E9E4; border-color: #c9c9c2; }
+  .controls .pos { min-width: 56px; text-align: center; color: var(--muted); }
+  .controls .hint { position: absolute; right: 16px; color: var(--muted); font-size: 12px; pointer-events: none; }
+  @media (max-width: 1000px) {
+    .controls { gap: 6px; }
+    .controls button { padding: 8px 10px; }
+    .controls .hint { display: none; }
+  }
+  .controls .speed { display: flex; align-items: center; gap: 8px; margin-left: 10px; color: var(--muted); }
+  .controls .speed input { width: 120px; accent-color: var(--ink); cursor: pointer; }
+  .controls .speed output { min-width: 44px; color: var(--ink); }
+  body.no-controls .controls { display: none; }
+</style>
+</head>
+<body>
+
+<div class="stage m-prep" id="stage">
+  <div class="docTitle">The Platonic Representation Hypothesis <span>· Mutual k-NN Alignment</span></div>
+  <div class="bars" id="bars"></div>
+  <div class="header" id="header"><b>Step 1 of 5</b></div>
+  <div class="question" id="question">How to check if two models are <em>aligned</em>?</div>
+
+  <!-- Step 1: Data Prep chrome (staging bar) -->
+  <div class="prepChrome">
+    <div class="prepPairBar">
+      <div class="prepPairLine">
+        <div class="prepPairTag" id="prepPairTag">data pair <b>1 / 6</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Text Model / Image Model rounded boxes (layers reveal inside in Steps 4–5) -->
+  <div class="layerStack" id="textLayers">
+    <div class="stackTitle">Text<br>Model</div>
+    <div class="modelShell" id="textShell">
+      <div class="shellPulse" id="textPulse"></div>
+      <div class="lBlock" data-l="0"><span class="lTag">Early</span><span class="lSub">L1</span></div>
+      <div class="lBlock" data-l="1"><span class="lTag">Mid</span><span class="lSub">L2</span></div>
+      <div class="lBlock" data-l="2"><span class="lTag">Last</span><span class="lSub">L3</span></div>
+    </div>
+  </div>
+  <div class="layerStack" id="imgLayers">
+    <div class="stackTitle">Image<br>Model</div>
+    <div class="modelShell" id="imgShell">
+      <div class="shellPulse" id="imgPulse"></div>
+      <div class="lBlock" data-l="0"><span class="lTag">Early</span><span class="lSub">L1</span></div>
+      <div class="lBlock" data-l="1"><span class="lTag">Mid</span><span class="lSub">L2</span></div>
+      <div class="lBlock" data-l="2"><span class="lTag">Last</span><span class="lSub">L3</span></div>
+    </div>
+  </div>
+
+  <!-- Final alignment wires (Step 5) -->
+  <svg class="finalWires" viewBox="0 0 1080 1080">
+    <path d="M174,458 C194,458 186,584 206,584"/>
+    <path d="M906,458 C886,458 894,584 874,584"/>
+  </svg>
+
+  <!-- Dual embedding boxes (Steps 1, 2, 3, 4) -->
+  <div class="spaceBox" id="textBox">
+    <div class="spaceGrid"></div>
+    <div class="spaceLabel"><span>Text Space<span class="dimTag">4096-D</span></span></div>
+    <svg class="spaceSvg" id="textSvg" viewBox="0 0 344 420">
+      <g class="absGroup" id="textAbsG" style="opacity:0"></g>
+      <g class="knnGroup" id="textKnnG" style="opacity:0"></g>
+    </svg>
+    <div class="spaceFoot">avg-pooled across tokens (for a layer)</div>
+  </div>
+  <div class="spaceBox" id="imgBox">
+    <div class="spaceGrid"></div>
+    <div class="spaceLabel"><span>Image Space<span class="dimTag">1024-D</span></span></div>
+    <svg class="spaceSvg" id="imgSvg" viewBox="0 0 344 420">
+      <g class="absGroup" id="imgAbsG" style="opacity:0"></g>
+      <g class="knnGroup" id="imgKnnG" style="opacity:0"></g>
+    </svg>
+    <div class="spaceFoot">[CLS] token (for a layer)</div>
+  </div>
+
+  <!-- Center k-badge (Steps 2 & 3) -->
+  <div class="midBadge" id="midBadge">
+    <div class="kPill">k = 2</div>
+    <div class="kSub">nearest<br>neighbors</div>
+  </div>
+
+  <!-- Steps 1, 2 & 3 info band -->
+  <div class="infoBand show-prep" id="infoBand">
+    <!-- 1: Paired forward pass -->
+    <div class="prepCard">
+      <div class="pKick">Paired forward pass</div>
+      <div class="pMain">Run each pair through <b class="t">Text</b> and <b class="i">Image</b> models</div>
+      <div class="pSub">Each model projects the same concepts into its own separate embedding space.</div>
+    </div>
+
+    <!-- 2a: Find closest k neighbors via cosine similarity -->
+    <div class="kernelCard">
+      <div class="kMain">Find the closest <code>k</code> neighbors of <b>apple</b> via <code>cosine similarity</code></div>
+      <div class="kSub">Each space induces a pairwise similarity structure (its <b>kernel</b>) — we compare <em>who is near whom</em>, not raw points.</div>
+    </div>
+
+    <!-- 2b: Plain-English Green/Red mutual neighbor overlap for apple + formula -->
+    <div class="overlapCard">
+      <div class="ovMain">For <b>apple</b>: <b class="g">1 match (✓)</b>, <b class="r">1 miss (✗)</b> → <b class="g">0.50</b></div>
+      <div class="ovSub">Only shared neighbors count toward alignment.</div>
+      <div class="ovFormulaSmall">|S_text(apple) ∩ S_img(apple)| / k = 1 / 2 = <b>0.50</b> &nbsp;(k = 2)</div>
+    </div>
+
+    <!-- 3: Item loop ribbon -->
+    <div class="loopCard">
+      <div class="chips" id="chips"></div>
+      <div class="loopFoot">
+        <span>mKNN = (1/N) Σ |S_text(i) ∩ S_img(i)| / k &nbsp;(N = 6 items, k = 2)</span>
+        <span class="avgVal" id="loopAvg">mKNN = 0.75</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Steps 4 & 5: Layer sweep readout + 3x3 heatmap -->
+  <div class="matrixPanel" id="matrixPanel">
+    <div class="liveReadout" id="liveReadout">
+      <div>
+        <div class="lrKicker" id="lrKicker">Current Layer Pair</div>
+        <div class="lrPair" id="lrPair"><span class="t">Text · Early</span> × <span class="i">Image · Early</span></div>
+        <div class="lrNote" id="lrNote"></div>
+      </div>
+      <div class="lrScore" id="lrScore">0.42</div>
+    </div>
+    <div class="heatmapWrap">
+      <div class="hmTitle">mKNN Score per Layer Pair</div>
+      <div class="hmGrid" id="hmGrid">
+        <div class="hmCorner">Text \ Img</div>
+        <div class="hmCol">Early</div>
+        <div class="hmCol">Mid</div>
+        <div class="hmCol">Last</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared bottom caption -->
+  <div class="cap on" id="cap">
+    <div class="l1" id="capL1"></div>
+    <div class="l2" id="capL2"></div>
+    <div class="l3" id="capL3"></div>
+  </div>
+
+  <!-- Morphing dataset items container -->
+  <div id="nodesLayer" style="inset:0; pointer-events:none;"></div>
+</div>
+
+<!-- External playback controls (never in recording when ?rec or H is active) -->
+<div class="controls" id="controls">
+  <button id="prevBtn" title="Previous slide (←)">◀ Prev</button>
+  <button id="stopBtn" title="Stop / play (space)">■ Stop</button>
+  <button id="nextBtn" title="Next slide (→)">Next ▶</button>
+  <button id="replayBtn" title="Replay this step (R)">↻ Replay</button>
+  <span class="pos" id="pos"></span>
+  <label class="speed" title="Playback speed">speed <input type="range" id="speedIn" min="0.25" max="2" step="0.25" value="1"><output id="speedVal">1×</output></label>
+  <span class="hint">space · ← →</span>
+</div>
+
+<script>
+(() => {
+  // ---------------- Dataset & Crisp Inline SVG Icons ----------------
+  const ITEMS = [
+    {
+      id: 'apple', label: 'apple',
+      svg: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M32 18c-3-7-14-6-17 4-4 13 3 31 12 33 3 .7 4-1.5 5-1.5s2 2.2 5 1.5c9-2 16-20 12-33-3-10-14-11-17-4Z" fill="#E04F4F"/>
+        <path d="M23 23c-3 4-4 10-2 16" stroke="#F69696" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M32 18c1-6 4-10 8-11" stroke="#7A4B2A" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M34 12c5-4 11-3 13 1-5 4-10 3-13-1Z" fill="#4CAF50"/>
+      </svg>`
+    },
+    {
+      id: 'orange', label: 'orange',
+      svg: `<svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="36" r="20" fill="#F28C28"/>
+        <path d="M21 28c-3 4-3 10-1 14" stroke="#FFC078" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="40" cy="30" r="1.5" fill="#D97214"/><circle cx="43" cy="36" r="1.5" fill="#D97214"/><circle cx="38" cy="42" r="1.5" fill="#D97214"/>
+        <path d="M32 16v-5" stroke="#6E4726" stroke-width="3" stroke-linecap="round"/>
+        <path d="M33 13c5-4 11-2 13 2-5 4-10 2-13-2Z" fill="#4CAF50"/>
+      </svg>`
+    },
+    {
+      id: 'banana', label: 'banana',
+      svg: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M46 14c3 16-7 34-28 38-4 .8-7-2-5-5 12-6 23-18 26-34 1-3 6-3 7 1Z" fill="#F4CA3B"/>
+        <path d="M44 18c-3 14-13 24-25 30" stroke="#FFF0A8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M45 12l2-3" stroke="#7A5628" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="15" cy="49" r="2.2" fill="#7A5628"/>
+      </svg>`
+    },
+    {
+      id: 'elephant', label: 'elephant',
+      svg: `<svg viewBox="0 0 64 64" fill="none">
+        <ellipse cx="17" cy="30" rx="10" ry="13" fill="#8E9AA4"/>
+        <ellipse cx="47" cy="30" rx="10" ry="13" fill="#8E9AA4"/>
+        <ellipse cx="17" cy="31" rx="6" ry="8" fill="#B6C0C8"/>
+        <ellipse cx="47" cy="31" rx="6" ry="8" fill="#B6C0C8"/>
+        <circle cx="32" cy="30" r="15" fill="#9AA6B0"/>
+        <path d="M28 37c0 9 2 16 7 16 3 0 4-2 3-5" stroke="#9AA6B0" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M23 39c-2 3-4 4-6 4M41 39c2 3 4 4 6 4" stroke="#F8F7F2" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="26" cy="28" r="2.2" fill="#222"/><circle cx="38" cy="28" r="2.2" fill="#222"/>
+      </svg>`
+    },
+    {
+      id: 'giraffe', label: 'giraffe',
+      svg: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M26 17l-2-7M38 17l2-7" stroke="#A86523" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="24" cy="9" r="2.6" fill="#A86523"/><circle cx="40" cy="9" r="2.6" fill="#A86523"/>
+        <ellipse cx="17" cy="23" rx="6" ry="3.5" transform="rotate(-22 17 23)" fill="#EAB24B"/>
+        <ellipse cx="47" cy="23" rx="6" ry="3.5" transform="rotate(22 47 23)" fill="#EAB24B"/>
+        <rect x="25" y="40" width="14" height="16" rx="6" fill="#EAB24B"/>
+        <ellipse cx="32" cy="29" rx="13" ry="15" fill="#F2C057"/>
+        <ellipse cx="32" cy="37" rx="9" ry="7" fill="#FBE0A0"/>
+        <circle cx="27" cy="26" r="2.2" fill="#222"/><circle cx="37" cy="26" r="2.2" fill="#222"/>
+        <circle cx="29" cy="36" r="1.4" fill="#8B5A2B"/><circle cx="35" cy="36" r="1.4" fill="#8B5A2B"/>
+        <circle cx="24" cy="33" r="2.4" fill="#B96E24"/><circle cx="40" cy="32" r="2.1" fill="#B96E24"/><circle cx="32" cy="49" r="2.5" fill="#B96E24"/>
+      </svg>`
+    },
+    {
+      id: 'zebra', label: 'zebra',
+      svg: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M28 11h8l-2 7h-4l-2-7Z" fill="#2A2A2A"/>
+        <ellipse cx="18" cy="21" rx="6" ry="3.5" transform="rotate(-28 18 21)" fill="#EAEAE6" stroke="#2A2A2A" stroke-width="2"/>
+        <ellipse cx="46" cy="21" rx="6" ry="3.5" transform="rotate(28 46 21)" fill="#EAEAE6" stroke="#2A2A2A" stroke-width="2"/>
+        <ellipse cx="32" cy="33" rx="14" ry="18" fill="#F4F4F0" stroke="#2A2A2A" stroke-width="2.2"/>
+        <path d="M19 27l7 3M45 27l-7 3M19 34l6 2M45 34l-6 2M27 17l3 5M37 17l-3 5" stroke="#2A2A2A" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse cx="32" cy="43" rx="9" ry="7" fill="#4A4A48"/>
+        <circle cx="26" cy="30" r="2.1" fill="#222"/><circle cx="38" cy="30" r="2.1" fill="#222"/>
+        <circle cx="29" cy="43" r="1.4" fill="#EAEAE6"/><circle cx="35" cy="43" r="1.4" fill="#EAEAE6"/>
+      </svg>`
+    }
+  ];
+
+  const LAYER_NAMES = ['Early', 'Mid', 'Last'];
+  const K = 2;
+
+  // Normalized [0, 1] coordinates verified for zero overlap and exact k=2 mKNN scores
+  const LAYERS = {
+    text: [
+      // 0: Early (lexical / surface features)
+      [[0.22,0.22],[0.76,0.78],[0.24,0.74],[0.78,0.52],[0.46,0.84],[0.44,0.24]],
+      // 1: Mid (clean semantic clusters: fruits top-left, animals bottom-right)
+      [[0.18,0.22],[0.52,0.14],[0.36,0.44],[0.76,0.70],[0.48,0.84],[0.74,0.46]],
+      // 2: Late (apple's top-2 = orange & zebra; banana 3rd — spread cleanly for similarity badges)
+      [[0.18,0.16],[0.60,0.16],[0.18,0.68],[0.82,0.72],[0.54,0.88],[0.56,0.48]],
+    ],
+    img: [
+      // 0: Early (low-level color & shape)
+      [[0.74,0.22],[0.78,0.44],[0.22,0.28],[0.26,0.78],[0.46,0.20],[0.52,0.76]],
+      // 1: Mid (semantic clusters, rotated/mirrored vs Text -> Mid x Mid = 0.83)
+      [[0.20,0.78],[0.44,0.80],[0.34,0.50],[0.78,0.24],[0.54,0.30],[0.78,0.48]],
+      // 2: Late (visual-head specialization -> Late x Late = 0.75 — spread cleanly for similarity badges)
+      [[0.16,0.84],[0.58,0.84],[0.18,0.40],[0.82,0.18],[0.46,0.18],[0.76,0.52]],
+    ]
+  };
+
+  // ---------------- Live k-NN & mKNN Math ----------------
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function rankedNeighbors(coords, i) {
+    return coords
+      .map((p, j) => ({ j, d: dist(coords[i], p) }))
+      .filter(x => x.j !== i)
+      .sort((a, b) => a.d - b.d);
+  }
+  function computePairMKNN(ti, ii) {
+    const A = LAYERS.text[ti], B = LAYERS.img[ii];
+    const perItem = ITEMS.map((_, idx) => {
+      const kA = rankedNeighbors(A, idx).slice(0, K).map(x => x.j);
+      const kB = rankedNeighbors(B, idx).slice(0, K).map(x => x.j);
+      const shared = kA.filter(x => kB.includes(x));
+      return { kA, kB, shared, score: shared.length / K };
+    });
+    const score = perItem.reduce((s, x) => s + x.score, 0) / ITEMS.length;
+    return { score, perItem };
+  }
+
+  const MATRIX = [0,1,2].map(ti => [0,1,2].map(ii => computePairMKNN(ti, ii)));
+  const PAIR_NOTES = [
+    ['Early text vs. early vision features', 'Early text vs. mid vision features', 'Early text vs. last vision layer'],
+    ['Mid text vs. early vision features', '★ Best-aligning layer pair in this example', 'Mid text vs. last vision layer'],
+    ['Last text layer vs. early vision features', 'Last text layer vs. mid vision features', 'Last text layer vs. last vision layer'],
+  ];
+
+  // ---------------- Build Dynamic DOM ----------------
+  const stage = document.getElementById('stage');
+  const nodesLayer = document.getElementById('nodesLayer');
+  const textAbsG = document.getElementById('textAbsG');
+  const textKnnG = document.getElementById('textKnnG');
+  const imgAbsG = document.getElementById('imgAbsG');
+  const imgKnnG = document.getElementById('imgKnnG');
+  const chipsEl = document.getElementById('chips');
+  const loopAvgEl = document.getElementById('loopAvg');
+  const hmGrid = document.getElementById('hmGrid');
+  const textShellEl = document.getElementById('textShell');
+  const imgShellEl = document.getElementById('imgShell');
+  const textPulseEl = document.getElementById('textPulse');
+  const imgPulseEl = document.getElementById('imgPulse');
+  const prepPairTag = document.getElementById('prepPairTag');
+
+  const textNodes = [];
+  const imgNodes = [];
+  ITEMS.forEach((item) => {
+    const tn = document.createElement('div');
+    tn.className = 'nodeItem textNode';
+    tn.innerHTML = `${item.label}<span class="nodeBadge"></span>`;
+    nodesLayer.appendChild(tn);
+    textNodes.push(tn);
+
+    const im = document.createElement('div');
+    im.className = 'nodeItem imgNode';
+    im.innerHTML = `${item.svg}<span class="nodeBadge"></span>`;
+    nodesLayer.appendChild(im);
+    imgNodes.push(im);
+
+    const ch = document.createElement('div');
+    ch.className = 'chip';
+    ch.innerHTML = `<div class="cName">${item.label}</div><div class="cVal">—</div>`;
+    chipsEl.appendChild(ch);
+  });
+  const chipEls = [...chipsEl.children];
+
+  // Build 3x3 heatmap cells
+  const hmCells = [[],[],[]];
+  LAYER_NAMES.forEach((rowName, ti) => {
+    const rl = document.createElement('div');
+    rl.className = 'hmRow';
+    rl.textContent = rowName;
+    hmGrid.appendChild(rl);
+    LAYER_NAMES.forEach((_, ii) => {
+      const c = document.createElement('div');
+      c.className = 'hmCell';
+      c.textContent = MATRIX[ti][ii].score.toFixed(2);
+      hmGrid.appendChild(c);
+      hmCells[ti][ii] = c;
+    });
+  });
+
+  // ---------------- Positioning & SVG Overlay Rendering ----------------
+  function boxRect(mode, mod) {
+    return mod === 'text'
+      ? { x: 146, y: 226, w: 344, h: 420 }
+      : { x: 590, y: 226, w: 344, h: 420 };
+  }
+
+  function itemEmbedPos(mode, mod, layerIdx, itemIdx) {
+    const r = boxRect(mode, mod);
+    const padX = 0.08, padY = 0.07;
+    const [cx, cy] = (mod === 'text' ? LAYERS.text : LAYERS.img)[layerIdx][itemIdx];
+    return [
+      r.x + (padX + cx * (1 - 2 * padX)) * r.w,
+      r.y + (padY + cy * (1 - 2 * padY)) * r.h
+    ];
+  }
+
+  function positionNodes(mode, ti = 2, ii = 2) {
+    ITEMS.forEach((_, i) => {
+      const [tx, ty] = itemEmbedPos(mode, 'text', ti, i);
+      const [ix, iy] = itemEmbedPos(mode, 'img',  ii, i);
+      textNodes[i].style.left = tx + 'px';
+      textNodes[i].style.top  = ty + 'px';
+      imgNodes[i].style.left  = ix + 'px';
+      imgNodes[i].style.top   = iy + 'px';
+    });
+  }
+
+  function clearNodeClasses() {
+    [...textNodes, ...imgNodes].forEach(el => {
+      el.classList.remove('is-dim','is-soft','is-anchor','is-nbr','is-match','is-miss','is-third','is-hidden','is-staged','is-inmodel','fast-fly');
+      el.querySelector('.nodeBadge').textContent = '';
+    });
+  }
+
+  function clearLayerBlockStates() {
+    [...textLayerBlocks, ...imgLayerBlocks].forEach(b => b.classList.remove('active', 'best'));
+  }
+
+  function fireModelPulse() {
+    textShellEl.classList.add('is-pulsing');
+    imgShellEl.classList.add('is-pulsing');
+    [textPulseEl, imgPulseEl].forEach(p => {
+      p.classList.remove('firing');
+      void p.offsetWidth;
+      p.classList.add('firing');
+    });
+    timers.push(later(() => {
+      textShellEl.classList.remove('is-pulsing');
+      imgShellEl.classList.remove('is-pulsing');
+    }, 360));
+  }
+
+  function buildKNNSVG(gEl, coords, anchorIdx, nbrs, shared, styleMode, isText) {
+    const vbW = 344, vbH = 420, padX = 0.08, padY = 0.07;
+    const toSvg = ([x, y]) => [(padX + x * (1 - 2 * padX)) * vbW, (padY + y * (1 - 2 * padY)) * vbH];
+    const ranked = rankedNeighbors(coords, anchorIdx);
+    const [ax, ay] = toSvg(coords[anchorIdx]);
+    const third = ranked[K];
+
+    let html = '';
+    if (styleMode === 'kernel' && third) {
+      const [t3x, t3y] = toSvg(coords[third.j]);
+      const mx = (ax + t3x) / 2, my = (ay + t3y) / 2;
+      const sim3 = Math.max(0.40, (1 - third.d * 0.72)).toFixed(2);
+      html += `<line x1="${ax}" y1="${ay}" x2="${t3x}" y2="${t3y}" stroke="#9A9A92" stroke-width="2" stroke-dasharray="4 5" stroke-opacity="0.75"/>`;
+      html += `<rect x="${mx-44}" y="${my-12}" width="88" height="24" rx="7" fill="#FAFAF7" stroke="#D5D5CE" stroke-width="1.2"/>`;
+      html += `<text x="${mx}" y="${my+4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#7a7a72">${sim3} (out)</text>`;
+    }
+
+    nbrs.forEach((j, rankIdx) => {
+      const [bx, by] = toSvg(coords[j]);
+      const isShared = shared.includes(j);
+      let col = '#D9822B';
+      if (styleMode === 'overlap') col = isShared ? '#3FAE5A' : '#E06666';
+      html += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.9"/>`;
+
+      if (styleMode === 'kernel') {
+        let mx = (ax + bx) / 2, my = (ay + by) / 2;
+        if (isText && Math.abs(by - ay) < 35) my -= 34;
+        const sim = Math.max(0.55, (1 - ranked[rankIdx].d * 0.72)).toFixed(2);
+        html += `<rect x="${mx-27}" y="${my-12}" width="54" height="24" rx="7" fill="#FFF7EC" stroke="#D9822B" stroke-width="1.4"/>`;
+        html += `<text x="${mx}" y="${my+4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700" fill="#9a5210">${sim}</text>`;
+      }
+    });
+
+    gEl.innerHTML = html;
+    return third;
+  }
+
+  function renderOverlays(ti, ii, anchorIdx, styleMode) {
+    // styleMode: 'none' | 'absolute' | 'kernel' | 'overlap'
+    clearNodeClasses();
+
+    if (styleMode === 'none') {
+      textAbsG.style.opacity = '0';
+      imgAbsG.style.opacity = '0';
+      textKnnG.style.opacity = '0';
+      imgKnnG.style.opacity = '0';
+      return;
+    }
+
+    if (styleMode === 'absolute') {
+      buildAbsoluteSVG(textAbsG, LAYERS.text[ti], anchorIdx, true);
+      buildAbsoluteSVG(imgAbsG,  LAYERS.img[ii],  anchorIdx, false);
+      textAbsG.style.opacity = '1';
+      imgAbsG.style.opacity = '1';
+      textKnnG.style.opacity = '0';
+      imgKnnG.style.opacity = '0';
+      [textNodes, imgNodes].forEach(list => {
+        list.forEach((el, idx) => {
+          el.classList.add(idx === anchorIdx ? 'is-anchor' : 'is-soft');
+        });
+      });
+      return;
+    }
+
+    // 'kernel' or 'overlap'
+    const res = MATRIX[ti][ii].perItem[anchorIdx];
+    const tThird = buildKNNSVG(textKnnG, LAYERS.text[ti], anchorIdx, res.kA, res.shared, styleMode, true);
+    const iThird = buildKNNSVG(imgKnnG,  LAYERS.img[ii],  anchorIdx, res.kB, res.shared, styleMode, false);
+
+    // Smooth crossfade out of absolute projections and into k-NN rays
+    textAbsG.style.opacity = '0';
+    imgAbsG.style.opacity = '0';
+    textKnnG.style.opacity = '1';
+    imgKnnG.style.opacity = '1';
+
+    const styleList = (nodes, nbrs, third) => {
+      nodes.forEach((el, idx) => {
+        if (idx === anchorIdx) {
+          el.classList.add('is-anchor');
+        } else if (nbrs.includes(idx)) {
+          if (styleMode === 'kernel') {
+            el.classList.add('is-nbr');
+          } else {
+            const ok = res.shared.includes(idx);
+            el.classList.add(ok ? 'is-match' : 'is-miss');
+            el.querySelector('.nodeBadge').textContent = ok ? '✓' : '✗';
+          }
+        } else if (styleMode === 'kernel' && third && idx === third.j) {
+          el.classList.add('is-third');
+        } else {
+          el.classList.add('is-dim');
+        }
+      });
+    };
+    styleList(textNodes, res.kA, tThird);
+    styleList(imgNodes,  res.kB, iThird);
+  }
+
+  // ---------------- Step 1 Data Prep State Renderer ----------------
+  function applyPrepStep(itemIdx, phase) {
+    // phase: 'stage' | 'in' | 'out' | 'land' | 'done'
+    const isQuick = itemIdx >= 2;
+    prepPairTag.innerHTML = phase === 'done'
+      ? `data pair <b>6 / 6</b>`
+      : `data pair <b>${itemIdx + 1} / 6</b>`;
+
+    ITEMS.forEach((_, i) => {
+      const tn = textNodes[i], im = imgNodes[i];
+      tn.classList.remove('is-dim','is-soft','is-anchor','is-nbr','is-match','is-miss','is-third','is-hidden','is-staged','is-inmodel','fast-fly');
+      im.classList.remove('is-dim','is-soft','is-anchor','is-nbr','is-match','is-miss','is-third','is-hidden','is-staged','is-inmodel','fast-fly');
+      if (isQuick && i === itemIdx) {
+        tn.classList.add('fast-fly');
+        im.classList.add('fast-fly');
+      }
+
+      if (phase === 'done' || i < itemIdx || (i === itemIdx && phase === 'land')) {
+        const [tx, ty] = itemEmbedPos('prep', 'text', 2, i);
+        const [ix, iy] = itemEmbedPos('prep', 'img',  2, i);
+        tn.style.left = tx + 'px'; tn.style.top = ty + 'px';
+        im.style.left = ix + 'px'; im.style.top = iy + 'px';
+      } else if (i === itemIdx && phase === 'stage') {
+        tn.style.left = '408px'; tn.style.top = '162px';
+        im.style.left = '672px'; im.style.top = '162px';
+        tn.classList.add('is-staged');
+        im.classList.add('is-staged');
+      } else if (i === itemIdx && phase === 'in') {
+        tn.style.left = '88px';  tn.style.top = '334px';
+        im.style.left = '992px'; im.style.top = '334px';
+        tn.classList.add('is-inmodel');
+        im.classList.add('is-inmodel');
+      } else if (i === itemIdx && phase === 'out') {
+        tn.style.left = '88px';  tn.style.top = '578px';
+        im.style.left = '992px'; im.style.top = '578px';
+        tn.classList.add('is-inmodel');
+        im.classList.add('is-inmodel');
+      } else {
+        tn.style.left = '408px'; tn.style.top = '162px';
+        im.style.left = '672px'; im.style.top = '162px';
+        tn.classList.add('is-hidden');
+        im.classList.add('is-hidden');
+      }
+    });
+
+    if (phase === 'in') fireModelPulse();
+  }
+
+  // ---------------- Helper UI Updates ----------------
+  const headerEl = document.getElementById('header');
+  const qEl = document.getElementById('question');
+  const capEl = document.getElementById('cap');
+  const capL1 = document.getElementById('capL1');
+  const capL2 = document.getElementById('capL2');
+  const capL3 = document.getElementById('capL3');
+  const liveReadout = document.getElementById('liveReadout');
+  const lrKicker = document.getElementById('lrKicker');
+  const lrPair = document.getElementById('lrPair');
+  const lrScore = document.getElementById('lrScore');
+  const lrNote = document.getElementById('lrNote');
+  const textLayerBlocks = [...document.querySelectorAll('#textLayers .lBlock')];
+  const imgLayerBlocks = [...document.querySelectorAll('#imgLayers .lBlock')];
+
+  function swapHtml(el, html) {
+    if (el.dataset.html === html) return;
+    el.dataset.html = html;
+    el.classList.add('fading');
+    setTimeout(() => { el.innerHTML = html; el.classList.remove('fading'); }, 170);
+  }
+
+  function setCaption(l1, l2, l3) {
+    const key = l1 + '|' + l2 + '|' + l3;
+    if (capEl.dataset.key === key) return;
+    capEl.dataset.key = key;
+    capEl.classList.remove('on');
+    setTimeout(() => {
+      capL1.innerHTML = l1;
+      capL2.innerHTML = l2;
+      capL3.innerHTML = l3;
+      capEl.classList.add('on');
+    }, 170);
+  }
+
+  function heatColor(score) {
+    if (score >= 0.80) return '#3FAE5A';
+    if (score >= 0.65) return '#B8DFC0';
+    if (score >= 0.50) return '#DCECE0';
+    if (score >= 0.40) return '#EFE8D8';
+    return '#F3E0DD';
+  }
+
+  function updateLoopChips(upToIdx, showAvg) {
+    const res = MATRIX[2][2];
+    chipEls.forEach((el, i) => {
+      el.classList.remove('done', 'active');
+      const vEl = el.querySelector('.cVal');
+      if (i < upToIdx) {
+        el.classList.add('done');
+        const v = res.perItem[i].score;
+        vEl.textContent = v.toFixed(2);
+        vEl.className = 'cVal' + (v >= 1 ? ' hi' : '');
+      } else if (i === upToIdx) {
+        el.classList.add('active');
+        const v = res.perItem[i].score;
+        vEl.textContent = v.toFixed(2);
+        vEl.className = 'cVal' + (v >= 1 ? ' hi' : '');
+      } else {
+        vEl.textContent = '—';
+        vEl.className = 'cVal';
+      }
+    });
+    loopAvgEl.textContent = `mKNN = ${res.score.toFixed(2)}`;
+    loopAvgEl.classList.toggle('ready', !!showAvg);
+  }
+
+  function setLayerSweepStep(stepIdx, isFinal = false) {
+    const ORDER = [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]];
+    const [ti, ii] = isFinal ? [1, 1] : ORDER[stepIdx];
+
+    textLayerBlocks.forEach((b, i) => {
+      b.classList.toggle('active', !isFinal && i === ti);
+      b.classList.toggle('best', isFinal && i === 1);
+    });
+    imgLayerBlocks.forEach((b, i) => {
+      b.classList.toggle('active', !isFinal && i === ii);
+      b.classList.toggle('best', isFinal && i === 1);
+    });
+
+    const revealed = isFinal ? 9 : stepIdx + 1;
+    ORDER.forEach(([r, c], idx) => {
+      const cell = hmCells[r][c];
+      const sc = MATRIX[r][c].score;
+      const isFilled = idx < revealed;
+      cell.classList.toggle('filled', isFilled);
+      cell.classList.toggle('active', !isFinal && idx === stepIdx);
+      cell.classList.toggle('bestCell', isFilled && r === 1 && c === 1);
+      cell.style.backgroundColor = isFilled ? heatColor(sc) : '';
+    });
+
+    const sc = MATRIX[ti][ii].score;
+    const isBest = ti === 1 && ii === 1;
+    liveReadout.classList.toggle('is-best', isBest || isFinal);
+    if (isFinal) {
+      lrKicker.textContent = 'Reported Alignment';
+      lrPair.innerHTML = `max<sub>(i, j)</sub> mKNN`;
+      lrScore.textContent = sc.toFixed(2);
+      lrNote.innerHTML = `Best pair: <span style="color:var(--text)">Text · Mid</span> × <span style="color:var(--img)">Image · Mid</span>`;
+      lrNote.style.display = '';
+    } else {
+      lrKicker.textContent = isBest ? '★ Best Layer Pair' : 'Testing Layer Pair';
+      lrPair.innerHTML = `<span class="t">Text · ${LAYER_NAMES[ti]}</span> × <span class="i">Image · ${LAYER_NAMES[ii]}</span>`;
+      lrScore.textContent = sc.toFixed(2);
+      lrNote.textContent = '';
+      lrNote.style.display = 'none';
+    }
+
+    if (!isFinal) {
+      positionNodes('layers', ti, ii);
+      renderOverlays(ti, ii, 0, 'none');
+    } else {
+      renderOverlays(1, 1, 0, 'none');
+    }
+  }
+
+  // ---------------- State Machine & Slides (5 Steps) ----------------
+  const infoBand = document.getElementById('infoBand');
+
+  function applyState(name) {
+    infoBand.classList.remove('show-prep', 'show-kernel', 'show-overlap', 'show-loop');
+
+    // Step 1: Data Prep (pairs flow through Text & Image models into spaces)
+    if (name.startsWith('s1_')) {
+      stage.className = 'stage m-prep';
+      clearLayerBlockStates();
+      swapHtml(headerEl, '<b>Step 1 of 5</b>');
+      swapHtml(qEl, 'How to check if two models are <em>aligned</em>?');
+      infoBand.classList.add('show-prep');
+      setCaption(
+        '',
+        '',
+        'In PRH (2024): <b>N = 1,024</b> image–caption pairs from Wikipedia (WIT)'
+      );
+      renderOverlays(2, 2, 0, 'none');
+      if (name === 's1_done') {
+        applyPrepStep(5, 'done');
+      } else {
+        const [, idxStr, phase] = name.split('_');
+        applyPrepStep(parseInt(idxStr, 10), phase);
+      }
+    }
+
+    // Step 2a: Find closest k neighbors via cosine similarity
+    else if (name === 's2_kernel') {
+      stage.className = 'stage m-embed show-pool';
+      clearLayerBlockStates();
+      swapHtml(headerEl, '<b>Step 2 of 5</b>');
+      swapHtml(qEl, 'How to check if two models are <em>aligned</em>?');
+      infoBand.classList.add('show-kernel');
+      setCaption('', '', 'In PRH (2024): <b>k = 10</b> nearest neighbors');
+      positionNodes('embed', 2, 2);
+      renderOverlays(2, 2, 0, 'kernel');
+    }
+
+    // Step 2b: Green (✓) / Red (✗) mutual neighbor overlap for apple
+    else if (name === 's2_match') {
+      stage.className = 'stage m-embed show-pool';
+      clearLayerBlockStates();
+      swapHtml(headerEl, '<b>Step 2 of 5</b>');
+      swapHtml(qEl, 'How to check if two models are <em>aligned</em>?');
+      infoBand.classList.add('show-overlap');
+      setCaption('', '', 'In PRH (2024): <b>k = 10</b> nearest neighbors');
+      positionNodes('embed', 2, 2);
+      renderOverlays(2, 2, 0, 'overlap');
+    }
+
+    // Step 3: Loop over all items (fast from the beginning)
+    else if (name.startsWith('s3_i')) {
+      const itemIdx = parseInt(name.slice(4), 10);
+      stage.className = 'stage m-embed is-ff';
+      clearLayerBlockStates();
+      swapHtml(headerEl, '<b>Step 3 of 5</b>');
+      swapHtml(qEl, 'Repeat for <em>every item</em> and average the overlap');
+      infoBand.classList.add('show-loop');
+      setCaption('', '', '');
+      positionNodes('embed', 2, 2);
+      renderOverlays(2, 2, itemIdx, 'overlap');
+      updateLoopChips(itemIdx, false);
+    }
+
+    else if (name === 's3_avg') {
+      stage.className = 'stage m-embed';
+      clearLayerBlockStates();
+      swapHtml(headerEl, '<b>Step 3 of 5</b>');
+      swapHtml(qEl, 'Repeat for <em>every item</em> and average the overlap');
+      infoBand.classList.add('show-loop');
+      setCaption('', '', '');
+      positionNodes('embed', 2, 2);
+      renderOverlays(2, 2, 0, 'none');
+      updateLoopChips(6, true);
+    }
+
+    // Step 4: Find per layer (fast from the beginning)
+    else if (name.startsWith('s4_')) {
+      const step = parseInt(name.slice(3), 10);
+      stage.className = 'stage m-layers is-ff';
+      swapHtml(headerEl, '<b>Step 4 of 5</b>');
+      swapHtml(qEl, 'Compute mKNN for <em class="g">every pair of layers</em>');
+      setCaption('', '', '');
+      setLayerSweepStep(step, false);
+    }
+
+    // Step 5: Reported alignment
+    else if (name === 's5') {
+      stage.className = 'stage m-final';
+      swapHtml(headerEl, '<b>Step 5 of 5</b>');
+      swapHtml(qEl, 'Take the <em class="g">maximum</em> across all layer pairs');
+      setCaption(
+        '',
+        'Reported score = <b class="g">best-aligning layer pair</b> across both models',
+        'We don’t know in advance which layers align, so PRH sweeps all pairs and takes the max.'
+      );
+      setLayerSweepStep(4, true);
+    }
+  }
+
+  // Build Step 1 choreography: First 2 pairs slow & clear (top -> through full model to bottom -> space), remaining 4 quick
+  const s1Steps = [
+    // Pair 1: apple (slow)
+    [0,    's1_0_stage'],
+    [480,  's1_0_in'],
+    [960,  's1_0_out'],
+    [1440, 's1_0_land'],
+    // Pair 2: orange (slow)
+    [2000, 's1_1_stage'],
+    [2480, 's1_1_in'],
+    [2960, 's1_1_out'],
+    [3440, 's1_1_land'],
+  ];
+  for (let i = 2; i < ITEMS.length; i++) {
+    const base = 4020 + (i - 2) * 480;
+    s1Steps.push([base,       `s1_${i}_stage`]);
+    s1Steps.push([base + 110, `s1_${i}_in`]);
+    s1Steps.push([base + 220, `s1_${i}_out`]);
+    s1Steps.push([base + 330, `s1_${i}_land`]);
+  }
+  s1Steps.push([6050, 's1_done']);
+
+  const slides = [
+    // Step 1: Data Prep
+    { dur: 6700, steps: s1Steps },
+    // Step 2: Local Neighborhood (mKNN) -> Green/Red mutual overlap
+    { dur: 7400, steps: [
+      [0,    's2_kernel'],
+      [3400, 's2_match'],
+    ]},
+    // Step 3: Loop Over All Items (fast from the beginning)
+    { dur: 4800, steps: [
+      [0,    's3_i0'],
+      [420,  's3_i1'],
+      [840,  's3_i2'],
+      [1260, 's3_i3'],
+      [1680, 's3_i4'],
+      [2100, 's3_i5'],
+      [2600, 's3_avg'],
+    ]},
+    // Step 4: Find Per Layer (fast from the beginning)
+    { dur: 4000, steps: [
+      [0,    's4_0'], // Early x Early
+      [380,  's4_1'], // Early x Mid
+      [760,  's4_2'], // Early x Last
+      [1140, 's4_3'], // Mid x Early
+      [1520, 's4_4'], // Mid x Mid (best)
+      [2040, 's4_5'], // Mid x Last
+      [2420, 's4_6'], // Last x Early
+      [2800, 's4_7'], // Last x Mid
+      [3180, 's4_8'], // Last x Last
+    ]},
+    // Step 5: Final Alignment (as is)
+    { dur: 6200, steps: [[0, 's5']] },
+  ];
+
+  // ---------------- Progress Bars & Timeline Engine ----------------
+  const barsEl = document.getElementById('bars');
+  const bars = slides.map(() => {
+    const b = document.createElement('div');
+    b.className = 'bar';
+    b.innerHTML = '<i></i>';
+    barsEl.appendChild(b);
+    return b;
+  });
+
+  const params = new URLSearchParams(location.search);
+  let running = !params.has('pause');
+  let idx = Math.min(Math.max((parseInt(params.get('slide'), 10) || 1) - 1, 0), slides.length - 1);
+  let timers = [];
+  let speed = Math.min(Math.max(parseFloat(params.get('speed')) || 1, 0.25), 2);
+  // Timeline clock runs at `speed`: step timers are scaled, CSS transitions/animations get playbackRate
+  function later(fn, ms) { return setTimeout(fn, ms / speed); }
+  (function syncRates() {
+    for (const a of document.getAnimations()) if (a.playbackRate !== speed) a.playbackRate = speed;
+    requestAnimationFrame(syncRates);
+  })();
+  let advance = null;
+  let startedAt = 0;
+  let elapsed = 0;
+
+  function play(i) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    clearTimeout(advance);
+    idx = i;
+    elapsed = 0;
+    startedAt = performance.now();
+    const slide = slides[i];
+    bars.forEach((b, j) => {
+      b.className = 'bar' + (j < i ? ' done' : '');
+      const fill = b.firstChild;
+      fill.style.animationDuration = '';
+      fill.style.animationPlayState = '';
+    });
+    const live = bars[i];
+    void live.offsetWidth;
+    live.classList.add('live');
+    live.firstChild.style.animationDuration = slide.dur + 'ms';
+
+    slide.steps.forEach(([t, name]) => timers.push(later(() => applyState(name), t)));
+    if (running) advance = later(next, slide.dur);
+    else { live.className = 'bar full'; }
+    updateControls();
+  }
+
+  function setRunning(on) {
+    if (on === running) return;
+    running = on;
+    const live = bars[idx];
+    if (!on) {
+      clearTimeout(advance);
+      elapsed += (performance.now() - startedAt) * speed;
+      live.firstChild.style.animationPlayState = 'paused';
+    } else {
+      startedAt = performance.now();
+      if (live.classList.contains('full')) { play(idx); return; }
+      live.firstChild.style.animationPlayState = 'running';
+      advance = later(next, Math.max(slides[idx].dur - elapsed, 0));
+    }
+    updateControls();
+  }
+
+  const next = () => play((idx + 1) % slides.length);
+  const prev = () => play((idx - 1 + slides.length) % slides.length);
+
+  // ---------------- Controls & Scaling ----------------
+  const stopBtn = document.getElementById('stopBtn');
+  const posEl = document.getElementById('pos');
+  function notifyParent() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'mknn-state', index: idx, total: slides.length, running }, '*');
+    }
+  }
+  function updateControls() {
+    stopBtn.textContent = running ? '■ Stop' : '▶ Play';
+    posEl.textContent = `${idx + 1} / ${slides.length}`;
+    notifyParent();
+  }
+  document.getElementById('prevBtn').onclick = prev;
+  document.getElementById('nextBtn').onclick = next;
+  const replay = () => play(idx);
+  (document.getElementById('replayBtn')).onclick = replay;
+  const speedIn = document.getElementById('speedIn');
+  const speedVal = document.getElementById('speedVal');
+  function setSpeed(v) {
+    if (running && !bars[idx].classList.contains('full')) {
+      const now = performance.now();
+      elapsed += (now - startedAt) * speed;
+      startedAt = now;
+      clearTimeout(advance);
+      speed = v;
+      advance = later(next, Math.max(slides[idx].dur - elapsed, 0));
+    } else speed = v;
+    speedIn.value = v;
+    speedVal.textContent = v + '×';
+  }
+  speedIn.oninput = () => setSpeed(parseFloat(speedIn.value));
+  setSpeed(speed);
+  stopBtn.onclick = () => setRunning(!running);
+  addEventListener('keydown', e => {
+    if (window.parent && window.parent !== window && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 't' || e.key === 'T' || e.key === 'n' || e.key === 'N')) {
+      e.preventDefault();
+      window.parent.postMessage({ type: 'mknn-key', key: e.key, shiftKey: e.shiftKey }, '*');
+      return;
+    }
+    if (e.key === ' ') { e.preventDefault(); setRunning(!running); }
+    else if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'r' || e.key === 'R') replay();
+    else if (e.key === 'h' || e.key === 'H') { document.body.classList.toggle('no-controls'); fit(); }
+  });
+  addEventListener('message', e => {
+    const d = e.data;
+    if (!d || d.type !== 'mknn-cmd') return;
+    if (d.action === 'goto') {
+      const target = Math.min(Math.max(Number(d.index) || 0, 0), slides.length - 1);
+      if (running) setRunning(false);
+      play(target);
+    } else if (d.action === 'toggle-play') {
+      setRunning(!running);
+    } else if (d.action === 'query') {
+      notifyParent();
+    }
+  });
+  if (params.has('rec')) document.body.classList.add('no-controls');
+
+  function fit() {
+    const ctl = document.body.classList.contains('no-controls') ? 0 : 56;
+    const h = innerHeight - ctl;
+    const s = Math.min(innerWidth / 1080, h / 1080);
+    stage.style.transform = `scale(${s})`;
+    stage.style.marginBottom = ctl + 'px';
+  }
+  addEventListener('resize', fit);
+  fit();
+
+  // Start immediately (all SVG icons are inline); snap layout without transition on deep-link
+  if (idx > 0) {
+    document.body.classList.add('no-trans');
+    applyState(slides[idx].steps[0][1]);
+    void stage.offsetWidth;
+    document.body.classList.remove('no-trans');
+  }
+  play(idx);
+})();
+</script>
+</body>
+</html>

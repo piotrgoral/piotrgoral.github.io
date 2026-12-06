@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plato's Key · Figure 6 — One shared space</title>
+<!-- Extracted from https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key (Cheng, Liu, Yau, Ré). Adapted for deck step control (?pause). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-accent-light: #fff0ef; --color-accent: #b63629; --color-wash: #f6f6f6; --color-stroke: #eee;
+  --color-text-tertiary: #888; --color-text-secondary: #666; --color-text-primary: #212121; --color-text: #444;
+  --font-size-xxs: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: #fff; overflow: hidden;
+  font-family: DM Sans, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+  color: var(--color-text); }
+figure { margin: 0; height: 100%; display: flex; flex-direction: column; padding: 12px 18px 10px; }
+.anim-stage { background: #fff; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.anim-stage svg { display: block; width: 100%; height: 100%; font-family: inherit; }
+.anim-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.anim-step { font-family: inherit; font-size: 13px; line-height: 1; padding: 5px 11px 5px 5px; border: 1px solid #d5d9df;
+  border-radius: 999px; background: #fff; color: var(--color-text-secondary); cursor: pointer; display: inline-flex;
+  align-items: center; gap: 7px; }
+.anim-step .n { width: 18px; height: 18px; border-radius: 50%; background: #eee; color: var(--color-text-secondary);
+  font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.anim-step.on { border-color: var(--color-accent); color: var(--color-text-primary); }
+.anim-step.on .n { background: var(--color-accent); color: #fff; }
+.icon-btn { font-family: inherit; font-size: 17px; line-height: 1; width: 32px; height: 28px; padding: 0 0 2px;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d5d9df; background: #fff;
+  color: var(--color-text-primary); border-radius: 6px; cursor: pointer; }
+.anim-bar .icon-btn { margin-left: auto; }
+.anim-cap { margin-top: 8px; font-size: var(--font-size-xxs); line-height: 1.45; color: var(--color-text); min-height: 2.9em; }
+.anim-cap p { margin: 0; }
+figcaption { margin-top: 4px; font-size: 12px; color: var(--color-text-secondary); }
+figcaption .src { color: var(--color-text-tertiary); }
+html.embedded figcaption { display: none; }
+html.embedded figure { padding: 4px 6px 2px; }
+</style>
+</head>
+<body>
+<script>
+var PK = (function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var ICON = {
+    Pause: '<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><rect width="3.5" height="12" rx="1" ' +
+           'fill="currentColor"/><rect x="6.5" width="3.5" height="12" rx="1" fill="currentColor"/></svg>',
+    Play: '<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 .8L9.6 6 1 11.2z" ' +
+          'fill="currentColor"/></svg>',
+    Replay: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+            'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/>' +
+            '<path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+  };
+  function set(e, at) { for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function mk(parent, tag, at) { var e = document.createElementNS(NS, tag); parent.appendChild(e); return set(e, at || {}); }
+  function txt(parent, s, at) { var e = mk(parent, "text", at); e.textContent = s; return e; }
+  function span(parent, s, at) { mk(parent, "tspan", at).textContent = s; }
+  function ease(u) { u = Math.min(1, Math.max(0, u)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function lerp(a, b, u) { return a.map(function (v, i) { return v + (b[i] - v) * u; }); }
+  function rgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
+  function curve(a, b, h, u) {  // the point a fraction u along a curve from a to b that bows h to the side
+    var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.sqrt(dx * dx + dy * dy) || 1, v = 1 - u;
+    var cx = (a[0] + b[0]) / 2 + h * dy / n, cy = (a[1] + b[1]) / 2 - h * dx / n;
+    return [v * v * a[0] + 2 * v * u * cx + u * u * b[0], v * v * a[1] + 2 * v * u * cy + u * u * b[1]];
+  }
+  function run(o) {  // o: id, T (loop, s), START (each step's start), REST (the finished frame), build(root, wide, svg), draw(t)
+    var fig = document.getElementById(o.id), svg = fig.querySelector("svg"), btn = fig.querySelector(".anim-play");
+    var steps = fig.querySelectorAll(".anim-step"), caps = fig.querySelectorAll(".anim-cap p");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var DECK = /[?&]pause/.test(location.search), stopAt = null, lastK = -1;
+    var t = DECK ? 0 : o.REST, want = DECK ? false : !reduce, vis = DECK, started = false, raf = null, last = null, wide = null, root = null;
+    function build() {
+      var w = DECK || fig.clientWidth >= 560;
+      if (w === wide) return;
+      wide = w;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      root = mk(svg, "g");
+      o.build(root, w, svg);
+    }
+    function render() {
+      set(root, {opacity: Math.min(1, t / 0.4, (o.T - t) / 0.6)});
+      o.draw(t);
+      var k = 0;
+      while (k + 1 < o.START.length && t >= o.START[k + 1]) k++;
+      Array.prototype.forEach.call(steps, function (b, j) {
+        b.classList.toggle("on", j === k);
+        b.setAttribute("aria-pressed", j === k ? "true" : "false");
+      });
+      Array.prototype.forEach.call(caps, function (c, j) { c.hidden = j !== k; });
+      if (k !== lastK) { lastK = k; notify(k); }
+    }
+    function frame(now) {
+      if (last !== null) t += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (stopAt !== null && t >= stopAt) {  // deck: hold the end of the current step
+        t = stopAt; stopAt = null; want = false; raf = null; render(); sync(); return;
+      }
+      if (o.once && t >= o.REST) {  // played once: hold the finished frame
+        t = o.REST;
+        want = false;
+        raf = null;
+        render();
+        sync();
+        return;
+      }
+      if (t >= o.T) t -= o.T;
+      render();
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() {  // run while wanted and on screen
+      var s = want ? "Pause" : o.once && t >= o.REST ? "Replay" : "Play";
+      btn.innerHTML = ICON[s];
+      btn.setAttribute("aria-label", s);
+      if (want && vis && !raf) { last = null; raf = requestAnimationFrame(frame); }
+      if (!(want && vis) && raf) { cancelAnimationFrame(raf); raf = null; }
+    }
+    btn.onclick = function () {
+      want = !want;
+      stopAt = null;
+      if (want && o.once && t >= o.REST) t = 0;  // replay from the start
+      sync();
+    };
+    window.__anims = window.__anims || {};
+    window.__anims[o.id] = function (s) { want = false; sync(); t = s; render(); };  // lets a screenshot script show any frame
+    Array.prototype.forEach.call(steps, function (b, k) {
+      b.onclick = function () {  // while playing, replay from that step; paused, show where it ends
+        if (DECK) { goto(k); return; }
+        if (want) t = o.START[k];
+        else { t = k + 1 < o.START.length ? o.START[k + 1] - 0.05 : o.REST; render(); }
+      };
+    });
+    function stepEnd(k) { return k + 1 < o.START.length ? o.START[k + 1] - 0.05 : o.REST; }
+    function goto(k) {  // play step k from its start, then hold its last frame
+      k = Math.max(0, Math.min(o.START.length - 1, k | 0));
+      t = k === 0 ? 0 : o.START[k]; stopAt = stepEnd(k); want = true; render(); sync();
+    }
+    function notify(k) {
+      if (window.parent && window.parent !== window)
+        window.parent.postMessage({type: 'anim-state', id: 'pk-' + o.id, index: k, total: o.START.length, running: want}, '*');
+    }
+    window.__pkGoto = goto;
+    window.__pkToggle = function () { btn.onclick(); };
+    window.__pkNotify = function () { notify(lastK < 0 ? 0 : lastK); };
+    if (DECK) {
+      vis = true;
+    } else if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        vis = es[es.length - 1].isIntersecting;
+        if (vis && want && !started) { started = true; t = 0; }
+        sync();
+      }, {threshold: 0.35}).observe(fig);
+    } else {
+      vis = true;
+      if (want) t = 0;
+    }
+    var rt = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { build(); render(); }, 150);
+    });
+    build();
+    render();
+    sync();
+  }
+  return {set: set, mk: mk, txt: txt, span: span, ease: ease, lerp: lerp, rgb: rgb, curve: curve, run: run};
+})();
+var ANIM_ID = 'pk-ss';
+</script>
+<figure class="anim" id="ss" data-fig="shared">
+<div class="anim-stage"><svg role="img" aria-label="Animation in three steps, idealized. Twelve views: 12 LLMs each hold the same layout of facts, rotated and scaled their own way. Rotate: one rotation and scale per LLM, fit for all 12 at once, carries every layout into one coordinate system. One shared system: if the LLMs share one coordinate system, the 12 copies of each fact, France among them, land together in it."></svg></div>
+<div class="anim-bar">
+<button type="button" class="anim-step"><span class="n">1</span>Twelve views</button>
+<button type="button" class="anim-step"><span class="n">2</span>Align</button>
+<button type="button" class="anim-step"><span class="n">3</span>Shared space?</button>
+<button type="button" class="icon-btn anim-play" aria-label="Pause"></button>
+</div>
+<div class="anim-cap">
+<p><strong>Twelve views.</strong> Each LLM has its own representation space.</p>
+<p hidden><strong>Align.</strong> Jointly fit a rotation and scale for each LLM.</p>
+<p hidden><strong>Shared space?</strong> If LLMs share one underlying geometry, corresponding representations should align.</p>
+</div>
+<figcaption><strong>Figure 6.</strong> Aligning all 12 LLMs in a single representation space?<span class="src"> · Animation: Cheng, Liu, Yau &amp; Ré, <em>Plato&rsquo;s Key</em>, Hazy Research (Nov 2026)</span></figcaption>
+</figure>
+<script>
+(function () {
+  // One coordinate system, idealized, in three steps. (1) Twelve LLMs, one disc each, hold Figure 4's layout of subjects, each
+  // rotated, scaled (three mirrored) and a little noisy. (2) One rotation and scale per LLM, fit for all 12 at once
+  // (generalized Procrustes analysis), carries every layout onto one plane of a shared coordinate system. (3) The plane turns to
+  // face us: the twelve copies of each fact land together, around their mean (the dark outline). France is red.
+  var RED = "#b63629", DOT = "#6b6b6b", INK = "#3d3d3d";
+  var PTS = [[28, -16], [10, -34], [26, 12], [-36, -6], [-12, 30], [2, 10], [-28, -30]];  // Figure 4's layout, France first
+  var LOOP = [6, 1, 0, 2, 5, 4, 3, 6];  // the order the outline joins them, closed
+  var MODELS = [  // clockwise from the top: name, rotation (degrees), scale, mirrored
+    ["LLAMA 8B", 25, 1.05, 0], ["LLAMA 3B", -118, 0.84, 1], ["MISTRAL 7B", 152, 1.12, 0], ["FALCON 7B", -48, 0.92, 0],
+    ["GRANITE 2B", 96, 0.8, 0], ["DEEPSEEK 7B", -160, 1.0, 1], ["GLM 9B", 62, 0.95, 0], ["QWEN 1.5B", -84, 0.82, 0],
+    ["QWEN 7B", -155, 1.02, 0], ["QWEN 14B", -14, 1.15, 1], ["GEMMA 9B", 128, 0.9, 0], ["GEMMA 27B", -32, 1.18, 0]];
+  var START = [0.5, 4.6, 8.8];  // when each step starts (s); the animation loops until paused
+  var DEPART = 5.0, STAGGER = 0.09, FLY = 1.7;  // layout m leaves its disc at DEPART + m * STAGGER and flies for FLY s
+  var TILT = [9.0, 10.4];  // the shared plane turns to face us
+  var FLAT = 0.42;  // the shared plane seen at an angle, as in Figure 4
+  var G = null, el = null;
+  var MEAN = [0, 1].map(function (j) { return PTS.reduce(function (s, p) { return s + p[j]; }, 0) / PTS.length; });
+  var NOISE = (function () {  // each LLM's own small departure from the shared layout: what no rotation undoes
+    var a = 2463534242;
+    function rnd() { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; a >>>= 0; return (a + 0.5) / 4294967296; }
+    function gauss() { return Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd()); }
+    return MODELS.map(function () { return PTS.map(function () { return [2.1 * gauss(), 2.1 * gauss()]; }); });
+  })();
+  var CONS = PTS.map(function (p, i) {  // the mean of the twelve aligned copies: the shared layout
+    var sx = 0, sy = 0;
+    NOISE.forEach(function (N) { sx += N[i][0]; sy += N[i][1]; });
+    return [p[0] - MEAN[0] + sx / NOISE.length, p[1] - MEAN[1] + sy / NOISE.length];
+  });
+
+  function geo(w) {  // a ring of twelve discs around the shared space (wide), or a taller ring on phones
+    return w ? {W: 680, H: 384, C: [340, 192], rx: 268, ry: 138, r: 27, k: 0.46, R: 90, zt: 1.45, zf: 1.66, fs: 9.5,
+                bow: 0.13, lab: 14, sharedY: 103}
+             : {W: 360, H: 474, C: [180, 246], rx: 130, ry: 180, r: 19, k: 0.32, R: 62, zt: 1.0, zf: 1.2, fs: 9,
+                bow: 0.13, lab: 12, sharedY: 78};  // sharedY: the shared space's label, below the centre
+  }
+  function ring(n) {  // n points on the ring's ellipse, equally spaced along it, clockwise from the top
+    var N = 3600, P = [], acc = [0], out = [], j = 0;
+    for (var i = 0; i <= N; i++) {
+      var a = 2 * Math.PI * i / N;
+      P.push([G.C[0] + G.rx * Math.sin(a), G.C[1] - G.ry * Math.cos(a)]);
+      if (i) acc.push(acc[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    }
+    for (var m = 0; m < n; m++) {
+      while (acc[j] < acc[N] * m / n) j++;
+      out.push(P[j]);
+    }
+    return out;
+  }
+  function rad(deg) { var d = ((deg % 360) + 540) % 360 - 180; return d * Math.PI / 180; }  // the shorter way round
+  function layout(ctr, phi, s, mx, fl, noise) {  // the layout mirrored (mx from -1 to 1), rotated by phi, scaled by s
+    var c = Math.cos(phi), n = Math.sin(phi);
+    return PTS.map(function (p, i) {
+      var x = (p[0] - MEAN[0] + noise[i][0]) * mx, y = p[1] - MEAN[1] + noise[i][1];
+      return [ctr[0] + s * (x * c - y * n), ctr[1] + s * (x * n + y * c) * fl];
+    });
+  }
+  function bez(a, c, b, u) { var v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; }
+  function bend(D) { return G.bow * Math.hypot(G.C[0] - D[0], G.C[1] - D[1]); }  // every path bends by the same share
+  function spoke(D) {  // the path layout m flies along, from its disc's edge to the shared space's edge
+    var C = G.C, dx = C[0] - D[0], dy = C[1] - D[1], n = Math.hypot(dx, dy), h = bend(D);
+    var ctl = [(D[0] + C[0]) / 2 + h * dy / n, (D[1] + C[1]) / 2 - h * dx / n];  // as PK.curve bends
+    function cut(ctr, rr, from) {  // the first u (scanning from `from`) where the curve crosses the circle (ctr, rr)
+      for (var k = 0; k <= 400; k++) {
+        var u = from ? 1 - k / 400 : k / 400, p = bez(D, ctl, C, u);
+        if (Math.hypot(p[0] - ctr[0], p[1] - ctr[1]) >= rr) return u;
+      }
+      return from ? 0 : 1;
+    }
+    var u0 = cut(D, G.r + 5, 0), u1 = cut(C, G.R + 5, 1);
+    var q = [(1 - u0) * (1 - u1) * D[0] + ((1 - u0) * u1 + u0 * (1 - u1)) * ctl[0] + u0 * u1 * C[0],
+             (1 - u0) * (1 - u1) * D[1] + ((1 - u0) * u1 + u0 * (1 - u1)) * ctl[1] + u0 * u1 * C[1]];
+    var p0 = bez(D, ctl, C, u0), p1 = bez(D, ctl, C, u1), len = 0, prev = p0;
+    for (var k = 1; k <= 24; k++) {
+      var p = bez(p0, q, p1, k / 24);
+      len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+      prev = p;
+    }
+    return {d: "M" + p0.join(",") + "Q" + q.join(",") + " " + p1.join(","), len: len};
+  }
+
+  function build(root, wide, svg) {
+    G = geo(wide);
+    svg.setAttribute("viewBox", "0 0 " + G.W + " " + G.H);
+    G.D = ring(MODELS.length);
+    el = {spokes: [], homes: [], copies: []};
+    function mk(tag, at, parent) { return PK.mk(parent || root, tag, at); }
+    function txt(s, at, parent) { return PK.txt(parent || root, s, at); }
+    var C = G.C, R = G.R, defs = mk("defs", {});
+    var grad = PK.mk(defs, "radialGradient", {id: "ss-sphere", cx: "38%", cy: "32%", r: "75%"});
+    PK.mk(grad, "stop", {offset: "0%", "stop-color": "#ffffff"});
+    PK.mk(grad, "stop", {offset: "100%", "stop-color": "#ececec"});
+    G.D.forEach(function (D) {  // the twelve maps into the shared space, drawn in as each layout leaves
+      var s = spoke(D);
+      el.spokes.push({path: mk("path", {d: s.d, fill: "none", stroke: "#dedede", "stroke-width": 1.2,
+                                        "stroke-linecap": "round", "stroke-dasharray": s.len + " " + s.len}), len: s.len});
+    });
+    // the shared space: a sphere, and the plane the shared layout lies in (as in Figure 4)
+    el.globe = mk("g", {});
+    mk("circle", {cx: C[0], cy: C[1], r: R, fill: "url(#ss-sphere)", stroke: "#dddddd"}, el.globe);
+    el.meridian = mk("ellipse", {cx: C[0], cy: C[1], rx: R * 0.46, ry: R, fill: "none", stroke: "#e4e4e4"}, el.globe);
+    el.plane = mk("ellipse", {cx: C[0], cy: C[1], rx: R, ry: R * FLAT, fill: "rgba(36, 104, 176, 0.05)",
+                              stroke: "#d4d4d4"}, el.globe);
+    el.shared = txt("COORDINATE SYSTEM", {x: C[0], y: C[1] + G.sharedY, "text-anchor": "middle", "font-size": G.fs,
+                                     "font-weight": 700, "letter-spacing": "0.08em", fill: "#9a9a9a"});
+    if (G.sharedY > R) PK.set(el.shared, {stroke: "#ffffff", "stroke-width": 4, "paint-order": "stroke"});  // over a path
+    el.ring = mk("circle", {cx: C[0], cy: C[1], r: R + 4, fill: "none", stroke: RED, "stroke-width": 2, opacity: 0});
+    MODELS.forEach(function (M, m) {  // each LLM's disc and name, with its layout at home
+      var D = G.D[m], above = D[1] < C[1] - 8;
+      mk("circle", {cx: D[0], cy: D[1], r: G.r, fill: "#fafafa", stroke: "#ececec"});
+      txt(M[0], {x: D[0], y: above ? D[1] - G.r - 7 : D[1] + G.r + G.lab, "text-anchor": "middle", "font-size": G.fs,
+                 "font-weight": 700, "letter-spacing": "0.07em", fill: "#8a8a8a"});
+      var P = layout(D, rad(M[1]), G.k * M[2], M[3] ? -1 : 1, 1, NOISE[m]), h = {g: mk("g", {})};
+      h.line = mk("polyline", {points: LOOP.map(function (i) { return P[i].join(","); }).join(" "), fill: "none",
+                               stroke: "#d4d4d4", "stroke-width": 1.2, "stroke-linejoin": "round"}, h.g);
+      h.dots = P.map(function (p, i) {
+        return mk("circle", {cx: p[0], cy: p[1], r: i ? 2.3 : 2.9, fill: i ? DOT : RED}, h.g);
+      });
+      el.homes.push(h);
+    });
+    MODELS.forEach(function () {  // the copies that fly into the shared space, above everything else
+      var g = {g: mk("g", {opacity: 0})};
+      g.line = mk("polyline", {fill: "none", stroke: "#c9c9c9", "stroke-width": 1.1, "stroke-linejoin": "round"}, g.g);
+      g.dots = PTS.map(function (p, i) { return mk("circle", {r: i ? 2.3 : 2.9, fill: i ? DOT : RED}, g.g); });
+      el.copies.push(g);
+    });
+    el.cons = {g: mk("g", {opacity: 0})};  // the shared layout: the mean of the twelve copies
+    el.cons.line = mk("polyline", {fill: "none", stroke: "#5a5a5a", "stroke-width": 1.4, "stroke-linejoin": "round"},
+                      el.cons.g);
+    el.cons.dots = CONS.map(function (p, i) {
+      return mk("circle", i ? {r: 3, fill: INK} : {r: 3.9, fill: RED, stroke: "#ffffff", "stroke-width": 1.2}, el.cons.g);
+    });
+    el.france = txt("France", {"font-size": 11, "font-weight": 700, fill: RED, stroke: "#ffffff", "stroke-width": 3,
+                               "stroke-linejoin": "round", "paint-order": "stroke", opacity: 0});
+  }
+
+  function draw(t) {
+    function E(a, b) { return PK.ease((t - a) / (b - a)); }
+    var C = G.C, tilt = E(TILT[0], TILT[1]), fl = FLAT + (1 - FLAT) * tilt, z = G.zt + (G.zf - G.zt) * tilt;
+    var cons = E(10.3, 10.9);  // the mean layout appears once the plane faces us
+    PK.set(el.globe, {opacity: 0.45 + 0.55 * E(4.6, 5.2)});
+    PK.set(el.shared, {opacity: E(4.8, 5.4) * (1 - 0.4 * cons)});
+    PK.set(el.meridian, {opacity: 1 - tilt});
+    PK.set(el.plane, {ry: G.R * fl, fill: "rgba(36, 104, 176, " + (0.05 - 0.02 * tilt) + ")"});
+    MODELS.forEach(function (M, m) {
+      var t0 = DEPART + m * STAGGER, u = E(t0, t0 + FLY), h = el.homes[m], g = el.copies[m];
+      // 1. each layout appears in its own disc, dot by dot
+      PK.set(h.line, {opacity: E(0.9 + 0.1 * m, 1.4 + 0.1 * m)});
+      h.dots.forEach(function (d, i) { PK.set(d, {opacity: E(0.5 + 0.1 * m + 0.04 * i, 0.8 + 0.1 * m + 0.04 * i)}); });
+      PK.set(h.g, {opacity: 1 - 0.64 * E(t0, t0 + 0.5)});  // what stays behind once the copy leaves
+      // 2. the map into the shared space is drawn in, and the copy flies along it, its rotation and scale undone
+      var sp = el.spokes[m], w = E(t0 - 0.45, t0 + 0.15);
+      PK.set(sp.path, {"stroke-dashoffset": sp.len * (1 - w),
+                       opacity: (1 - 0.45 * E(t0 + FLY, t0 + FLY + 0.6)) * (1 - 0.4 * cons)});
+      var P = layout(PK.curve(G.D[m], C, bend(G.D[m]), u), rad(M[1]) * (1 - u), G.k * M[2] * (1 - u) + z * u,
+                     M[3] ? 2 * u - 1 : 1, 1 - (1 - fl) * u, NOISE[m]);
+      PK.set(g.g, {opacity: t >= t0 ? 1 : 0});
+      PK.set(g.line, {points: LOOP.map(function (i) { return P[i].join(","); }).join(" "),
+                      opacity: (0.95 - 0.4 * u) * (1 - 0.55 * cons)});
+      g.dots.forEach(function (d, i) {
+        PK.set(d, {cx: P[i][0], cy: P[i][1], r: (i ? 2.3 : 2.9) - 0.25 * u, opacity: i ? 0.9 - 0.3 * cons : 0.95});
+      });
+    });
+    // 3. the plane faces us: the copies of each fact sit together, around the shared layout
+    var Q = CONS.map(function (p) { return [C[0] + z * p[0], C[1] + z * p[1] * fl]; });
+    PK.set(el.cons.g, {opacity: cons});
+    PK.set(el.cons.line, {points: LOOP.map(function (i) { return Q[i].join(","); }).join(" ")});
+    el.cons.dots.forEach(function (d, i) { PK.set(d, {cx: Q[i][0], cy: Q[i][1]}); });
+    PK.set(el.france, {x: Q[0][0] + 9, y: Q[0][1] - 8, opacity: E(10.6, 11.0)});
+    var w3 = (t - 10.7) / 0.9;
+    PK.set(el.ring, {r: G.R + 4 + 12 * Math.max(0, w3), opacity: w3 > 0 && w3 < 1 ? 0.6 * (1 - w3) : 0});
+  }
+
+  PK.run({id: "ss", T: 14.4, START: START, REST: 13.4, once: false, build: build, draw: draw});
+})();
+</script>
+
+<script>
+(function () {
+  var embedded = window.parent && window.parent !== window;
+  if (embedded) document.documentElement.classList.add('embedded');
+  addEventListener('keydown', function (e) {
+    if (embedded && ['ArrowRight', 'ArrowLeft', 't', 'T', 'n', 'N'].indexOf(e.key) >= 0) {
+      e.preventDefault();
+      window.parent.postMessage({type: 'anim-key', id: ANIM_ID, key: e.key, shiftKey: e.shiftKey}, '*');
+      return;
+    }
+    if (e.key === ' ') { e.preventDefault(); window.__pkToggle(); }
+  });
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'anim-cmd') return;
+    if (d.action === 'goto') window.__pkGoto(Number(d.index) || 0);
+    else if (d.action === 'toggle-play') window.__pkToggle();
+    else if (d.action === 'query') window.__pkNotify();
+  });
+})();
+</script>
+</body>
+</html>
