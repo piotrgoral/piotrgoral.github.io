@@ -49,6 +49,11 @@ enableRobotsTXT = true
     name = "Tags"
     url = "/tags/"
     weight = 20
+  [[menu.main]]
+    identifier = "talks"
+    name = "Talks"
+    url = "/talks/"
+    weight = 15
 
 [markup]
   [markup.goldmark.renderer]
