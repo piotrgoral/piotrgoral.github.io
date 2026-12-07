@@ -23,11 +23,15 @@ With the method covered, let's interpret some stories about the models (details 
 
 - A major new release starts with a high gap (GPT-5, Opus 5, GPT-6 Sol), and the next iterations bring it down (GPT-5.6 Sol, Opus 5.5, GPT-6.2 Sol). My guess: a major release is first focused on benchmaxxing, then user feedback tunes the next iterations back toward people.
 
+![Release pattern: major releases start with a high gap, next iterations bring it down](rt_sd_release_pattern_linkedin.png)
+
 **3. The paradigm shift is clearly visible**
 
 - Models before 2025 were focused on a chatbot experience, trained with people rating the answers (RLHF). This focus seems visible on the chart: each gpt-4o update lowered the gap a bit more.
 - After the o1 release, the focus shifted to reasoning, with rewards for answers that can be checked automatically, like in math or code (RLVR). o3 - the first reasoning model here - jumps up sharply. Reasoning models are rewarded for the right answer, not clarity. With humans mostly out of the loop, the limited context window pushes models to pack more information into every token. Communication is no longer their primary objective.
 - The exception to the paradigm shift: the gpt-4.1 family. Released around o3, but still without reasoning effort - and it has some of the lowest gaps on the chart.
+
+![Paradigm shift: RLHF lowered the gap, the switch to RLVR raised it](rt_sd_paradigm_shift_linkedin.png)
 
 **4. Model size is not related to the gap**
 

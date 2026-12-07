@@ -7,6 +7,8 @@ summary: "DeepSeek V4 landed almost quietly in the media (and stocks) - but not 
 ShowToc: false
 ---
 
+![DeepSeek V4](deep-seek-v4.jpeg)
+
 DeepSeek V4 landed almost quietly in the media (and stocks) - but not in Toronto. It kicked off a new season of Papers in the Park, where last Saturday ~30 AI enthusiasts and evangelist gathered (despite terrible weather) to unpack its 60-page report - powered, of course, by pizza sponsored Cohere Labs
 
 As expected with the LLM paper, much of the attention went straight to the “Attention”. But after seeking deep discussion, I’m convinced that the equally important contributions may lie also in the other parts - particularly in techniques enabling stable and predictable training, especially for long-context models and FP4 Quantized Aware Training.
@@ -24,10 +26,6 @@ Used previously in OpenAI’s GPT-OSS series (underrated open source contributio
 try/catch for model training. When training starts to go off-track, the system can automatically roll back and redirect computation toward experts which were reliable in the previous iterations. Combined with deterministic kernels, this enables something every LLM team wants but rarely achieves: avoiding loss spikes with minimal overhead.
 
 Interestingly, both SwiGLU and Anticipatory Routing are related to the Mixture of Experts layers and are rather empirical findings than science (alchemy), so we can expect more interesting research to cover in the next Papers in the park!
-
-<div style="max-width:560px;margin:2rem auto;">
-<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:share:7457440777883906048" height="800" width="100%" frameborder="0" allowfullscreen loading="lazy" title="Original LinkedIn post" style="border:1px solid #ddd;border-radius:8px;"></iframe>
-</div>
 
 ---
 

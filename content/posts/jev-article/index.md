@@ -7,7 +7,7 @@ summary: "Have you heard about Jev?"
 ShowToc: false
 ---
 
-![Jev: An LLM That Can't Chat](typesafe-jev.png)
+<img src="typesafe-jev.png" alt="Jev: An LLM That Can't Chat" style="display:block;width:100%;max-width:380px;margin:0 auto;">
 
 Have you heard about Jev? It punches in the LLM weight class, but in a category it created itself.
 
