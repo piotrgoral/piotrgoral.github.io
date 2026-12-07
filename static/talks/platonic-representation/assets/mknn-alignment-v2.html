@@ -11,8 +11,14 @@
   :root {
     --bg: #FAFAF7;
     --ink: #222220;
-    --muted: #6b6b66;
+    --muted: #66665F;
     --line: #DEDED8;
+    /* darker text versions of the accents (>= 4.5:1 on the light background) */
+    --text-ink: #A85B22;
+    --img-ink: #3B6896;
+    --match-ink: #1F7F3A;
+    --miss-ink: #BF3B3B;
+    --warn-ink: #A8601A;
     --card: #F2F2EE;
     --frame: #FFFFFF;
     --text: #C8783A;     /* Text Model accent (warm amber) */
@@ -76,10 +82,10 @@
     font-size: 38px; line-height: 1.16; font-weight: 700; letter-spacing: -.015em;
     transition: opacity .25s;
   }
-  .question em { font-style: normal; color: var(--text); }
-  .question em.b { color: var(--img); }
-  .question em.g { color: var(--match); }
-  .question em.r { color: var(--miss); }
+  .question em { font-style: normal; color: var(--text-ink); }
+  .question em.b { color: var(--img-ink); }
+  .question em.g { color: var(--match-ink); }
+  .question em.r { color: var(--miss-ink); }
   .fading { opacity: 0 !important; }
 
   /* ---------- Step 1: Data Prep Staging & Flow Arrows ---------- */
@@ -147,17 +153,17 @@
   }
   .spaceLabel .dimTag {
     display: inline-block; vertical-align: 1px;
-    font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0;
+    font-size: 16px; font-weight: 700; text-transform: none; letter-spacing: 0;
     color: var(--ink); background: var(--card); border: 1px solid var(--line);
     padding: 3px 8px; border-radius: 6px; margin-left: 8px;
   }
-  #textBox .spaceLabel { color: var(--text); }
-  #imgBox  .spaceLabel { color: var(--img); }
+  #textBox .spaceLabel { color: var(--text-ink); }
+  #imgBox  .spaceLabel { color: var(--img-ink); }
 
   .spaceFoot {
     position: absolute; left: 0; right: 0; top: calc(100% + 10px);
     text-align: center;
-    font: 500 14.5px/1.2 var(--mono); color: var(--muted);
+    font: 500 16px/1.2 var(--mono); color: var(--muted); white-space: nowrap; letter-spacing: -.02em;
     opacity: 0; transition: opacity .35s ease;
     pointer-events: none;
   }
@@ -186,10 +192,10 @@
     box-shadow: 0 2px 8px rgba(0,0,0,.05);
   }
   .midBadge .kSub {
-    margin-top: 8px; font: 600 12.5px/1.25 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .02em;
+    margin-top: 8px; font: 600 15px/1.25 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .02em;
   }
   .midBadge .kPrh {
-    display: block; margin-top: 5px; font: 500 10px/1.2 var(--mono);
+    display: block; margin-top: 5px; font: 500 12px/1.2 var(--mono);
     color: var(--muted); opacity: .88; text-transform: none; letter-spacing: -.01em;
     white-space: nowrap;
   }
@@ -268,7 +274,7 @@
     position: absolute; top: -10px; right: -10px;
     width: 21px; height: 21px; border-radius: 50%;
     display: grid; place-items: center;
-    font: 800 11.5px/1 var(--mono); color: #fff;
+    font: 800 14px/1 var(--mono); color: #fff;
     opacity: 0; transform: scale(.4);
     transition: opacity .22s ease, transform .26s var(--ease);
   }
@@ -293,8 +299,8 @@
   .prepCard { text-align: center; align-items: center; }
   .prepCard .pKick { font: 700 15px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
   .prepCard .pMain { font-size: 28px; line-height: 1.25; font-weight: 700; color: var(--ink); }
-  .prepCard .pMain b.t { color: var(--text); }
-  .prepCard .pMain b.i { color: var(--img); }
+  .prepCard .pMain b.t { color: var(--text-ink); }
+  .prepCard .pMain b.i { color: var(--img-ink); }
   .prepCard .pSub  { font-size: 19px; color: var(--muted); line-height: 1.35; }
   .show-prep .prepCard { opacity: 1; transform: none; }
 
@@ -319,8 +325,8 @@
   }
   .show-overlap .overlapCard { opacity: 1; transform: none; }
   .ovMain { font-size: 30px; line-height: 1.28; font-weight: 700; color: var(--ink); }
-  .ovMain b.g { color: var(--match); }
-  .ovMain b.r { color: var(--miss); }
+  .ovMain b.g { color: var(--match-ink); }
+  .ovMain b.r { color: var(--miss-ink); }
   .ovSub  { font-size: 19px; color: var(--muted); line-height: 1.35; }
   .ovFormulaSmall {
     margin-top: 2px;
@@ -328,7 +334,7 @@
     background: var(--card); border: 1px solid var(--line);
     padding: 6px 14px; border-radius: 8px;
   }
-  .ovFormulaSmall b { color: var(--match); font-weight: 700; }
+  .ovFormulaSmall b { color: var(--match-ink); font-weight: 700; }
 
   /* Loop ribbon card (Step 3) */
   .loopCard { justify-content: space-between; padding: 18px 24px; }
@@ -347,7 +353,7 @@
   }
   .chip .cName { font: 600 15.5px/1 var(--mono); color: var(--muted); }
   .chip .cVal  { margin-top: 8px; font: 800 24px/1 var(--mono); color: var(--ink); }
-  .chip .cVal.hi { color: var(--match); }
+  .chip .cVal.hi { color: var(--match-ink); }
   .chip.active .cName { color: rgba(255,255,255,.78); }
   .chip.active .cVal  { color: #FFFFFF; }
   .chip.active .cVal.hi { color: #7EE096; }
@@ -361,7 +367,7 @@
     opacity: 0; transform: translateY(4px);
     transition: opacity .35s ease, transform .35s var(--ease), color .35s ease;
   }
-  .loopFoot .avgVal.ready { opacity: 1; transform: none; color: var(--text); }
+  .loopFoot .avgVal.ready { opacity: 1; transform: none; color: var(--text-ink); }
 
   /* ---------- Unified Text Model / Image Model Rounded Box (Steps 1–5) ---------- */
   .layerStack {
@@ -376,11 +382,11 @@
   .m-final #imgLayers   { left: 916px; top: 288px; }
 
   .stackTitle {
-    font: 700 13.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    font: 700 16.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase;
     text-align: center; margin-bottom: 2px;
   }
-  #textLayers .stackTitle { color: var(--text); }
-  #imgLayers  .stackTitle { color: var(--img); }
+  #textLayers .stackTitle { color: var(--text-ink); }
+  #imgLayers  .stackTitle { color: var(--img-ink); }
 
   /* Single outer rounded rectangle that stays identical from Steps 1–5; layers reveal inside in Steps 4–5 */
   .modelShell {
@@ -428,9 +434,9 @@
   }
   .m-layers .lBlock, .m-final .lBlock { opacity: 1; transform: none; }
   .lBlock .lTag { font: 700 15.5px/1 var(--mono); }
-  .lBlock .lSub { font: 500 12px/1 var(--mono); opacity: .68; text-transform: uppercase; }
+  .lBlock .lSub { font: 500 14.5px/1 var(--mono); opacity: .68; text-transform: uppercase; }
   #textLayers .lBlock.active {
-    background: var(--text); border-color: var(--text); color: #fff;
+    background: #B8692E; border-color: #B8692E; color: #fff;
     transform: scale(1.06); box-shadow: 0 6px 16px color-mix(in srgb, var(--text) 28%, transparent);
   }
   #imgLayers .lBlock.active {
@@ -439,7 +445,7 @@
   }
   .m-final .lBlock:not(.best) { opacity: .4; }
   .m-final .lBlock.best {
-    background: var(--match) !important; border-color: var(--match) !important; color: #fff !important;
+    background: #2E8B47 !important; border-color: #2E8B47 !important; color: #fff !important;
     transform: scale(1.08); box-shadow: 0 8px 20px color-mix(in srgb, var(--match) 30%, transparent);
   }
 
@@ -479,10 +485,10 @@
   }
   .lrKicker { font: 700 15.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .lrPair { font: 700 25px/1.2 var(--mono); color: var(--ink); }
-  .lrPair .t { color: var(--text); }
-  .lrPair .i { color: var(--img); }
+  .lrPair .t { color: var(--text-ink); }
+  .lrPair .i { color: var(--img-ink); }
   .lrScore { font: 800 50px/1 var(--mono); color: var(--ink); }
-  .liveReadout.is-best .lrScore, .m-final .lrScore { color: var(--match); }
+  .liveReadout.is-best .lrScore, .m-final .lrScore { color: var(--match-ink); }
   .lrNote { font-size: 18px; color: var(--muted); font-weight: 500; }
   .liveReadout.is-best .lrNote { color: #24783a; font-weight: 700; }
 
@@ -495,7 +501,7 @@
   }
   .m-final .heatmapWrap { width: 100%; height: 344px; padding: 18px 28px 22px; gap: 12px; }
   .hmTitle {
-    font: 700 14px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase;
+    font: 700 17px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase;
     color: var(--muted); text-align: center;
   }
   .m-final .hmTitle { font-size: 15px; }
@@ -505,11 +511,11 @@
   }
   .m-final .hmGrid { grid-template-columns: 92px repeat(3, 1fr); gap: 12px; }
   .hmCol, .hmRow {
-    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; text-align: center;
+    font: 700 16.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; text-align: center;
   }
-  .hmCol { color: var(--img); padding-bottom: 2px; }
-  .hmRow { color: var(--text); text-align: right; padding-right: 6px; }
-  .hmCorner { font: 600 12px/1.1 var(--mono); color: var(--muted); text-align: right; padding-right: 6px; }
+  .hmCol { color: var(--img-ink); padding-bottom: 2px; }
+  .hmRow { color: var(--text-ink); text-align: right; padding-right: 6px; }
+  .hmCorner { font: 600 14.5px/1.1 var(--mono); color: var(--muted); text-align: right; padding-right: 6px; }
   .hmCell {
     height: 46px; border-radius: 10px; background: var(--card);
     border: 2px solid transparent;
@@ -524,7 +530,7 @@
     box-shadow: 0 4px 12px rgba(0,0,0,.1);
   }
   .hmCell.bestCell {
-    background: var(--match) !important; color: #fff !important;
+    background: #2E8B47 !important; color: #fff !important;
     border-color: #2b8a42;
   }
   .m-final .hmCell:not(.bestCell) { opacity: .35; }
@@ -554,11 +560,11 @@
   .cap.on { opacity: 1; transform: none; }
   .cap .l1 { font: 600 16.5px/1 var(--mono); letter-spacing: .07em; color: var(--muted); text-transform: uppercase; }
   .cap .l2 { font-size: 30px; line-height: 1.24; font-weight: 700; margin-top: 9px; color: var(--ink); }
-  .cap .l2 b.t { color: var(--text); }
-  .cap .l2 b.i { color: var(--img); }
-  .cap .l2 b.g { color: var(--match); }
-  .cap .l2 b.w { color: var(--warn); }
-  .cap .l2 b.r { color: var(--miss); }
+  .cap .l2 b.t { color: var(--text-ink); }
+  .cap .l2 b.i { color: var(--img-ink); }
+  .cap .l2 b.g { color: var(--match-ink); }
+  .cap .l2 b.w { color: var(--warn-ink); }
+  .cap .l2 b.r { color: var(--miss-ink); }
   .cap .l3 { font-size: 21px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
 
   /* ---------- Playback controls (outside #stage) ---------- */
@@ -566,7 +572,7 @@
     position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     background: #fff; border-top: 1px solid var(--line);
-    font: 500 14px/1 var(--mono); z-index: 20;
+    font: 500 17px/1 var(--mono); z-index: 20;
   }
   .controls button {
     font: inherit; color: var(--ink); background: var(--card);
@@ -584,9 +590,15 @@
   .controls .speed input { width: 120px; accent-color: var(--ink); cursor: pointer; }
   .controls .speed output { min-width: 44px; color: var(--ink); }
   body.no-controls .controls { display: none; }
+  /* Embedded in the slide deck: controls appear only on hover, doc title hidden (slide already names it) */
+  body.embedded .controls { opacity: 0; transition: opacity .25s ease; background: color-mix(in srgb, #fff 92%, transparent); }
+  body.embedded:hover .controls { opacity: 1; }
+  body.embedded .docTitle { display: none; }
 </style>
 </head>
 <body>
+<script src="i18n-anim-pl.js"></script>
+<script src="i18n-anim.js"></script>
 
 <div class="stage m-prep" id="stage">
   <div class="docTitle">The Platonic Representation Hypothesis <span>· Mutual k-NN Alignment</span></div>
@@ -976,7 +988,7 @@
       const sim3 = Math.max(0.40, (1 - third.d * 0.72)).toFixed(2);
       html += `<line x1="${ax}" y1="${ay}" x2="${t3x}" y2="${t3y}" stroke="#9A9A92" stroke-width="2" stroke-dasharray="4 5" stroke-opacity="0.75"/>`;
       html += `<rect x="${mx-44}" y="${my-12}" width="88" height="24" rx="7" fill="#FAFAF7" stroke="#D5D5CE" stroke-width="1.2"/>`;
-      html += `<text x="${mx}" y="${my+4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#7a7a72">${sim3} (out)</text>`;
+      html += `<text x="${mx}" y="${my+4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#66665F">${sim3} (out)</text>`;
     }
 
     nbrs.forEach((j, rankIdx) => {
@@ -991,7 +1003,7 @@
         if (isText && Math.abs(by - ay) < 35) my -= 34;
         const sim = Math.max(0.55, (1 - ranked[rankIdx].d * 0.72)).toFixed(2);
         html += `<rect x="${mx-27}" y="${my-12}" width="54" height="24" rx="7" fill="#FFF7EC" stroke="#D9822B" stroke-width="1.4"/>`;
-        html += `<text x="${mx}" y="${my+4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700" fill="#9a5210">${sim}</text>`;
+        html += `<text x="${mx}" y="${my+4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16.5" font-weight="700" fill="#9a5210">${sim}</text>`;
       }
     });
 
@@ -1206,7 +1218,7 @@
       lrKicker.textContent = 'Reported Alignment';
       lrPair.innerHTML = `max<sub>(i, j)</sub> mKNN`;
       lrScore.textContent = sc.toFixed(2);
-      lrNote.innerHTML = `Best pair: <span style="color:var(--text)">Text · Mid</span> × <span style="color:var(--img)">Image · Mid</span>`;
+      lrNote.innerHTML = `Best pair: <span style="color:var(--text-ink)">Text · Mid</span> × <span style="color:var(--img-ink)">Image · Mid</span>`;
       lrNote.style.display = '';
     } else {
       lrKicker.textContent = isBest ? '★ Best Layer Pair' : 'Testing Layer Pair';
@@ -1486,7 +1498,7 @@
   setSpeed(speed);
   stopBtn.onclick = () => setRunning(!running);
   addEventListener('keydown', e => {
-    if (window.parent && window.parent !== window && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 't' || e.key === 'T' || e.key === 'n' || e.key === 'N')) {
+    if (window.parent && window.parent !== window && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 't' || e.key === 'T' || e.key === 'n' || e.key === 'N' || e.key === 'l' || e.key === 'L')) {
       e.preventDefault();
       window.parent.postMessage({ type: 'mknn-key', key: e.key, shiftKey: e.shiftKey }, '*');
       return;
@@ -1512,7 +1524,18 @@
   });
   if (params.has('rec')) document.body.classList.add('no-controls');
 
+  // Embedded in the deck (or ?embed): no controls bar, hide the doc title, crop the stage's outer margins.
+  const embedded = window.self !== window.top || params.has('embed');
+  if (embedded) document.body.classList.add('embedded');
+  const CROP = { x: 28, y: 62, w: 1024, h: 990 };   // visible window of the 1080x1080 stage when embedded
   function fit() {
+    if (embedded) {
+      const s = Math.min(innerWidth / CROP.w, innerHeight / CROP.h);
+      const dx = (540 - (CROP.x + CROP.w / 2)) * s, dy = (540 - (CROP.y + CROP.h / 2)) * s;
+      stage.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+      stage.style.marginBottom = '0px';
+      return;
+    }
     const ctl = document.body.classList.contains('no-controls') ? 0 : 56;
     const h = innerHeight - ctl;
     const s = Math.min(innerWidth / 1080, h / 1080);

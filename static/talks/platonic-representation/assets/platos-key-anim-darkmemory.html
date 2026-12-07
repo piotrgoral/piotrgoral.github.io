@@ -42,6 +42,8 @@ html.embedded figure { padding: 4px 6px 2px; }
 </style>
 </head>
 <body>
+<script src="i18n-anim-pl.js"></script>
+<script src="i18n-anim.js"></script>
 <script>
 var PK = (function () {
   var NS = "http://www.w3.org/2000/svg";
@@ -409,7 +411,7 @@ var ANIM_ID = 'pk-fig6';
   var embedded = window.parent && window.parent !== window;
   if (embedded) document.documentElement.classList.add('embedded');
   addEventListener('keydown', function (e) {
-    if (embedded && ['ArrowRight', 'ArrowLeft', 't', 'T', 'n', 'N'].indexOf(e.key) >= 0) {
+    if (embedded && ['ArrowRight', 'ArrowLeft', 't', 'T', 'n', 'N', 'l', 'L'].indexOf(e.key) >= 0) {
       e.preventDefault();
       window.parent.postMessage({type: 'anim-key', id: ANIM_ID, key: e.key, shiftKey: e.shiftKey}, '*');
       return;

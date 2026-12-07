@@ -14,8 +14,22 @@
     var params = new URLSearchParams(window.location.search);
     var t = params.get('theme') || localStorage.getItem('prh-theme') || 'light';
     document.documentElement.setAttribute('data-theme', t);
+    var lg = params.get('lang') || localStorage.getItem('prh-lang') || 'en';
+    document.documentElement.setAttribute('lang', lg === 'pl' ? 'pl' : 'en');
+    // Uniform deck zoom: slides are designed on a 1440x810 canvas and scaled up on bigger screens.
+    function deckZoom() {
+      var W = window.innerWidth, H = window.innerHeight;
+      var z = Math.max(0.75, Math.min(2, Math.min(W / 1440, H / 810)));
+      var r = document.documentElement.style;
+      r.setProperty('--z', z.toFixed(4));
+      r.setProperty('--vh', (H / 100 / z).toFixed(3) + 'px');
+      r.setProperty('--vw', (W / 100 / z).toFixed(3) + 'px');
+    }
+    deckZoom();
+    window.addEventListener('resize', deckZoom);
   })();
 </script>
+<script src="assets/i18n-pl.js"></script>
 <style>
 /* =====================================================================
    DESIGN SYSTEM — Warm Paper Light (mknn-alignment-v2) + Slate Dark
@@ -34,15 +48,15 @@
   --frame:         #FFFFFF;
   --text:          #222220;
   --text-dim:      #4D4D48;
-  --text-muted:    #74746D;
-  --amber:         #C8783A;
+  --text-muted:    #66665F;
+  --amber:         #A85B22;
   --amber-soft:    rgba(200, 120, 58, 0.11);
-  --blue:          #4A78A8;
+  --blue:          #3B6896;
   --blue-soft:     rgba(74, 120, 168, 0.11);
-  --green:         #2E9A4D;
+  --green:         #1F7F3A;
   --green-soft:    rgba(46, 154, 77, 0.11);
   --green-glow:    rgba(46, 154, 77, 0.06);
-  --red:           #D45050;
+  --red:           #BF3B3B;
   --red-soft:      rgba(212, 80, 80, 0.10);
   --purple:        #6B50B8;
   --purple-soft:   rgba(107, 80, 184, 0.10);
@@ -100,6 +114,7 @@ html, body {
 /* =====================================================================
    SLIDE ENGINE & TOP CHROME
 ===================================================================== */
+:root { --z: 1; --vh: 1vh; --vw: 1vw; }
 .deck {
   width: 100vw; height: 100vh;
   position: relative;
@@ -110,7 +125,8 @@ html, body {
 
 .slide {
   position: absolute; inset: 0;
-  padding: 58px 5.6vw 46px;
+  padding: 42px calc(var(--vw) * 5.6) 28px;
+  zoom: var(--z);
   background: var(--bg);
   background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0);
   background-size: 28px 28px;
@@ -161,7 +177,7 @@ html, body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 22px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-muted);
   z-index: 100;
 }
@@ -187,7 +203,7 @@ html, body {
 }
 #topbar .counter .cur { color: var(--text); font-weight: 700; }
 
-#theme-toggle, #presenter-btn, #glossary-btn {
+#theme-toggle, #presenter-btn, #glossary-btn, #lang-toggle {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -198,7 +214,7 @@ html, body {
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
-#theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover {
+#theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover, #lang-toggle:hover {
   border-color: var(--amber);
   color: var(--text);
 }
@@ -236,7 +252,7 @@ html, body {
 ===================================================================== */
 .kicker {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -375,7 +391,7 @@ ul.clean.green li::before { color: var(--green); }
 
 .card .tag-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -406,34 +422,37 @@ ul.clean.green li::before { color: var(--green); }
 .fig-frame img {
   width: 100%;
   height: auto;
-  max-height: min(54vh, 455px);
+  max-height: min(calc(var(--vh) * 58), 520px);
   object-fit: contain;
   display: block;
   border-radius: 6px;
 }
 .fig-frame.tall img {
-  max-height: min(62vh, 520px);
+  max-height: min(calc(var(--vh) * 64), 580px);
 }
 .fig-frame.wide img {
-  max-height: min(39vh, 330px);
+  max-height: min(calc(var(--vh) * 41), 370px);
 }
 .fig-frame iframe.pk-anim {
   width: 100%;
-  height: min(46vh, 400px);
+  height: min(calc(var(--vh) * 48), 440px);
   border: 0;
   display: block;
   border-radius: 6px;
 }
 .fig-frame.tall iframe.pk-anim {
-  height: min(62vh, 540px);
+  height: min(calc(var(--vh) * 64), 580px);
+}
+.fig-frame.wide iframe.pk-anim {
+  height: min(calc(var(--vh) * 42), 400px);
 }
 .fig-frame iframe.pk-anim.imprint {
-  height: min(56vh, 480px);
+  height: min(calc(var(--vh) * 58), 520px);
 }
 .fig-cap {
   margin-top: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
   color: #666660;
   text-align: center;
   line-height: 1.35;
@@ -467,7 +486,7 @@ ul.clean.green li::before { color: var(--green); }
 }
 .fine-print .fp-tag {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -515,7 +534,7 @@ ul.clean.green li::before { color: var(--green); }
 .stat-box.red .big   { color: var(--red); }
 .stat-box .lbl {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.32;
   color: var(--text-muted);
 }
@@ -528,7 +547,7 @@ ul.clean.green li::before { color: var(--green); }
 }
 .pill {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
@@ -556,14 +575,14 @@ blockquote cite {
   margin-top: 5px;
   font-family: var(--font-mono);
   font-style: normal;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
 .slide-ref {
   margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
@@ -582,13 +601,19 @@ blockquote cite {
   flex-wrap: wrap;
   gap: 16px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--text-muted);
 }
 .meta-bar b { color: var(--text); }
 
 /* Slide 7 embedded mKNN stage */
+.slide:has(> .mknn-stage-wrap) {
+  padding: calc(40px / var(--z)) 0 calc(10px / var(--z));
+}
 .mknn-stage-wrap {
+  zoom: calc(1 / var(--z));
+  --box: min(calc(var(--vh) * var(--z) * 100 - 60px), 96vw);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -600,18 +625,19 @@ blockquote cite {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(80vh, 86vw);
+  position: absolute; top: 10px; left: 40px; z-index: 2;
+  width: calc((100% - var(--box)) / 2 - 56px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 14px; line-height: 1.5;
   color: var(--text-muted);
+  pointer-events: none;
+  opacity: 0.85;
 }
 .mknn-iframe-box {
-  width: min(78vh, 84vw);
-  height: min(78vh, 84vw);
-  border-radius: 16px;
+  width: var(--box);
+  height: var(--box);
   overflow: hidden;
-  border: 1.5px solid var(--border-bright);
-  box-shadow: var(--shadow-card);
   background: #FAFAF7;
 }
 .mknn-iframe-box iframe {
@@ -635,7 +661,7 @@ blockquote cite {
 }
 .mini-table th {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--text-muted);
@@ -821,34 +847,35 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
   <div class="right-tools">
     <button id="glossary-btn" title="Open glossary (G)">📖 Glossary (G)</button>
     <button id="presenter-btn" title="Open synced Presenter Notes window (N)">🎤 Notes (N)</button>
+    <button id="lang-toggle" title="Switch language EN / PL (L)">🇵🇱 PL</button>
     <button id="theme-toggle" title="Toggle Light / Dark theme (T)">🌙 Dark</button>
     <span class="counter"><span class="cur">01</span> / 31</span>
   </div>
 </header>
 <div id="progress" style="width: 0%;"></div>
-<div id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
+<div data-i18n="s1" id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
 
 <div id="glossary">
   <div class="g-backdrop"></div>
   <div class="g-panel" role="dialog" aria-label="Glossary">
-    <div class="g-head"><h2>Glossary</h2><button class="g-close" title="Close (Esc)">✕</button></div>
+    <div class="g-head"><h2 data-i18n="s2">Glossary</h2><button class="g-close" title="Close (Esc)">✕</button></div>
     <input id="g-search" type="search" placeholder="Search terms…" autocomplete="off">
     <dl class="g-list">
-    <div class="g-item"><dt>Alignment (measured by mKNN)</dt><dd>How similar two models' representations are, here scored with mutual k-NN: the fraction of nearest neighbours that two models agree on for the same inputs. 0 = unrelated neighbourhoods, 1 = identical.</dd><button class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
-    <div class="g-item"><dt>CIDEr</dt><dd>Caption metric: compares a generated caption to human reference captions using TF-IDF-weighted n-gram overlap. Higher is better (0.838 on COCO for the decoder on slide 17).</dd><button class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt>CKA</dt><dd>Centered Kernel Alignment: a global similarity score between two sets of embeddings, invariant to rotation and scale. Uncalibrated, it is biased upward in high dimensions with few samples.</dd><button class="g-goto" data-goto="13">→ see slide</button></div>
-    <div class="g-item"><dt>COCO</dt><dd>Common Objects in Context: standard image-captioning benchmark with ~5 human captions per image. Used to train and evaluate the caption decoder.</dd><button class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt>Dark memory</dt><dd>A fact the Recipient model misses on a direct prompt, yet recalls under 3-shot prompting, paraphrasing or candidate ranking. Knowledge is stored but not reachable by the plain query (56% of misses in Plato's Key).</dd><button class="g-goto" data-goto="slide-pk-darkmemory">→ see slide</button></div>
-    <div class="g-item"><dt>DINO / DINOv2</dt><dd>Self-supervised vision transformer trained without labels or text (self-distillation). Used as a vision-only model that still aligns with language models.</dd><button class="g-goto" data-goto="9">→ see slide</button></div>
-    <div class="g-item"><dt>Flickr (Flickr30k)</dt><dd>Image-caption dataset of photos from Flickr with human-written captions; used alongside COCO for caption text.</dd><button class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt>JEPA</dt><dd>Joint-Embedding Predictive Architecture: learns by predicting the embedding of one view of the data from another view, in latent space rather than in pixels or tokens.</dd><button class="g-goto" data-goto="14">→ see slide</button></div>
-    <div class="g-item"><dt>mKNN (mutual k-NN)</dt><dd>For each input, take its k nearest neighbours in model A and in model B; mKNN is the average overlap |S_A ∩ S_B| / k. It needs no mapping between spaces and is rotation-invariant.</dd><button class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
-    <div class="g-item"><dt>Neuralese</dt><dd>Latent AI↔AI communication: models exchange hidden states (via a small adapter) instead of English tokens.</dd><button class="g-goto" data-goto="28">→ see slide</button></div>
-    <div class="g-item"><dt>OOD (out-of-distribution)</dt><dd>Test data unlike the training data, e.g. an unseen image such as the strawberry emoji. Measures whether the mapping generalises.</dd><button class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt>Orthogonal Procrustes</dt><dd>Finds the best orthogonal matrix R (a rotation, possibly with reflection) mapping one embedding space onto another. Closed form via one SVD: R = UVᵀ, no gradient descent.</dd><button class="g-goto" data-goto="19">→ see slide</button></div>
-    <div class="g-item"><dt>Rotation</dt><dd>An orthogonal transformation that preserves distances and angles. Two models can have the same geometry yet different coordinates, differing by one rotation.</dd><button class="g-goto" data-goto="15">→ see slide</button></div>
-    <div class="g-item"><dt>SVD</dt><dd>Singular Value Decomposition, M = UΣVᵀ. Applied to the cross-covariance of paired embeddings, it yields the Procrustes rotation R = UVᵀ.</dd><button class="g-goto" data-goto="19">→ see slide</button></div>
-    <div class="g-empty">No matching terms.</div>
+    <div class="g-item"><dt data-i18n="s3">Alignment (measured by mKNN)</dt><dd data-i18n="s4">How similar two models' representations are, here scored with mutual k-NN: the fraction of nearest neighbours that two models agree on for the same inputs. 0 = unrelated neighbourhoods, 1 = identical.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s6">CIDEr</dt><dd data-i18n="s7">Caption metric: compares a generated caption to human reference captions using TF-IDF-weighted n-gram overlap. Higher is better (0.838 on COCO for the decoder on slide 17).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s8">CKA</dt><dd data-i18n="s9">Centered Kernel Alignment: a global similarity score between two sets of embeddings, invariant to rotation and scale. Uncalibrated, it is biased upward in high dimensions with few samples.</dd><button data-i18n="s5" class="g-goto" data-goto="13">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s10">COCO</dt><dd data-i18n="s11">Common Objects in Context: standard image-captioning benchmark with ~5 human captions per image. Used to train and evaluate the caption decoder.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s12">Dark memory</dt><dd data-i18n="s13">A fact the Recipient model misses on a direct prompt, yet recalls under 3-shot prompting, paraphrasing or candidate ranking. Knowledge is stored but not reachable by the plain query (56% of misses in Plato's Key).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-darkmemory">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s14">DINO / DINOv2</dt><dd data-i18n="s15">Self-supervised vision transformer trained without labels or text (self-distillation). Used as a vision-only model that still aligns with language models.</dd><button data-i18n="s5" class="g-goto" data-goto="9">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s16">Flickr (Flickr30k)</dt><dd data-i18n="s17">Image-caption dataset of photos from Flickr with human-written captions; used alongside COCO for caption text.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s18">JEPA</dt><dd data-i18n="s19">Joint-Embedding Predictive Architecture: learns by predicting the embedding of one view of the data from another view, in latent space rather than in pixels or tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="14">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s20">mKNN (mutual k-NN)</dt><dd data-i18n="s21">For each input, take its k nearest neighbours in model A and in model B; mKNN is the average overlap |S_A ∩ S_B| / k. It needs no mapping between spaces and is rotation-invariant.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s22">Neuralese</dt><dd data-i18n="s23">Latent AI↔AI communication: models exchange hidden states (via a small adapter) instead of English tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="28">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s24">OOD (out-of-distribution)</dt><dd data-i18n="s25">Test data unlike the training data, e.g. an unseen image such as the strawberry emoji. Measures whether the mapping generalises.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s26">Orthogonal Procrustes</dt><dd data-i18n="s27">Finds the best orthogonal matrix R (a rotation, possibly with reflection) mapping one embedding space onto another. Closed form via one SVD: R = UVᵀ, no gradient descent.</dd><button data-i18n="s5" class="g-goto" data-goto="19">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s28">Rotation</dt><dd data-i18n="s29">An orthogonal transformation that preserves distances and angles. Two models can have the same geometry yet different coordinates, differing by one rotation.</dd><button data-i18n="s5" class="g-goto" data-goto="15">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s30">SVD</dt><dd data-i18n="s31">Singular Value Decomposition, M = UΣVᵀ. Applied to the cross-covariance of paired embeddings, it yields the Procrustes rotation R = UVᵀ.</dd><button data-i18n="s5" class="g-goto" data-goto="19">→ see slide</button></div>
+    <div data-i18n="s32" class="g-empty">No matching terms.</div>
     </dl>
   </div>
 </div>
@@ -877,180 +904,180 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
 <section class="slide active" data-section="setup">
   <div class="title-grid solo">
     <div>
-      <h1 class="anim d1">The Platonic Representation<br><span class="c-amber">From Hypothesis</span> to <span class="c-green">Keys</span></h1>
-      <div class="pill-row anim d3">
+      <h1 data-i18n="s33" class="anim d1">The Platonic Representation<br><span class="c-amber">From Hypothesis</span> to <span class="c-green">Keys</span></h1>
+      <div data-i18n="s34" class="pill-row anim d3">
         <span class="pill amber">PRH (ICML 2024)</span>
         <span class="pill blue">PRH + JEPAs (Oct 2026)</span>
         <span class="pill green">Plato's Key (Nov 2026)</span>
       </div>
-      <div class="meta-bar anim d3">
+      <div data-i18n="s35" class="meta-bar anim d3">
         <span><b>Piotr Goral</b></span>
       </div>
     </div>
   </div>
   <aside class="notes">
-    <h4>Opening Hook</h4>
-    <p>Welcome everyone! The central question tonight is simple: AI labs spend billions training frontier models from scratch on different architectures, tokenizers, and modalities. Are they all quietly learning the <strong>exact same internal map of concepts</strong>—just rotated?</p>
-    <h4>Format &amp; Pacing</h4>
-    <p>~35-40 minutes across three papers—from the 2024 hypothesis, to LeCun's Oct 2026 JEPA proof, to Stanford Hazy Research's Nov 2026 Plato's Key—followed by open TMLSG discussion. Feel free to push back on metrics and assumptions as we go.</p>
+    <h4 data-i18n="s36">Opening Hook</h4>
+    <p data-i18n="s37">Welcome everyone! The central question tonight is simple: AI labs spend billions training frontier models from scratch on different architectures, tokenizers, and modalities. Are they all quietly learning the <strong>exact same internal map of concepts</strong>—just rotated?</p>
+    <h4 data-i18n="s38">Format &amp; Pacing</h4>
+    <p data-i18n="s39">~35-40 minutes across three papers—from the 2024 hypothesis, to LeCun's Oct 2026 JEPA proof, to Stanford Hazy Research's Nov 2026 Plato's Key—followed by open TMLSG discussion. Feel free to push back on metrics and assumptions as we go.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 2: ROADMAP ==================== -->
 <section class="slide" data-section="setup">
-  <div class="kicker anim">00 // talk flow</div>
-  <h2 class="anim d1">From hypothesis to <span class="c-green">applied method</span></h2>
+  <div data-i18n="s40" class="kicker anim">00 // talk flow</div>
+  <h2 data-i18n="s41" class="anim d1">From hypothesis to <span class="c-green">applied method</span></h2>
 
   <div class="card-grid cols-3 anim d2">
     <div class="card tagged">
-      <span class="tag-label">Act I · May 2024</span>
-      <h3>1. The Hypothesis (PRH)</h3>
-      <p style="margin-bottom: 10px;">Huh, Cheung, Wang &amp; Isola (MIT)</p>
+      <span data-i18n="s42" class="tag-label">Act I · May 2024</span>
+      <h3 data-i18n="s43">1. The Hypothesis (PRH)</h3>
+      <p data-i18n="s44" style="margin-bottom: 10px;">Huh, Cheung, Wang &amp; Isola (MIT)</p>
       <ul class="clean">
-        <li><b>Alignment metric</b></li>
-        <li><b>Hypothesis</b></li>
+        <li data-i18n="s45"><b>Alignment metric</b></li>
+        <li data-i18n="s46"><b>Hypothesis</b></li>
       </ul>
-      <p class="slide-ref" style="margin-top: 10px; word-break: break-all;"><a href="https://arxiv.org/pdf/2405.07987" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">arxiv.org/pdf/2405.07987</a></p>
+      <p data-i18n="s47" class="slide-ref" style="margin-top: 10px; word-break: break-all;"><a href="https://arxiv.org/pdf/2405.07987" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">arxiv.org/pdf/2405.07987</a></p>
     </div>
 
     <div class="card tagged blue">
-      <span class="tag-label">Act II · Oct 2026</span>
-      <h3>2. Proving PRH with JEPAs</h3>
-      <p style="margin-bottom: 10px;">Balestriero &amp; LeCun (AMI Labs)</p>
+      <span data-i18n="s48" class="tag-label">Act II · Oct 2026</span>
+      <h3 data-i18n="s49">2. Proving PRH with JEPAs</h3>
+      <p data-i18n="s50" style="margin-bottom: 10px;">Balestriero &amp; LeCun (AMI Labs)</p>
       <ul class="clean blue">
-        <li>Turning hypothesis into a <b>theorem</b> (for JEPAs)</li>
-        <li><b>Rotation demo</b> use case</li>
+        <li data-i18n="s51">Turning hypothesis into a <b>theorem</b> (for JEPAs)</li>
+        <li data-i18n="s52"><b>Rotation demo</b> use case</li>
       </ul>
-      <p class="slide-ref" style="margin-top: 10px; word-break: break-all;"><a href="https://arxiv.org/pdf/2610.39302" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">arxiv.org/pdf/2610.39302</a></p>
+      <p data-i18n="s53" class="slide-ref" style="margin-top: 10px; word-break: break-all;"><a href="https://arxiv.org/pdf/2610.39302" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">arxiv.org/pdf/2610.39302</a></p>
     </div>
 
     <div class="card tagged green">
-      <span class="tag-label">Act III · Nov 2026</span>
-      <h3>3. Plato's Key</h3>
-      <p style="margin-bottom: 10px;">Hazy Research</p>
+      <span data-i18n="s54" class="tag-label">Act III · Nov 2026</span>
+      <h3 data-i18n="s55">3. Plato's Key</h3>
+      <p data-i18n="s56" style="margin-bottom: 10px;">Hazy Research</p>
       <ul class="clean green">
-        <li>Applying <b>rotations</b> to a <b>practical use case</b></li>
-        <li><b>Dark memories</b> &amp; shared space</li>
+        <li data-i18n="s57">Applying <b>rotations</b> to a <b>practical use case</b></li>
+        <li data-i18n="s58"><b>Dark memories</b> &amp; shared space</li>
       </ul>
-      <p class="slide-ref" style="margin-top: 10px; word-break: break-all;"><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">hazyresearch.stanford.edu/blog/2026-11-25-platos-key</a></p>
+      <p data-i18n="s59" class="slide-ref" style="margin-top: 10px; word-break: break-all;"><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">hazyresearch.stanford.edu/blog/2026-11-25-platos-key</a></p>
     </div>
   </div>
   <aside class="notes">
-    <h4>Why these three papers together?</h4>
+    <h4 data-i18n="s60">Why these three papers together?</h4>
     <ul>
-      <li><strong>PRH (May 2024)</strong> introduced the core claim and the <code>mKNN</code> metric, showing blind LLMs align with vision-only DINOv2.</li>
-      <li><strong>PRH + JEPAs (Oct 30, 2026)</strong> proved mathematically when two encoders converge up to one orthogonal rotation—and showed LLMs are actually a terribly inefficient way to get there.</li>
-      <li><strong>Plato's Key (Nov 25, 2026)</strong> took that exact rotation idea inside 1.5B–27B LLMs to swap factual states at inference. Its follow-up, Plato's Imprint (Nov 30), only gets a closing hint: writing those facts straight into weights.</li>
+      <li data-i18n="s61"><strong>PRH (May 2024)</strong> introduced the core claim and the <code>mKNN</code> metric, showing blind LLMs align with vision-only DINOv2.</li>
+      <li data-i18n="s62"><strong>PRH + JEPAs (Oct 30, 2026)</strong> proved mathematically when two encoders converge up to one orthogonal rotation—and showed LLMs are actually a terribly inefficient way to get there.</li>
+      <li data-i18n="s63"><strong>Plato's Key (Nov 25, 2026)</strong> took that exact rotation idea inside 1.5B–27B LLMs to swap factual states at inference. Its follow-up, Plato's Imprint (Nov 30), only gets a closing hint: writing those facts straight into weights.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 3: MAY 2024 CONTEXT ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Background</div>
-  <h2 class="anim d1">Back in time (May 2024)</h2>
+  <div data-i18n="s64" class="kicker anim">Act I · Background</div>
+  <h2 data-i18n="s65" class="anim d1">Back in time (May 2024)</h2>
 
   <div class="card-grid cols-2 anim d2">
     <div class="card tagged">
-      <span class="tag-label">Open-Weights Ecosystem</span>
-      <h3>Model Merging Freestyle</h3>
+      <span data-i18n="s66" class="tag-label">Open-Weights Ecosystem</span>
+      <h3 data-i18n="s67">Model Merging Freestyle</h3>
       <ul class="clean" style="margin-top: 8px;">
-        <li><b>Text backbones</b>: <code>BLOOM</code>, <code>LLaMA 1/2</code> -&gt; brand-new <b>Llama 3</b> (Apr 2024) and <b>Mixtral 8x7B</b>.</li>
-        <li><b>LLaVA</b> (first in class): grafted a frozen CLIP ViT onto LLaMA using just a <b>tiny 2-layer MLP projection</b>.</li>
-        <li>Available models weren&rsquo;t good enough yet, so people went <b>full Frankenstein</b>: <b>merging</b> &amp; <b>swapping</b> parts of different models just to see what survives.</li>
+        <li data-i18n="s68"><b>Text backbones</b>: <code>BLOOM</code>, <code>LLaMA 1/2</code> -&gt; brand-new <b>Llama 3</b> (Apr 2024) and <b>Mixtral 8x7B</b>.</li>
+        <li data-i18n="s69"><b>LLaVA</b> (first in class): grafted a frozen CLIP ViT onto LLaMA using just a <b>tiny 2-layer MLP projection</b>.</li>
+        <li data-i18n="s70">Available models weren&rsquo;t good enough yet, so people went <b>full Frankenstein</b>: <b>merging</b> &amp; <b>swapping</b> parts of different models just to see what survives.</li>
       </ul>
     </div>
 
     <div class="card tagged blue">
-      <span class="tag-label">Closed Frontier Labs</span>
-      <h3>One Architecture, Multiple Modalities</h3>
+      <span data-i18n="s71" class="tag-label">Closed Frontier Labs</span>
+      <h3 data-i18n="s72">One Architecture, Multiple Modalities</h3>
       <ul class="clean blue" style="margin-top: 8px;">
-        <li>Shift away from bespoke per-modality pipelines toward <b>single unified Transformers</b>.</li>
-        <li>OpenAI reported that training jointly on images + text even <b>improved pure text performance</b>.</li>
-        <li><b>GPT-4V</b> &amp; Gemini -> followed in April 2024 by vision natively inside <code>gpt-4-turbo-2024-04-09</code>.</li>
+        <li data-i18n="s73">Shift away from bespoke per-modality pipelines toward <b>single unified Transformers</b>.</li>
+        <li data-i18n="s74">OpenAI reported that training jointly on images + text even <b>improved pure text performance</b>.</li>
+        <li data-i18n="s75"><b>GPT-4V</b> &amp; Gemini -> followed in April 2024 by vision natively inside <code>gpt-4-turbo-2024-04-09</code>.</li>
       </ul>
     </div>
   </div>
 
-  <div class="fine-print anim d3">
+  <div data-i18n="s76" class="fine-print anim d3">
     <span class="fp-tag">Timeline check</span>
     May 2024 was pre-o1 reasoning models, and <b>Claude Code was still ~1 year in the future</b>.
   </div>
   <aside class="notes">
-    <h4>Setting the May 2024 Scene</h4>
+    <h4 data-i18n="s77">Setting the May 2024 Scene</h4>
     <ul>
-      <li>In open source, LLaVA shocked people: you take a frozen vision encoder and a frozen LLM, stick a tiny linear/2-layer MLP adapter in between, tune briefly, and suddenly the LLM "sees".</li>
-      <li>Meanwhile in closed labs, GPT-4V and <code>gpt-4-turbo-2024-04-09</code> consolidated vision and text into one backbone.</li>
-      <li>And just to calibrate AI time: Claude Code wouldn't exist for another year!</li>
+      <li data-i18n="s78">In open source, LLaVA shocked people: you take a frozen vision encoder and a frozen LLM, stick a tiny linear/2-layer MLP adapter in between, tune briefly, and suddenly the LLM "sees".</li>
+      <li data-i18n="s79">Meanwhile in closed labs, GPT-4V and <code>gpt-4-turbo-2024-04-09</code> consolidated vision and text into one backbone.</li>
+      <li data-i18n="s80">And just to calibrate AI time: Claude Code wouldn't exist for another year!</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 4: PLATO'S CAVE (375 BC) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · The Platonic Representation Hypothesis</div>
-  <h2 class="anim d1">Plato's Allegory of the Cave - <span class="c-amber">and a 375 BC citation</span></h2>
+  <div data-i18n="s81" class="kicker anim">Act I · The Platonic Representation Hypothesis</div>
+  <h2 data-i18n="s82" class="anim d1">Plato's Allegory of the Cave - <span class="c-amber">and a 375 BC citation</span></h2>
 
   <div class="split equal anim d2">
     <div class="card" style="padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
-      <img src="assets/Cave_of_Shadows.png" alt="Plato's Allegory of the Cave" style="width: 100%; max-height: 56vh; object-fit: contain; border-radius: 10px; display: block;">
-      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-dim); text-align: center;">
+      <img src="assets/Cave_of_Shadows.png" alt="Plato's Allegory of the Cave" style="width: 100%; max-height: calc(var(--vh) * 58); object-fit: contain; border-radius: 10px; display: block;">
+      <p data-i18n="s83" style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-dim); text-align: center;">
         A <b style="color: var(--text);">cone</b> and a <b style="color: var(--text);">sphere</b> cast a <b class="c-green">triangle</b> and a <b class="c-green">circle</b>: each shadow is a lossy view, and many different objects could cast the same one.
       </p>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 14px; justify-content: flex-start;">
       <div style="margin-bottom: 6px; display: flex; flex-direction: column; gap: 10px;">
-        <p style="margin: 0; font-size: 19px; font-weight: 600; color: var(--text);">Always nice to see a deep literature review.</p>
-        <blockquote style="margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--green); font-size: 15px; line-height: 1.6; color: var(--text-dim);">
+        <p data-i18n="s84" style="margin: 0; font-size: 19px; font-weight: 600; color: var(--text);">Always nice to see a deep literature review.</p>
+        <blockquote data-i18n="s85" style="margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--green); font-size: 15px; line-height: 1.6; color: var(--text-dim);">
           We call this converged hypothetical representation the &ldquo;platonic representation&rdquo; in reference to <b style="color: var(--text);">Plato&rsquo;s Allegory of the Cave</b> (Plato, <span class="c-green">c. 375 BC</span>), and his idea of an ideal reality that underlies our sensations. <b style="color: var(--text);">The training data for our algorithms are shadows on the cave wall.</b>
         </blockquote>
       </div>
 
       <div class="card tagged green" style="padding: 18px 22px; margin-top: 10px;">
-        <div class="tag-label">The allegory</div>
-        <p style="font-size: 16px; line-height: 1.65; color: var(--text-dim); margin: 0;">
+        <div data-i18n="s86" class="tag-label">The allegory</div>
+        <p data-i18n="s87" style="font-size: 16px; line-height: 1.65; color: var(--text-dim); margin: 0;">
           <b style="color: var(--text);">Plato&rsquo;s Allegory of the Cave</b> describes prisoners who mistake <b style="color: var(--text);">shadows on a wall for reality</b>, because they have never seen the outside world. The shadows are real, but only <b class="c-green">projections of a deeper reality</b>, and <b class="c-green">discovering that reality is difficult</b>.
         </p>
       </div>
     </div>
   </div>
   <aside class="notes">
-    <h4>The Cave Analogy</h4>
-    <p>Prisoners chained in a cave only ever see 2D shadows cast on a stone wall—never the 3D objects behind them. Our neural networks are in the same spot: an LLM only ever sees token IDs, and a ViT only sees RGB pixel grids.</p>
-    <h4>The Bibliography Easter Egg</h4>
-    <p>On page 15 of the ICML paper, right between Park et al. (2024) and Putnam (1982), the authors formally cite <code>Plato. Republic. c. 375 BC.</code>—and the 2026 critique papers kept the joke going by citing <code>Aristotle. Categories, ca. 350 B.C.E.</code>!</p>
+    <h4 data-i18n="s88">The Cave Analogy</h4>
+    <p data-i18n="s89">Prisoners chained in a cave only ever see 2D shadows cast on a stone wall—never the 3D objects behind them. Our neural networks are in the same spot: an LLM only ever sees token IDs, and a ViT only sees RGB pixel grids.</p>
+    <h4 data-i18n="s90">The Bibliography Easter Egg</h4>
+    <p data-i18n="s91">On page 15 of the ICML paper, right between Park et al. (2024) and Putnam (1982), the authors formally cite <code>Plato. Republic. c. 375 BC.</code>—and the 2026 critique papers kept the joke going by citing <code>Aristotle. Categories, ca. 350 B.C.E.</code>!</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 5: PRH FIGURE 1 ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Core Hypothesis</div>
-  <h2 class="anim d1">Bigger models trained on bigger datasets -&gt; capturing more about <span class="c-green">shared reality</span></h2>
+  <div data-i18n="s92" class="kicker anim">Act I · Core Hypothesis</div>
+  <h2 data-i18n="s93" class="anim d1">Bigger models trained on bigger datasets -&gt; capturing more about <span class="c-green">shared reality</span></h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/prh-fig1.png" alt="PRH Figure 1: 3D world Z projecting to image X and text Y">
-      <div class="fig-cap">PRH Fig. 1 — Image X and caption Y are two projections of one underlying state Z.</div>
+      <div data-i18n="s94" class="fig-cap">PRH Fig. 1 — Image X and caption Y are two projections of one underlying state Z.</div>
     </div>
 
-    <div>
+    <div data-i18n="s95">
       <blockquote>
         "Neural networks, trained with different objectives on different data and modalities, are converging to a shared statistical model of reality in their representation spaces."
       </blockquote>
     </div>
   </div>
   <aside class="notes">
-    <h4>Phillip Isola's Framing (Simons Talk)</h4>
-    <p>Isola asks: what is actually common between DINOv2 and LLaMA? Different architectures, different losses, zero shared training tokens. The common denominator is <strong>Z—the real world</strong>. Images X and captions Y are just two different camera angles on Z.</p>
-    <p>Notice the subtle footnote in the paper too: touch could sense the cone and sphere shapes here, <em>but not red vs blue</em>—a foreshadowing of non-bijective limitations later.</p>
+    <h4 data-i18n="s96">Phillip Isola's Framing (Simons Talk)</h4>
+    <p data-i18n="s97">Isola asks: what is actually common between DINOv2 and LLaMA? Different architectures, different losses, zero shared training tokens. The common denominator is <strong>Z—the real world</strong>. Images X and captions Y are just two different camera angles on Z.</p>
+    <p data-i18n="s98">Notice the subtle footnote in the paper too: touch could sense the cone and sphere shapes here, <em>but not red vs blue</em>—a foreshadowing of non-bijective limitations later.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 6: ARE THOSE REPRESENTATIONS SIMILAR? ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Core Hypothesis</div>
-  <h2 class="anim d1">Bigger models trained on bigger datasets -&gt; capturing more about <span class="c-green">shared reality</span></h2>
+  <div data-i18n="s92" class="kicker anim">Act I · Core Hypothesis</div>
+  <h2 data-i18n="s93" class="anim d1">Bigger models trained on bigger datasets -&gt; capturing more about <span class="c-green">shared reality</span></h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
@@ -1058,19 +1085,19 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     </div>
 
     <div style="display: flex; align-items: center;">
-      <p style="font-size: clamp(26px, 3vw, 44px); font-weight: 700; line-height: 1.25; color: var(--text);">Are those representations <span class="c-amber">aligned</span>?</p>
+      <p data-i18n="s99" style="font-size: clamp(26px, 3vw, 44px); font-weight: 700; line-height: 1.25; color: var(--text);">Are those representations <span class="c-amber">aligned</span>?</p>
     </div>
   </div>
   <aside class="notes">
-    <h4>Setting up the metric</h4>
-    <p>We have the claim: different models converge toward a shared model of reality Z. The natural next question is how to test it—are the representations of an image model and a text model actually aligned? That motivates the alignment metric on the next slide.</p>
+    <h4 data-i18n="s100">Setting up the metric</h4>
+    <p data-i18n="s101">We have the claim: different models converge toward a shared model of reality Z. The natural next question is how to test it—are the representations of an image model and a text model actually aligned? That motivates the alignment metric on the next slide.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 7: LIVE mKNN ANIMATION ==================== -->
 <section class="slide" data-section="prh" id="slide-mknn">
   <div class="mknn-stage-wrap">
-    <div class="mknn-topbar">
+    <div data-i18n="s102" class="mknn-topbar">
       <span><b class="c-amber">LIVE WALKTHROUGH</b> · Mutual <i>k</i>-NN Alignment</span>
       <span id="mknn-step-pill" class="pill green">Step 1 / 5 · Press → for next step · Shift+→ skip slide</span>
     </div>
@@ -1079,242 +1106,242 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     </div>
   </div>
   <aside class="notes">
-    <h4>Walking Through the 5 Animation Steps (Use → Arrow Key)</h4>
+    <h4 data-i18n="s103">Walking Through the 5 Animation Steps (Use → Arrow Key)</h4>
     <ul>
-      <li><strong>Step 1 (Data Prep)</strong>: Paired data points (<code>"apple"</code> + 🍎, etc.) go into separate models with completely different dimensions (<code>4096-D</code> vs <code>1024-D</code>).</li>
-      <li><strong>Step 2 (Local k-NN)</strong>: Anchor on <code>"apple"</code> / 🍎, grab top-k cosine neighbors in each space, and count green mutual matches (<code>|S_text ∩ S_img| / k</code>). Notice rotation invariance: rotating either cloud doesn't change neighbors!</li>
-      <li><strong>Step 3 (Dataset Mean)</strong>: Repeat across every item in <code>WIT-1024</code> and average.</li>
-      <li><strong>Step 4 (All Layer Pairs)</strong>: Compute the full <code>L_text × L_img</code> heatmap across early, mid, and late layers.</li>
-      <li><strong>Step 5 (Take Max)</strong>: Report ONLY <code>max_(i,j) mKNN</code>—which means dozens of other layer pairs look much worse!</li>
+      <li data-i18n="s104"><strong>Step 1 (Data Prep)</strong>: Paired data points (<code>"apple"</code> + 🍎, etc.) go into separate models with completely different dimensions (<code>4096-D</code> vs <code>1024-D</code>).</li>
+      <li data-i18n="s105"><strong>Step 2 (Local k-NN)</strong>: Anchor on <code>"apple"</code> / 🍎, grab top-k cosine neighbors in each space, and count green mutual matches (<code>|S_text ∩ S_img| / k</code>). Notice rotation invariance: rotating either cloud doesn't change neighbors!</li>
+      <li data-i18n="s106"><strong>Step 3 (Dataset Mean)</strong>: Repeat across every item in <code>WIT-1024</code> and average.</li>
+      <li data-i18n="s107"><strong>Step 4 (All Layer Pairs)</strong>: Compute the full <code>L_text × L_img</code> heatmap across early, mid, and late layers.</li>
+      <li data-i18n="s108"><strong>Step 5 (Take Max)</strong>: Report ONLY <code>max_(i,j) mKNN</code>—which means dozens of other layer pairs look much worse!</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 8: PRH FIGURE 2 (VISION COMPETENCE) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Section 2.2 · Vision Alignment</div>
-  <h2 class="anim d1">First hypothesis check - <span class="c-amber">within one modality (Images)</span></h2>
+  <div data-i18n="s109" class="kicker anim">Act I · Section 2.2 · Vision Alignment</div>
+  <h2 data-i18n="s110" class="anim d1">First hypothesis check - <span class="c-amber">within one modality (Images)</span></h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/prh-fig2.png" alt="PRH Figure 2: 78 vision models VTAB tasks solved vs alignment and UMAP">
-      <div class="fig-cap">PRH Fig. 2 — 78 vision models (ViTs &amp; ResNets; supervised, DINO, CLIP, MAE) evaluated on 19 VTAB tasks.</div>
+      <div data-i18n="s111" class="fig-cap">PRH Fig. 2 — 78 vision models (ViTs &amp; ResNets; supervised, DINO, CLIP, MAE) evaluated on 19 VTAB tasks.</div>
     </div>
 
     <div>
       <ul class="clean">
-        <li><b>Competence drives convergence</b>: Models solving <code>80–100%</code> of VTAB tasks align tightly (<code>~0.40</code> mKNN on Places-365 vs <code>~0.04</code> for weak models).</li>
-        <li><b>Objective matters less at the top</b>: In the UMAP (bottom-left blue cluster), supervised classification, contrastive (DINO), and CLIP land in the <b>same neighborhood</b>.</li>
-        <li><b>All strong models are alike</b> - each weak model is weak in its own way.</li>
+        <li data-i18n="s112"><b>Competence drives convergence</b>: Models solving <code>80–100%</code> of VTAB tasks align tightly (<code>~0.40</code> mKNN on Places-365 vs <code>~0.04</code> for weak models).</li>
+        <li data-i18n="s113"><b>Objective matters less at the top</b>: In the UMAP (bottom-left blue cluster), supervised classification, contrastive (DINO), and CLIP land in the <b>same neighborhood</b>.</li>
+        <li data-i18n="s114"><b>All strong models are alike</b> - each weak model is weak in its own way.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Key Observation on Figure 2</h4>
+    <h4 data-i18n="s115">Key Observation on Figure 2</h4>
     <ul>
-      <li>78 vision models total (17 ViTs + 61 ResNets trained on ImageNet, Places-365, synthetic fractals/shaders, etc.).</li>
-      <li>Look at the section header vs the plot: the paper talks about scale + performance, yet Figure 2 strictly plots <strong>VTAB downstream tasks solved</strong>—parameter count isn't encoded at all. Keep this link between downstream task competence and alignment in mind.</li>
-      <li>Small outlier note from Isola's Q&amp;A: pixel-reconstruction MAEs (<code>+</code> markers) sit slightly off to the right of the tight contrastive/CLIP cluster.</li>
+      <li data-i18n="s116">78 vision models total (17 ViTs + 61 ResNets trained on ImageNet, Places-365, synthetic fractals/shaders, etc.).</li>
+      <li data-i18n="s117">Look at the section header vs the plot: the paper talks about scale + performance, yet Figure 2 strictly plots <strong>VTAB downstream tasks solved</strong>—parameter count isn't encoded at all. Keep this link between downstream task competence and alignment in mind.</li>
+      <li data-i18n="s118">Small outlier note from Isola's Q&amp;A: pixel-reconstruction MAEs (<code>+</code> markers) sit slightly off to the right of the tight contrastive/CLIP cluster.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 9: PRH FIGURE 3 (CROSS-MODAL) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Section 2.3 · Key Result</div>
-  <h2 class="anim d1">Representations converge <span class="c-green">across modalities</span> (text-only vs vision-only)</h2>
+  <div data-i18n="s119" class="kicker anim">Act I · Section 2.3 · Key Result</div>
+  <h2 data-i18n="s120" class="anim d1">Representations converge <span class="c-green">across modalities</span> (text-only vs vision-only)</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/prh-fig3.png" alt="PRH Figure 3: Language performance (1-bpb) vs alignment to DINOv2, MAE, IN21K, CLIP">
-      <div class="fig-cap">PRH Fig. 3 — 12 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
+      <div data-i18n="s121" class="fig-cap">PRH Fig. 3 — 12 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
     </div>
 
     <div>
       <ul class="clean green">
-        <li><b>Zero cross-modal training</b>: As pure-text LLMs get better at next-token prediction, their alignment to pure-vision <b>DINOv2</b> climbs linearly (<code>~0.10 -&gt; ~0.165</code>).</li>
-        <li><b>DINOv2 nearly matches CLIP</b>: Self-supervised DINOv2 (<code>0.165</code>) reaches ~80% of language-supervised CLIP (<code>0.205</code>), while pixel-level <b>MAE</b> lags (<code>0.10</code>).</li>
-        <li><b>Look at bottom-right (<code>CLIP I12K ft</code>)</b>: Fine-tuning CLIP on narrow ImageNet classification <b>drops</b> alignment (<code>0.205 -&gt; 0.174</code>)!</li>
+        <li data-i18n="s122"><b>Zero cross-modal training</b>: As pure-text LLMs get better at next-token prediction, their alignment to pure-vision <b>DINOv2</b> climbs linearly (<code>~0.10 -&gt; ~0.165</code>).</li>
+        <li data-i18n="s123"><b>DINOv2 nearly matches CLIP</b>: Self-supervised DINOv2 (<code>0.165</code>) reaches ~80% of language-supervised CLIP (<code>0.205</code>), while pixel-level <b>MAE</b> lags (<code>0.10</code>).</li>
+        <li data-i18n="s124"><b>Look at bottom-right (<code>CLIP I12K ft</code>)</b>: Fine-tuning CLIP on narrow ImageNet classification <b>drops</b> alignment (<code>0.205 -&gt; 0.174</code>)!</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Why Figure 3 Made Waves</h4>
+    <h4 data-i18n="s125">Why Figure 3 Made Waves</h4>
     <ul>
-      <li>Neither <code>llama-65b</code> nor <code>DINOv2-giant</code> ever saw an image-caption pair. Yet both axes scale monotonically: better LLM (<code>x-axis</code>) + larger DINOv2 (<code>yellow -&gt; purple</code>) = higher mKNN (<code>16x</code> random chance <code>0.01</code>).</li>
-      <li>Point out the bottom-right subpanel (<code>CLIP I12K ft</code>): taking a general multimodal model and specializing it on a single classification task makes it <em>less</em> aligned with language. That sets up Slide 10 directly.</li>
+      <li data-i18n="s126">Neither <code>llama-65b</code> nor <code>DINOv2-giant</code> ever saw an image-caption pair. Yet both axes scale monotonically: better LLM (<code>x-axis</code>) + larger DINOv2 (<code>yellow -&gt; purple</code>) = higher mKNN (<code>16x</code> random chance <code>0.01</code>).</li>
+      <li data-i18n="s127">Point out the bottom-right subpanel (<code>CLIP I12K ft</code>): taking a general multimodal model and specializing it on a single classification task makes it <em>less</em> aligned with language. That sets up Slide 10 directly.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 10: PRH FIGURE 6 (MULTITASK HYPOTHESIS) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Section 3 · Why Convergence Happens</div>
-  <h2 class="anim d1">The Multitask Scaling Hypothesis: <span class="c-amber">more tasks = narrower solutions</span></h2>
+  <div data-i18n="s128" class="kicker anim">Act I · Section 3 · Why Convergence Happens</div>
+  <h2 data-i18n="s129" class="anim d1">The Multitask Scaling Hypothesis: <span class="c-amber">more tasks = narrower solutions</span></h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame" style="max-width: 470px; margin: 0 auto;">
       <img src="assets/prh-fig6.png" alt="PRH Figure 6: Intersecting task ellipses inside Hypothesis Space">
-      <div class="fig-cap">PRH Fig. 6 — Solving Task 1 ∩ Task 2 restricts representations to a much smaller region.</div>
+      <div data-i18n="s130" class="fig-cap">PRH Fig. 6 — Solving Task 1 ∩ Task 2 restricts representations to a much smaller region.</div>
     </div>
 
     <div>
-      <blockquote>
+      <blockquote data-i18n="s131">
         "There are fewer representations that are competent for N tasks than there are for M &lt; N tasks."
       </blockquote>
 
       <ul class="clean" style="margin-top: 14px;">
-        <li><b>Easy goal = huge solution space</b>: A single narrow benchmark can be solved with quirky, task-specific shortcuts.</li>
-        <li><b>General goal = tight intersection</b>: Next-token prediction across the web (or general SSL) forces one representation to solve thousands of implicit tasks at once.</li>
-        <li><b>Starting from common ground</b>: When a new downstream task arrives, a general model adapts from that shared world representation - whereas single-task fine-tuning (<code>CLIP -&gt; IN12K</code>) lets it drift back out.</li>
+        <li data-i18n="s132"><b>Easy goal = huge solution space</b>: A single narrow benchmark can be solved with quirky, task-specific shortcuts.</li>
+        <li data-i18n="s133"><b>General goal = tight intersection</b>: Next-token prediction across the web (or general SSL) forces one representation to solve thousands of implicit tasks at once.</li>
+        <li data-i18n="s134"><b>Starting from common ground</b>: When a new downstream task arrives, a general model adapts from that shared world representation - whereas single-task fine-tuning (<code>CLIP -&gt; IN12K</code>) lets it drift back out.</li>
       </ul>
 
       <div style="margin-top: 16px; width: 100%; box-sizing: border-box; text-align: left; font-size: 0.8em; padding: 8px 14px; border: 1px dashed currentColor; border-radius: 8px; opacity: 0.8;">
-        <div style="font-weight: 700; margin-bottom: 4px;">Other hypotheses why models are converging (PRH):</div>
-        <div>• Model capacity</div>
-        <div>• Simplicity bias</div>
+        <div data-i18n="s135" style="font-weight: 700; margin-bottom: 4px;">Other hypotheses why models are converging (PRH):</div>
+        <div data-i18n="s136">• Model capacity</div>
+        <div data-i18n="s137">• Simplicity bias</div>
       </div>
     </div>
   </div>
   <aside class="notes">
-    <h4>Contravariance Principle (Cao &amp; Yamins, 2024)</h4>
-    <p>Easy tasks admit many diverse solutions; hard, multi-task objectives constrain the network into a narrow intersection that actually reflects the data-generating world Z.</p>
-    <p>That's why next-token prediction over internet text acts like a massive multi-task learner: predicting the next word in code, recipes, physics, and dialogue simultaneously rules out cheap heuristics.</p>
+    <h4 data-i18n="s138">Contravariance Principle (Cao &amp; Yamins, 2024)</h4>
+    <p data-i18n="s139">Easy tasks admit many diverse solutions; hard, multi-task objectives constrain the network into a narrow intersection that actually reflects the data-generating world Z.</p>
+    <p data-i18n="s140">That's why next-token prediction over internet text acts like a massive multi-task learner: predicting the next word in code, recipes, physics, and dialogue simultaneously rules out cheap heuristics.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 11: PRH SECTION 4 (CONTRASTIVE -> PMI) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Section 4 · Idealized Model</div>
-  <h2 class="anim d1">What's the ideal convergence: <span class="c-green">Example mathematical model</span></h2>
+  <div data-i18n="s141" class="kicker anim">Act I · Section 4 · Idealized Model</div>
+  <h2 data-i18n="s142" class="anim d1">What's the ideal convergence: <span class="c-green">Example mathematical model</span></h2>
 
   <div class="split equal anim d2" style="align-items: stretch;">
     <div style="display: flex; flex-direction: column; gap: 7px;">
       <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div id="math-pcoor"><span class="mono">P_coor(x_a, x_b) ∝ Σ_{|t − t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</span></div>
-        <div style="font-size: 11.5px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Co-occurrence probability: how often two observations appear together within a local window.</div>
+        <div data-i18n="s143" id="math-pcoor"><span class="mono">P_coor(x_a, x_b) ∝ Σ_{|t − t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</span></div>
+        <div data-i18n="s144" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Co-occurrence probability: how often two observations appear together within a local window.</div>
       </div>
 
       <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div id="math-pmi-3"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ ≈ log [ P(pos | x_a, x_b) / P(neg | x_a, x_b) ] + c̃_X(x_a)</span></div>
-        <div style="font-size: 11.5px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Contrastive learning trains dot-product similarity to classify co-occurring positives vs. non-co-occurring negatives.</div>
+        <div data-i18n="s145" id="math-pmi-3"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ ≈ log [ P(pos | x_a, x_b) / P(neg | x_a, x_b) ] + c̃_X(x_a)</span></div>
+        <div data-i18n="s146" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Contrastive learning trains dot-product similarity to classify co-occurring positives vs. non-co-occurring negatives.</div>
       </div>
 
       <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div id="math-pmi-4"><span class="mono">= log [ P_coor(x_a | x_b) / P_coor(x_a) ] + c_X(x_a)</span></div>
-        <div style="font-size: 11.5px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">That probability ratio is how much more often two items co-occur together than expected by pure chance.</div>
+        <div data-i18n="s147" id="math-pmi-4"><span class="mono">= log [ P_coor(x_a | x_b) / P_coor(x_a) ] + c_X(x_a)</span></div>
+        <div data-i18n="s148" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">That probability ratio is how much more often two items co-occur together than expected by pure chance.</div>
       </div>
 
       <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div id="math-pmi-5"><span class="mono">= K_PMI(x_a, x_b) + c_X(x_a)</span></div>
-        <div style="font-size: 11.5px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">This ratio is the Pointwise Mutual Information (PMI) kernel, up to an offset term <code>c_X(x_a)</code>.</div>
+        <div data-i18n="s149" id="math-pmi-5"><span class="mono">= K_PMI(x_a, x_b) + c_X(x_a)</span></div>
+        <div data-i18n="s150" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">This ratio is the Pointwise Mutual Information (PMI) kernel, up to an offset term <code>c_X(x_a)</code>.</div>
       </div>
 
       <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div id="math-pmi-6"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ = K_PMI(x_a, x_b) + c_X</span></div>
-        <div style="font-size: 11.5px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">By symmetry, <code>c_X</code> is a constant — so <code>f_X</code> recovers the exact PMI kernel, shared across modalities under bijectivity.</div>
+        <div data-i18n="s151" id="math-pmi-6"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ = K_PMI(x_a, x_b) + c_X</span></div>
+        <div data-i18n="s152" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">By symmetry, <code>c_X</code> is a constant — so <code>f_X</code> recovers the exact PMI kernel, shared across modalities under bijectivity.</div>
       </div>
     </div>
     <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px; width: 100%;">
       <div class="card" style="padding: 12px 16px;">
-        <p style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Assumptions (bijectivity)</b>: Discrete world events <code>Z</code> map to each modality via deterministic, <b>bijective</b> functions — a perfect 1-to-1 match (every element of one set maps to exactly one element of the other), preserving exact probabilities.</p>
+        <p data-i18n="s153" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Assumptions (bijectivity)</b>: Discrete world events <code>Z</code> map to each modality via deterministic, <b>bijective</b> functions — a perfect 1-to-1 match (every element of one set maps to exactly one element of the other), preserving exact probabilities.</p>
       </div>
       <div class="card" style="padding: 12px 16px;">
-        <p style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Task (contrastive co-occurrence)</b>: Train a contrastive learner (NCE) to pull together <b>positives</b> (two observations that co-occur nearby, e.g. two tiger patches or <code>"car"</code> &amp; <code>"street"</code>) and push apart <b>negatives</b> (two unrelated examples).</p>
+        <p data-i18n="s154" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Task (contrastive co-occurrence)</b>: Train a contrastive learner (NCE) to pull together <b>positives</b> (two observations that co-occur nearby, e.g. two tiger patches or <code>"car"</code> &amp; <code>"street"</code>) and push apart <b>negatives</b> (two unrelated examples).</p>
       </div>
       <div class="card" style="padding: 12px 16px;">
-        <p style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Result</b>: Kernel of the embeddings converges to <b>Pointwise Mutual Information (<code>PMI</code>)</b> — simply <i>how much more often two things appear together than by pure chance</i>. Vision (<code>f_X</code>) and text (<code>f_Y</code>) recover the same kernel (<code>"apple"</code> &amp; <code>"orange"</code> close; <code>"elephant"</code> far).</p>
+        <p data-i18n="s155" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Result</b>: Kernel of the embeddings converges to <b>Pointwise Mutual Information (<code>PMI</code>)</b> — simply <i>how much more often two things appear together than by pure chance</i>. Vision (<code>f_X</code>) and text (<code>f_Y</code>) recover the same kernel (<code>"apple"</code> &amp; <code>"orange"</code> close; <code>"elephant"</code> far).</p>
       </div>
     </div>
   </div>
   <aside class="notes">
-    <h4>From Isola's Simons Institute Talk ("Plato meets Wittgenstein")</h4>
+    <h4 data-i18n="s156">From Isola's Simons Institute Talk ("Plato meets Wittgenstein")</h4>
     <ul>
-      <li>Isola emphasizes this is just one toy mathematical formalization of <em>what</em> ideal convergence looks like—and that bijectivity is a huge simplification (which we'll push back on in Slide 13).</li>
-      <li><strong>Co-occurrence setup</strong>: World is a sequence of discrete events <code>Z = [z_1, ..., z_T] ~ P(Z)</code>, with co-occurrence probability <code>P_coor(x_a, x_b) ∝ Σ_{|t - t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</code>.</li>
-      <li><strong>Why PMI pops out</strong>: Under binary NCE / InfoNCE, the optimal classifier distinguishing co-occurring positives from independent marginal negatives sets the dot product <code>⟨f_X(x_a), f_X(x_b)⟩</code> to the log-odds ratio <code>log [P(pos | x_a, x_b) / P(neg | x_a, x_b)] + const = log [P_coor(x_a, x_b) / (P_coor(x_a) P_coor(x_b))] + c_X = K_PMI + c_X</code>.</li>
-      <li><strong>Cross-modal punchline</strong>: Because discrete bijections preserve probabilities (<code>P_coor(x_a, x_b) = P_coor(z_a, z_b) = P_coor(y_a, y_b)</code>), unimodal vision and unimodal text learners converge to the exact same kernel <code>K_PMI(Z)</code>. Roughly: <em>similarity = normalized co-occurrence rate</em> (Wittgenstein: meaning is use).</li>
+      <li data-i18n="s157">Isola emphasizes this is just one toy mathematical formalization of <em>what</em> ideal convergence looks like—and that bijectivity is a huge simplification (which we'll push back on in Slide 13).</li>
+      <li data-i18n="s158"><strong>Co-occurrence setup</strong>: World is a sequence of discrete events <code>Z = [z_1, ..., z_T] ~ P(Z)</code>, with co-occurrence probability <code>P_coor(x_a, x_b) ∝ Σ_{|t - t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</code>.</li>
+      <li data-i18n="s159"><strong>Why PMI pops out</strong>: Under binary NCE / InfoNCE, the optimal classifier distinguishing co-occurring positives from independent marginal negatives sets the dot product <code>⟨f_X(x_a), f_X(x_b)⟩</code> to the log-odds ratio <code>log [P(pos | x_a, x_b) / P(neg | x_a, x_b)] + const = log [P_coor(x_a, x_b) / (P_coor(x_a) P_coor(x_b))] + c_X = K_PMI + c_X</code>.</li>
+      <li data-i18n="s160"><strong>Cross-modal punchline</strong>: Because discrete bijections preserve probabilities (<code>P_coor(x_a, x_b) = P_coor(z_a, z_b) = P_coor(y_a, y_b)</code>), unimodal vision and unimodal text learners converge to the exact same kernel <code>K_PMI(Z)</code>. Roughly: <em>similarity = normalized co-occurrence rate</em> (Wittgenstein: meaning is use).</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 12: PRH SECTION 5 (IMPLICATIONS / BRIDGES) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker anim">Act I · Section 5 · Implications</div>
-  <h2 class="anim d1">If PRH holds, <span class="c-green">what follows</span> for ML systems?</h2>
-  <p class="lead anim d1" style="white-space: nowrap; font-size: clamp(12px, 1.55vw, 20px);">Assuming capable models really do converge toward a shared world kernel, three practical consequences jump out:</p>
+  <div data-i18n="s161" class="kicker anim">Act I · Section 5 · Implications</div>
+  <h2 data-i18n="s162" class="anim d1">If PRH holds, <span class="c-green">what follows</span> for ML systems?</h2>
+  <p data-i18n="s163" class="lead anim d1" style="white-space: nowrap; font-size: clamp(12px, 1.55vw, 20px);">Assuming capable models really do converge toward a shared world kernel, three practical consequences jump out:</p>
 
   <div class="card-grid cols-3 anim d2">
     <div class="card tagged blue">
-      <span class="tag-label">Bridge -&gt; Act II (JEPA)</span>
-      <h3>1. Scaling works - but may be inefficient</h3>
-      <p style="margin-top: 6px;">Brute-force next-token scaling eventually nudges LLMs toward world geometry, <b>but different objectives converge at wildly different compute &amp; sample costs</b>.</p>
-      <p class="reveal-step lecun-note">LeCun triggered</p>
+      <span data-i18n="s164" class="tag-label">Bridge -&gt; Act II (JEPA)</span>
+      <h3 data-i18n="s165">1. Scaling works - but may be inefficient</h3>
+      <p data-i18n="s166" style="margin-top: 6px;">Brute-force next-token scaling eventually nudges LLMs toward world geometry, <b>but different objectives converge at wildly different compute &amp; sample costs</b>.</p>
+      <p data-i18n="s167" class="reveal-step lecun-note">LeCun triggered</p>
     </div>
 
     <div class="card tagged blue">
-      <span class="tag-label">Bridge -&gt; Act II</span>
-      <h3>2. Data can be shared across modalities</h3>
-      <p style="margin-top: 6px;"><i>"A pixel is worth <code>X</code> words."</i> If vision and text carve out the same representation, cross-view signals help build one common backbone.</p>
+      <span data-i18n="s168" class="tag-label">Bridge -&gt; Act II</span>
+      <h3 data-i18n="s169">2. Data can be shared across modalities</h3>
+      <p data-i18n="s170" style="margin-top: 6px;"><i>"A pixel is worth <code>X</code> words."</i> If vision and text carve out the same representation, cross-view signals help build one common backbone.</p>
     </div>
 
     <div class="card tagged green">
-      <span class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
-      <h3>3. Transfer reduced to the rotation</h3>
-      <p style="margin-top: 6px;">If two models learn the same dot-product kernel <code>⟨f(x), f(x')⟩</code>, their spaces differ only by an <b>orthogonal rotation + scale</b> - no retraining needed.</p>
-      <p class="reveal-step lecun-note">Important for next papers</p>
+      <span data-i18n="s171" class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
+      <h3 data-i18n="s172">3. Transfer reduced to the rotation</h3>
+      <p data-i18n="s173" style="margin-top: 6px;">If two models learn the same dot-product kernel <code>⟨f(x), f(x')⟩</code>, their spaces differ only by an <b>orthogonal rotation + scale</b> - no retraining needed.</p>
+      <p data-i18n="s174" class="reveal-step lecun-note">Important for next papers</p>
     </div>
   </div>
 
   <aside class="notes">
-    <h4>Connecting the Three Acts</h4>
+    <h4 data-i18n="s175">Connecting the Three Acts</h4>
     <ul>
-      <li>Cards 1 &amp; 2 hand the baton directly to Balestriero &amp; LeCun's JEPA paper: <em>can we design an objective + data structure that reaches Platonic alignment 40× faster than next-token LLMs?</em></li>
-      <li>Card 3 hands the baton to Hazy Research's Plato's Key: <em>if two models share a kernel, linear algebra says <code>f_B(z) ≈ s R f_A(z)</code>—so let's literally swap activations between frozen LLMs!</em></li>
+      <li data-i18n="s176">Cards 1 &amp; 2 hand the baton directly to Balestriero &amp; LeCun's JEPA paper: <em>can we design an objective + data structure that reaches Platonic alignment 40× faster than next-token LLMs?</em></li>
+      <li data-i18n="s177">Card 3 hands the baton to Hazy Research's Plato's Key: <em>if two models share a kernel, linear algebra says <code>f_B(z) ≈ s R f_A(z)</code>—so let's literally swap activations between frozen LLMs!</em></li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 13: PRH SECTION 6 (LIMITATIONS & 2026 CRITIQUES) ==================== -->
 <section class="slide" data-section="prh">
-  <div class="kicker red anim">Act I · Section 6 · Limitations &amp; 2026 Pushback</div>
-  <h2 class="anim d1">Hold on - <span class="c-red">four reasons</span> not to overbuy the hype yet</h2>
+  <div data-i18n="s178" class="kicker red anim">Act I · Section 6 · Limitations &amp; 2026 Pushback</div>
+  <h2 data-i18n="s179" class="anim d1">Hold on - <span class="c-red">four reasons</span> not to overbuy the hype yet</h2>
 
   <div class="card-grid cols-2 anim d2">
     <div class="card tagged red">
-      <span class="tag-label">1 · Raw Values Are Still Low</span>
-      <h3>Is <code>0.16</code> half full or 84% empty?</h3>
-      <p>Cross-modal <code>mKNN</code> climbs from <code>0.10 -&gt; 0.165</code> (up to <code>~0.24</code> on Llama-3-70B), <b>but the theoretical ceiling is <code>1.0</code></b>. Sharing ~2 out of 10 neighbors leaves huge variance unexplained.</p>
+      <span data-i18n="s180" class="tag-label">1 · Raw Values Are Still Low</span>
+      <h3 data-i18n="s181">Is <code>0.16</code> half full or 84% empty?</h3>
+      <p data-i18n="s182">Cross-modal <code>mKNN</code> climbs from <code>0.10 -&gt; 0.165</code> (up to <code>~0.24</code> on Llama-3-70B), <b>but the theoretical ceiling is <code>1.0</code></b>. Sharing ~2 out of 10 neighbors leaves huge variance unexplained.</p>
     </div>
 
     <div class="card tagged amber">
-      <span class="tag-label">2 · Metric Traps (2026 Follow-ups)</span>
-      <h3>Local vs global, depth bias &amp; gallery size</h3>
+      <span data-i18n="s183" class="tag-label">2 · Metric Traps (2026 Follow-ups)</span>
+      <h3 data-i18n="s184">Local vs global, depth bias &amp; gallery size</h3>
       <ul class="clean" style="gap: 4px; margin-top: 4px;">
-        <li><b>Global CKA fails</b>: Convergence disappears unless you restrict to small local <code>k</code>.</li>
-        <li><b>Aristotelian View (2026)</b>: Taking <code>max_(i,j)</code> over all layer pairs inflates deeper/wider models by chance.</li>
-        <li><b>Back into Plato's Cave (2026)</b>: Scaling dataset <code>1k -&gt; 15M</code> drops cross-modal <code>mKNN</code> from <b><code>0.135 -&gt; 0.008</code></b>!</li>
+        <li data-i18n="s185"><b>Global CKA fails</b>: Convergence disappears unless you restrict to small local <code>k</code>.</li>
+        <li data-i18n="s186"><b>Aristotelian View (2026)</b>: Taking <code>max_(i,j)</code> over all layer pairs inflates deeper/wider models by chance.</li>
+        <li data-i18n="s187"><b>Back into Plato's Cave (2026)</b>: Scaling dataset <code>1k -&gt; 15M</code> drops cross-modal <code>mKNN</code> from <b><code>0.135 -&gt; 0.008</code></b>!</li>
       </ul>
     </div>
 
     <div class="card tagged blue">
-      <span class="tag-label">3 · Non-Bijective Modalities</span>
-      <h3>Unique modality details &amp; lossy projections</h3>
-      <p>Real sensors aren't bijective - how to express <i>"I believe in freedom of speech"</i> on an image? Or: photo capture is based on camera position.</p>
+      <span data-i18n="s188" class="tag-label">3 · Non-Bijective Modalities</span>
+      <h3 data-i18n="s189">Unique modality details &amp; lossy projections</h3>
+      <p data-i18n="s190">Real sensors aren't bijective - how to express <i>"I believe in freedom of speech"</i> on an image? Or: photo capture is based on camera position.</p>
     </div>
 
     <div class="card tagged purple">
-      <span class="tag-label">4 · Sociological / Human Bias</span>
-      <h3>Are we just measuring human curation?</h3>
-      <p>Web datasets capture what humans photograph and write about, and ML engineers select architectures &amp; benchmarks to imitate <b>human reasoning</b>, an <b>implicit</b> bias.</p>
+      <span data-i18n="s191" class="tag-label">4 · Sociological / Human Bias</span>
+      <h3 data-i18n="s192">Are we just measuring human curation?</h3>
+      <p data-i18n="s193">Web datasets capture what humans photograph and write about, and ML engineers select architectures &amp; benchmarks to imitate <b>human reasoning</b>, an <b>implicit</b> bias.</p>
     </div>
   </div>
-  <p class="slide-ref anim d3" style="text-align: center;">Refs: <a href="https://arxiv.org/abs/2602.14486" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Aristotelian View · arxiv.org/abs/2602.14486</a> · <a href="https://arxiv.org/abs/2604.18572" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Back into Plato's Cave · arxiv.org/abs/2604.18572</a></p>
+  <p data-i18n="s194" class="slide-ref anim d3" style="text-align: center;">Refs: <a href="https://arxiv.org/abs/2602.14486" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Aristotelian View · arxiv.org/abs/2602.14486</a> · <a href="https://arxiv.org/abs/2604.18572" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Back into Plato's Cave · arxiv.org/abs/2604.18572</a></p>
   <aside class="notes">
-    <h4>Unpacking the 2026 Metric Critiques (Great Q&amp;A Ammo)</h4>
+    <h4 data-i18n="s195">Unpacking the 2026 Metric Critiques (Great Q&amp;A Ammo)</h4>
     <ul>
-      <li><strong>Gröger et al. (ICML 2026, "Aristotelian View")</strong>: Showed uncalibrated CKA/Procrustes grow as <code>O(d/n)</code> with hidden width, and <code>max_(i,j)</code> over <code>L_A × L_B</code> layer pairs adds <code>O(σ √log M)</code> inflation. After permutation null-calibration, global convergence vanishes—only local neighborhood (<code>mKNN</code>/<code>CKNNA</code>) survives!</li>
-      <li><strong>Koepke, Efros et al. (2026, "Back into Plato's Cave")</strong>: At <code>N=1,024</code>, <code>k=10</code> tests the coarse top 1% (broad categories). At <code>N=15M</code>, <code>k=10</code> tests fine within-class neighbors: vision grabs the same car pose, while text grabs the same car make/model regardless of angle—collapsing <code>mKNN</code> to <code>0.008</code>!</li>
+      <li data-i18n="s196"><strong>Gröger et al. (ICML 2026, "Aristotelian View")</strong>: Showed uncalibrated CKA/Procrustes grow as <code>O(d/n)</code> with hidden width, and <code>max_(i,j)</code> over <code>L_A × L_B</code> layer pairs adds <code>O(σ √log M)</code> inflation. After permutation null-calibration, global convergence vanishes—only local neighborhood (<code>mKNN</code>/<code>CKNNA</code>) survives!</li>
+      <li data-i18n="s197"><strong>Koepke, Efros et al. (2026, "Back into Plato's Cave")</strong>: At <code>N=1,024</code>, <code>k=10</code> tests the coarse top 1% (broad categories). At <code>N=15M</code>, <code>k=10</code> tests fine within-class neighbors: vision grabs the same car pose, while text grabs the same car make/model regardless of angle—collapsing <code>mKNN</code> to <code>0.008</code>!</li>
     </ul>
   </aside>
 </section>
@@ -1322,13 +1349,13 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
 <!-- ==================== SLIDE 14: ACT II TRANSITION — PRH + JEPAs ==================== -->
 <section class="slide" data-section="jepa">
   <div style="max-width: 960px;">
-    <div class="kicker blue anim">Act II · Oct 2026 · Two Years Later</div>
-    <h1 class="anim d1" style="margin-bottom: 20px;">Fast forward 2 years.<br>PRH becomes a <span class="c-blue">theorem</span>.</h1>
-    <p class="lead anim d2" style="margin-bottom: 26px;">
+    <div data-i18n="s198" class="kicker blue anim">Act II · Oct 2026 · Two Years Later</div>
+    <h1 data-i18n="s199" class="anim d1" style="margin-bottom: 20px;">Fast forward 2 years.<br>PRH becomes a <span class="c-blue">theorem</span>.</h1>
+    <p data-i18n="s200" class="lead anim d2" style="margin-bottom: 26px;">
       Building on <b>LeJEPA</b>, Balestriero &amp; LeCun (AMI Labs) moved the Platonic Representation Hypothesis from an empirical observation to a <b>formal mathematical proof</b>: independently trained encoders converge to the same representation — up to a single orthogonal rotation.
     </p>
 
-    <div class="pill-row anim d2" style="gap: 10px; align-items: center;">
+    <div data-i18n="s201" class="pill-row anim d2" style="gap: 10px; align-items: center;">
       <span class="pill amber">May 2024 · PRH (Hypothesis)</span>
       <span class="mono" style="color: var(--text-muted);">→</span>
       <span class="pill">LeJEPA</span>
@@ -1336,85 +1363,85 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
       <span class="pill blue">Oct 2026 · PRH + JEPAs (Theorem)</span>
     </div>
 
-    <div class="meta-bar anim d3">
+    <div data-i18n="s202" class="meta-bar anim d3">
       <span><b>Paper</b>: <a href="https://arxiv.org/pdf/2610.39302" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Proving &amp; Improving the Platonic Representation Hypothesis with JEPAs</a></span>
       <span>·</span>
       <span>Balestriero &amp; LeCun (AMI Labs, Oct 2026)</span>
     </div>
   </div>
   <aside class="notes">
-    <h4>Quick Story Transition (~15–20s)</h4>
+    <h4 data-i18n="s203">Quick Story Transition (~15–20s)</h4>
     <ul>
-      <li>Skip the JEPA architecture internals — keep the narrative momentum moving.</li>
-      <li>Fast forward two years from the May 2024 MIT paper: after introducing <strong>LeJEPA</strong>, Balestriero &amp; LeCun published a follow-up turning PRH from a hypothesis into a formal theorem — proving that two separately trained models converge to the exact same representation up to one orthogonal rotation.</li>
-      <li>Next, we'll look at the practical punchlines from their paper: why <em>views</em> matter more than scale, the 42× efficiency gap vs LLMs, and what happens when you actually apply that rotation.</li>
+      <li data-i18n="s204">Skip the JEPA architecture internals — keep the narrative momentum moving.</li>
+      <li data-i18n="s205">Fast forward two years from the May 2024 MIT paper: after introducing <strong>LeJEPA</strong>, Balestriero &amp; LeCun published a follow-up turning PRH from a hypothesis into a formal theorem — proving that two separately trained models converge to the exact same representation up to one orthogonal rotation.</li>
+      <li data-i18n="s206">Next, we'll look at the practical punchlines from their paper: why <em>views</em> matter more than scale, the 42× efficiency gap vs LLMs, and what happens when you actually apply that rotation.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 15: JEPA FIGURE 1a (GOOD VIEWS VS BAD VIEWS) ==================== -->
 <section class="slide" data-section="jepa">
-  <div class="kicker blue anim">Act II · Figure 1a · The Core Insight</div>
-  <h2 class="anim d1"><span class="c-blue">Views</span> to prove PRH</h2>
+  <div data-i18n="s207" class="kicker blue anim">Act II · Figure 1a · The Core Insight</div>
+  <h2 data-i18n="s208" class="anim d1"><span class="c-blue">Views</span> to prove PRH</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame tall">
       <img src="assets/jepa-fig1a.png" alt="JEPA Figure 1a: Good views (two photos / two captions) vs Bad views (corruptions of one observation)">
-      <div class="fig-cap">PRH-JEPA Fig. 1a — Same world z as PRH, now paired with independent views instead of raw scale.</div>
+      <div data-i18n="s209" class="fig-cap">PRH-JEPA Fig. 1a — Same world z as PRH, now paired with independent views instead of raw scale.</div>
     </div>
 
     <div>
-      <p style="margin-bottom: 16px;">PRH already warned that <b>scaling may be inefficient</b>. PRH with JEPAs suggests why: convergence is driven by <b>data composition</b> — what each model is provided from the same world <code>z</code>.</p>
+      <p data-i18n="s210" style="margin-bottom: 16px;">PRH already warned that <b>scaling may be inefficient</b>. PRH with JEPAs suggests why: convergence is driven by <b>data composition</b> — what each model is provided from the same world <code>z</code>.</p>
 
       <ul class="clean blue" style="gap: 14px;">
-        <li><b><span class="c-green">Good views</span> cancel modality noise</b>: Two <i>independent</i> views of <code>z</code> (different camera angles, or different phrasings) share only the scene itself. Pulling them together strips out modality-specific nuisance, focusing the model on the <b>shared underlying world <code>z</code></b> → <b>same geometry, up to one rotation</b>.</li>
-        <li><b><span class="c-red">Bad views</span> trap modality noise</b>: Masking or next-token prediction inside a <i>single</i> sample keeps its phrasing and style intact — dimensions specific only to a single modality.</li>
-        <li><b>Zero cross-modal pairs</b>: Image JEPA never sees text and Text JEPA never sees images — yet the <b>Platonic Representation Theorem</b> guarantees they converge to the same space.</li>
+        <li data-i18n="s211"><b><span class="c-green">Good views</span> cancel modality noise</b>: Two <i>independent</i> views of <code>z</code> (different camera angles, or different phrasings) share only the scene itself. Pulling them together strips out modality-specific nuisance, focusing the model on the <b>shared underlying world <code>z</code></b> → <b>same geometry, up to one rotation</b>.</li>
+        <li data-i18n="s212"><b><span class="c-red">Bad views</span> trap modality noise</b>: Masking or next-token prediction inside a <i>single</i> sample keeps its phrasing and style intact — dimensions specific only to a single modality.</li>
+        <li data-i18n="s213"><b>Zero cross-modal pairs</b>: Image JEPA never sees text and Text JEPA never sees images — yet the <b>Platonic Representation Theorem</b> guarantees they converge to the same space.</li>
       </ul>
 
-      <div class="fine-print blue" style="margin-top: 18px;">
+      <div data-i18n="s214" class="fine-print blue" style="margin-top: 18px;">
         <span class="fp-tag">The catch</span>
         Good views beat brute-force scale, but require <b>multi-view data</b> (multiple captions or frames of the same scene) rather than raw single-document text.
       </div>
     </div>
   </div>
   <aside class="notes">
-    <h4>Connecting Back to Act I (Core of Act II)</h4>
+    <h4 data-i18n="s215">Connecting Back to Act I (Core of Act II)</h4>
     <ul>
-      <li>Notice the visual callback to PRH Fig. 1 (blue cone + red sphere). In Act I, we asked why vision and text converge and flagged that real sensors add modality-specific noise (camera angle vs phrasing).</li>
-      <li>Balestriero &amp; LeCun's core insight: if you train on <strong>good views</strong> (two independent photos or two independent captions of the same scene), the only thing preserved across views is <code>z</code>—so both unimodal encoders must converge up to one orthogonal rotation.</li>
-      <li>By contrast, <strong>bad views</strong> (next-token prediction or masking inside one caption) preserve author phrasing/style—which sets up Slide 16's 42× efficiency gap against standard LLMs.</li>
-      <li>Implementation detail if asked: Text JEPA draws views across multiple captions of the same scene (e.g. Recap-DataComp / Flickr30k) with random span trimming; even DINOv2 is technically a "bad-view" image model (crops of one photo), whereas multi-frame video clips push alignment further.</li>
+      <li data-i18n="s216">Notice the visual callback to PRH Fig. 1 (blue cone + red sphere). In Act I, we asked why vision and text converge and flagged that real sensors add modality-specific noise (camera angle vs phrasing).</li>
+      <li data-i18n="s217">Balestriero &amp; LeCun's core insight: if you train on <strong>good views</strong> (two independent photos or two independent captions of the same scene), the only thing preserved across views is <code>z</code>—so both unimodal encoders must converge up to one orthogonal rotation.</li>
+      <li data-i18n="s218">By contrast, <strong>bad views</strong> (next-token prediction or masking inside one caption) preserve author phrasing/style—which sets up Slide 16's 42× efficiency gap against standard LLMs.</li>
+      <li data-i18n="s219">Implementation detail if asked: Text JEPA draws views across multiple captions of the same scene (e.g. Recap-DataComp / Flickr30k) with random span trimming; even DINOv2 is technically a "bad-view" image model (crops of one photo), whereas multi-frame video clips push alignment further.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 16: JEPA FIGURE 1b (42x EFFICIENCY VS LLMs) ==================== -->
 <section class="slide" data-section="jepa">
-  <div class="kicker blue anim">Act II · Figure 1b · The Clue of the Paper</div>
-  <h2 class="anim d1">JEPA is <span class="c-green">42× more sample-efficient</span> than LLMs in alignment with vision</h2>
+  <div data-i18n="s220" class="kicker blue anim">Act II · Figure 1b · The Clue of the Paper</div>
+  <h2 data-i18n="s221" class="anim d1">JEPA is <span class="c-green">42× more sample-efficient</span> than LLMs in alignment with vision</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame tall">
       <img src="assets/jepa-fig1b.png" alt="JEPA Figure 1b: WIT alignment with DINOv2 vs training samples seen (log scale)">
-      <div class="fig-cap">PRH-JEPA Fig. 1b — Same BERT backbone (33M / 109M) trained on identical web captions with Good-view JEPA, Next-Token, and Bad-view JEPA.</div>
+      <div data-i18n="s222" class="fig-cap">PRH-JEPA Fig. 1b — Same BERT backbone (33M / 109M) trained on identical web captions with Good-view JEPA, Next-Token, and Bad-view JEPA.</div>
     </div>
 
     <div>
       <ul class="clean blue" style="gap: 14px;">
-        <li><b>[OY] The same experiment setup as in PRH</b>: Exact same <code>WIT-1024</code> <code>mutual 10-NN</code> alignment against frozen <b>DINOv2</b>.</li>
-        <li><b>Controlled comparison (<code>BERT</code>)</b>: All three curves train the same <code>33M</code> / <code>109M</code> BERT backbone from scratch on the same captions — for <b class="c-amber">next-token (orange)</b>, BERT is simply made <b>causal</b> with a softmax head.</li>
-        <li><b>LLM as a <span class="c-red">bad-view JEPA</span></b>: Next-token prediction only pairs a prefix with its next word inside <i>one</i> caption, keeping phrasing &amp; style — on the chart, <b class="c-amber">orange (next-token)</b> and <b class="c-red">red (bad-view)</b> sharing the <b>same shallow slope</b> is empirical evidence for this, while <b class="c-blue">blue (good-view)</b> scales much faster.</li>
-        <li><b><span class="c-green">42× fewer samples</span> (<code>14×</code> fewer text tokens)</b>: <b class="c-blue">Good-view JEPA</b> matches <code>900M</code>-sample <b class="c-amber">next-token</b> (<code>.111</code>) in just <code>21.6M</code> samples (<code>.109</code>) — and at <code>900M</code> reaches <b class="c-blue">.184</b>, beating <b>Qwen2.5-72B</b> &amp; <b>Llama-3-70B</b> (<code>15–18T</code> tokens, dashed) with zero image-text pairs.</li>
+        <li data-i18n="s223"><b>[OY] The same experiment setup as in PRH</b>: Exact same <code>WIT-1024</code> <code>mutual 10-NN</code> alignment against frozen <b>DINOv2</b>.</li>
+        <li data-i18n="s224"><b>Controlled comparison (<code>BERT</code>)</b>: All three curves train the same <code>33M</code> / <code>109M</code> BERT backbone from scratch on the same captions — for <b class="c-amber">next-token (orange)</b>, BERT is simply made <b>causal</b> with a softmax head.</li>
+        <li data-i18n="s225"><b>LLM as a <span class="c-red">bad-view JEPA</span></b>: Next-token prediction only pairs a prefix with its next word inside <i>one</i> caption, keeping phrasing &amp; style — on the chart, <b class="c-amber">orange (next-token)</b> and <b class="c-red">red (bad-view)</b> sharing the <b>same shallow slope</b> is empirical evidence for this, while <b class="c-blue">blue (good-view)</b> scales much faster.</li>
+        <li data-i18n="s226"><b><span class="c-green">42× fewer samples</span> (<code>14×</code> fewer text tokens)</b>: <b class="c-blue">Good-view JEPA</b> matches <code>900M</code>-sample <b class="c-amber">next-token</b> (<code>.111</code>) in just <code>21.6M</code> samples (<code>.109</code>) — and at <code>900M</code> reaches <b class="c-blue">.184</b>, beating <b>Qwen2.5-72B</b> &amp; <b>Llama-3-70B</b> (<code>15–18T</code> tokens, dashed) with zero image-text pairs.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Reading Figure 1b &amp; Addressing Skepticism</h4>
+    <h4 data-i18n="s227">Reading Figure 1b &amp; Addressing Skepticism</h4>
     <ul>
-      <li><strong>Backbones</strong>: Circles = <code>33M</code> BERT-S, Squares = <code>109M</code> BERT-B. For the LLM baseline, the exact same BERT is made causal with a tied softmax head.</li>
-      <li><strong>42× samples vs 14× tokens</strong>: Because Good-view JEPA processes multiple caption views per training sample, <code>42×</code> fewer samples corresponds to <code>14×</code> fewer text tokens read.</li>
-      <li><strong>Skeptical Q ("Isn't Recap-DataComp using LLaVA captions?")</strong>: Two controls rule out distillation: (1) the <code>109M</code> Next-Token (<code>.111</code>) and Bad-View (<code>.087</code>) baselines trained on the <strong>exact same captions</strong> and still lagged; (2) concatenating <code>[cap1 SEP cap2]</code> into Next-Token barely moved alignment (<code>.042 -&gt; .043</code> vs <code>.062</code> JEPA on Flickr).</li>
+      <li data-i18n="s228"><strong>Backbones</strong>: Circles = <code>33M</code> BERT-S, Squares = <code>109M</code> BERT-B. For the LLM baseline, the exact same BERT is made causal with a tied softmax head.</li>
+      <li data-i18n="s229"><strong>42× samples vs 14× tokens</strong>: Because Good-view JEPA processes multiple caption views per training sample, <code>42×</code> fewer samples corresponds to <code>14×</code> fewer text tokens read.</li>
+      <li data-i18n="s230"><strong>Skeptical Q ("Isn't Recap-DataComp using LLaVA captions?")</strong>: Two controls rule out distillation: (1) the <code>109M</code> Next-Token (<code>.111</code>) and Bad-View (<code>.087</code>) baselines trained on the <strong>exact same captions</strong> and still lagged; (2) concatenating <code>[cap1 SEP cap2]</code> into Next-Token barely moved alignment (<code>.042 -&gt; .043</code> vs <code>.062</code> JEPA on Flickr).</li>
     </ul>
   </aside>
 </section>
@@ -1422,7 +1449,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
 <!-- ==================== SLIDE 17: LIVE ROTATION-CAPTIONING ANIMATION ==================== -->
 <section class="slide" data-section="jepa" id="slide-jepa-caption">
   <div class="mknn-stage-wrap">
-    <div class="mknn-topbar">
+    <div data-i18n="s231" class="mknn-topbar">
       <span><b class="c-blue">LIVE WALKTHROUGH</b> · Rotation Captioning (0 Paired Network Training)</span>
       <span id="jepa-caption-step-pill" class="pill green">Step 1 / 5 · Press → for next step · Shift+→ skip slide</span>
     </div>
@@ -1431,46 +1458,46 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     </div>
   </div>
   <aside class="notes">
-    <h4>Walking Through the 5 Animation Steps (Use → Arrow Key)</h4>
+    <h4 data-i18n="s103">Walking Through the 5 Animation Steps (Use → Arrow Key)</h4>
     <ul>
-      <li><strong>Step 1 (Embed Pairs)</strong>: Paired items go through Frozen Text-JEPA and Frozen DINOv2/v3 into separate embedding spaces.</li>
-      <li><strong>Step 2 (Merge Spaces)</strong>: Text Space slides right and Image Space slides left into one shared space — we can bring them together because the models are aligned (up to one rotation).</li>
-      <li><strong>Step 3 (Fit Rotation <code>R</code>)</strong>: Solve Orthogonal Procrustes in closed form via one SVD (<code>R = UVᵀ</code>, 0 gradients). Image Space rotates onto Text Space, leaving a small residual angle gap (<code>c &lt; 1</code>).</li>
-      <li><strong>Step 4 (Text-Only Decoder + Noise <code>σ</code>)</strong>: Zero images! The decoder trains purely on text captions (e.g. Flickr + COCO, including concepts never in the SVD pairs like <code>strawberry</code>) with matched Gaussian noise <code>σ = √(c⁻² − 1)</code> around each clean Text-JEPA vector.</li>
-      <li><strong>Step 5 (Inference)</strong>: An unseen OOD test image (🍓) passes through DINO + <code>R</code>, lands within <code>σ</code>, and Qwen2.5-1.5B decodes the caption — reaching <strong>0.838 CIDEr</strong> on COCO (and 0.246 zero-shot on MSR-VTT videos).</li>
-      <li><strong>Bridge -&gt; Plato's Key</strong>: Rigid rotation <code>R</code> beats unconstrained linear (<code>-22%</code> OOD on COCO) and 2-layer MLP (<code>-28%</code>) because extra degrees of freedom overfit pairs. And imperfect rotation leaves a distribution gap: JEPA bridges the angular gap at <em>training</em> with noise <code>σ = √(c⁻² − 1)</code>; Plato's Key can't retrain the recipient LLM, so it bridges norm shrinkage at <em>inference</em> with Frobenius scale <code>s</code>.</li>
+      <li data-i18n="s232"><strong>Step 1 (Embed Pairs)</strong>: Paired items go through Frozen Text-JEPA and Frozen DINOv2/v3 into separate embedding spaces.</li>
+      <li data-i18n="s233"><strong>Step 2 (Merge Spaces)</strong>: Text Space slides right and Image Space slides left into one shared space — we can bring them together because the models are aligned (up to one rotation).</li>
+      <li data-i18n="s234"><strong>Step 3 (Fit Rotation <code>R</code>)</strong>: Solve Orthogonal Procrustes in closed form via one SVD (<code>R = UVᵀ</code>, 0 gradients). Image Space rotates onto Text Space, leaving a small residual angle gap (<code>c &lt; 1</code>).</li>
+      <li data-i18n="s235"><strong>Step 4 (Text-Only Decoder + Noise <code>σ</code>)</strong>: Zero images! The decoder trains purely on text captions (e.g. Flickr + COCO, including concepts never in the SVD pairs like <code>strawberry</code>) with matched Gaussian noise <code>σ = √(c⁻² − 1)</code> around each clean Text-JEPA vector.</li>
+      <li data-i18n="s236"><strong>Step 5 (Inference)</strong>: An unseen OOD test image (🍓) passes through DINO + <code>R</code>, lands within <code>σ</code>, and Qwen2.5-1.5B decodes the caption — reaching <strong>0.838 CIDEr</strong> on COCO (and 0.246 zero-shot on MSR-VTT videos).</li>
+      <li data-i18n="s237"><strong>Bridge -&gt; Plato's Key</strong>: Rigid rotation <code>R</code> beats unconstrained linear (<code>-22%</code> OOD on COCO) and 2-layer MLP (<code>-28%</code>) because extra degrees of freedom overfit pairs. And imperfect rotation leaves a distribution gap: JEPA bridges the angular gap at <em>training</em> with noise <code>σ = √(c⁻² − 1)</code>; Plato's Key can't retrain the recipient LLM, so it bridges norm shrinkage at <em>inference</em> with Frobenius scale <code>s</code>.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 18: ACT III — BRIDGE: WHAT ELSE CAN A ROTATION CARRY? ==================== -->
 <section class="slide" data-section="keys">
-  <div class="kicker green anim">Act III · The Question That Followed (Hazy Research, Nov 2026)</div>
-  <h2 class="anim d1">One rotation turned a <span class="c-blue">picture</span> into a <span class="c-blue">caption</span>.<br>What else can a <span class="c-green">rotation</span> carry?</h2>
+  <div data-i18n="s238" class="kicker green anim">Act III · The Question That Followed (Hazy Research, Nov 2026)</div>
+  <h2 data-i18n="s239" class="anim d1">One rotation turned a <span class="c-blue">picture</span> into a <span class="c-blue">caption</span>.<br>What else can a <span class="c-green">rotation</span> carry?</h2>
 
   <div class="card-grid cols-2 anim d2">
     <div class="card tagged blue">
-      <span class="tag-label">Done · JEPA, Oct 30</span>
-      <h3>1. Across modalities ✓</h3>
-      <p>Image ↔ text through <b>one orthogonal rotation</b>, with zero image-text training pairs. The demo we just saw.</p>
+      <span data-i18n="s240" class="tag-label">Done · JEPA, Oct 30</span>
+      <h3 data-i18n="s241">1. Across modalities ✓</h3>
+      <p data-i18n="s242">Image ↔ text through <b>one orthogonal rotation</b>, with zero image-text training pairs. The demo we just saw.</p>
     </div>
 
     <div class="card tagged green">
-      <span class="tag-label">Plato's Key · Nov 25</span>
-      <h3>2. Across models?</h3>
+      <span data-i18n="s243" class="tag-label">Plato's Key · Nov 25</span>
+      <h3 data-i18n="s244">2. Across models?</h3>
       <div class="reveal-step">
-        <p>Chris Ré's lab (FlashAttention, Mamba, Cartridges) already studied MLPs as <b>associative (Hebbian) fact memories</b>: early-mid layers build a <b>subject key</b> at <code>"France"</code>, late MLPs look up <code>"Paris"</code>.</p>
-        <p style="margin-top: 8px;"><b>→ Rotate one LLM's live key into another LLM?</b></p>
+        <p data-i18n="s245">Chris Ré's lab (FlashAttention, Mamba, Cartridges) already studied MLPs as <b>associative (Hebbian) fact memories</b>: early-mid layers build a <b>subject key</b> at <code>"France"</code>, late MLPs look up <code>"Paris"</code>.</p>
+        <p data-i18n="s246" style="margin-top: 8px;"><b>→ Rotate one LLM's live key into another LLM?</b></p>
       </div>
     </div>
   </div>
   <aside class="notes">
-    <h4>Bridge from Act II to Act III (~30s)</h4>
+    <h4 data-i18n="s247">Bridge from Act II to Act III (~30s)</h4>
     <ul>
-      <li>Recap: we just watched an image become a caption through one rotation <code>R</code> (one SVD, no gradients), with the decoder trained on text only.</li>
-      <li>Ask the room: <em>if a rotation can carry meaning across modalities, what else can it carry?</em></li>
-      <li>Press → for <strong>Across models</strong>: Hazy Research (Cheng, Liu, Yau, Ré) already knew <em>where</em> facts live in Transformers. Key point: they do NOT swap the answer <code>"Paris"</code>. They swap the <strong>lookup key for <code>"France"</code></strong>, and the frozen Recipient LLM queries its <em>own</em> MLP weights.</li>
-      <li>Be honest: the causal link from the JEPA demo is my speculation, but the timeline and the shared Procrustes tool make it a natural story.</li>
+      <li data-i18n="s248">Recap: we just watched an image become a caption through one rotation <code>R</code> (one SVD, no gradients), with the decoder trained on text only.</li>
+      <li data-i18n="s249">Ask the room: <em>if a rotation can carry meaning across modalities, what else can it carry?</em></li>
+      <li data-i18n="s250">Press → for <strong>Across models</strong>: Hazy Research (Cheng, Liu, Yau, Ré) already knew <em>where</em> facts live in Transformers. Key point: they do NOT swap the answer <code>"Paris"</code>. They swap the <strong>lookup key for <code>"France"</code></strong>, and the frozen Recipient LLM queries its <em>own</em> MLP weights.</li>
+      <li data-i18n="s251">Be honest: the causal link from the JEPA demo is my speculation, but the timeline and the shared Procrustes tool make it a natural story.</li>
     </ul>
   </aside>
 </section>
@@ -1478,7 +1505,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
 <!-- ==================== SLIDE 19: LIVE FIT / SELECT / SWAP ANIMATION ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-transfer">
   <div class="mknn-stage-wrap">
-    <div class="mknn-topbar">
+    <div data-i18n="s252" class="mknn-topbar">
       <span><b class="c-green">LIVE WALKTHROUGH</b> · Fit the map → Select the layers</span>
       <span id="pk-transfer-step-pill" class="pill green">Step 1 / 9 · Press → for next step · Shift+→ skip slide</span>
     </div>
@@ -1487,427 +1514,427 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     </div>
   </div>
   <aside class="notes">
-    <h4>Walking Through the 9 Animation Steps (Use → Arrow Key)</h4>
+    <h4 data-i18n="s253">Walking Through the 9 Animation Steps (Use → Arrow Key)</h4>
     <ul>
-      <li><strong>Step 1 (Collect keys)</strong>: Each training prompt (<code>"The capital of Japan is"</code>) goes through the whole frozen Donor and Recipient; the key is the hidden state at the <strong>last subject token</strong>. Only facts <em>both</em> LLMs recall. Which layer the key comes from we leave open until step 6. Facts are split <strong>by subject</strong> into train / val / test (8,800 facts, 16 relations).</li>
-      <li><strong>Step 2 (Center)</strong>: Each cloud has its own mean key <code>μ</code>; subtract it so both clouds sit around the origin.</li>
-      <li><strong>Step 3 (Pair up)</strong>: Put both centered clouds in one picture. The same fact sits in different places — the donor cloud is turned and smaller. We want one map <code>sR</code> so every donor key lands on its recipient partner.</li>
-      <li><strong>Step 4 (Rotation)</strong>: One thin SVD <code>Z̃_B Z̃_Aᵀ = UΣVᵀ</code> gives <code>R = UVᵀ</code> (orthogonal Procrustes). No gradients.</li>
-      <li><strong>Step 5 (Scale)</strong>: One global scale <code>s = ‖Z̃_B‖_F / ‖Z̃_A‖_F</code> matches the recipient's spread. Final map <code>ẑ_B = μ_B + sR(z_A − μ_A)</code>, fit on fewer than 5,000 training facts. A small residual remains — the map is not exact.</li>
-      <li><strong>Step 6 (One validation swap)</strong>: Keys are read at one layer pair, here (Mid, Mid). Map the donor's <code>"France"</code> key and overwrite the recipient's <code>"Germany"</code> key; the recipient answers <code>"Paris"</code> instead of <code>"Berlin"</code>. That counts as one transfer.</li>
-      <li><strong>Step 7 (Validation transfer accuracy)</strong>: Repeat for all validation facts; the share that flip to the donor's answer is the validation transfer accuracy for this layer pair (toy: 4 / 10 = 40%).</li>
-      <li><strong>Step 8 (Every layer pair)</strong>: For each pair <code>(ℓ_A, ℓ_B)</code>: refit <code>R, s</code> on train keys from those layers, swap validation facts, count flips → heatmap.</li>
-      <li><strong>Step 9 (Select)</strong>: Keep the pair with the highest validation accuracy. Only then are test facts used, once. Paper: transfer peaks at <strong>22–38%</strong> of depth; median test transfer <strong>41%</strong> over 20 model pairs.</li>
+      <li data-i18n="s254"><strong>Step 1 (Collect keys)</strong>: Each training prompt (<code>"The capital of Japan is"</code>) goes through the whole frozen Donor and Recipient; the key is the hidden state at the <strong>last subject token</strong>. Only facts <em>both</em> LLMs recall. Which layer the key comes from we leave open until step 6. Facts are split <strong>by subject</strong> into train / val / test (8,800 facts, 16 relations).</li>
+      <li data-i18n="s255"><strong>Step 2 (Center)</strong>: Each cloud has its own mean key <code>μ</code>; subtract it so both clouds sit around the origin.</li>
+      <li data-i18n="s256"><strong>Step 3 (Pair up)</strong>: Put both centered clouds in one picture. The same fact sits in different places — the donor cloud is turned and smaller. We want one map <code>sR</code> so every donor key lands on its recipient partner.</li>
+      <li data-i18n="s257"><strong>Step 4 (Rotation)</strong>: One thin SVD <code>Z̃_B Z̃_Aᵀ = UΣVᵀ</code> gives <code>R = UVᵀ</code> (orthogonal Procrustes). No gradients.</li>
+      <li data-i18n="s258"><strong>Step 5 (Scale)</strong>: One global scale <code>s = ‖Z̃_B‖_F / ‖Z̃_A‖_F</code> matches the recipient's spread. Final map <code>ẑ_B = μ_B + sR(z_A − μ_A)</code>, fit on fewer than 5,000 training facts. A small residual remains — the map is not exact.</li>
+      <li data-i18n="s259"><strong>Step 6 (One validation swap)</strong>: Keys are read at one layer pair, here (Mid, Mid). Map the donor's <code>"France"</code> key and overwrite the recipient's <code>"Germany"</code> key; the recipient answers <code>"Paris"</code> instead of <code>"Berlin"</code>. That counts as one transfer.</li>
+      <li data-i18n="s260"><strong>Step 7 (Validation transfer accuracy)</strong>: Repeat for all validation facts; the share that flip to the donor's answer is the validation transfer accuracy for this layer pair (toy: 4 / 10 = 40%).</li>
+      <li data-i18n="s261"><strong>Step 8 (Every layer pair)</strong>: For each pair <code>(ℓ_A, ℓ_B)</code>: refit <code>R, s</code> on train keys from those layers, swap validation facts, count flips → heatmap.</li>
+      <li data-i18n="s262"><strong>Step 9 (Select)</strong>: Keep the pair with the highest validation accuracy. Only then are test facts used, once. Paper: transfer peaks at <strong>22–38%</strong> of depth; median test transfer <strong>41%</strong> over 20 model pairs.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 20: PLATO'S KEY FIGURE 1 (EXTRACT / MAP / SWAP) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-method">
-  <div class="kicker green anim">Act III · Figure 1 · The Pipeline</div>
-  <h2 class="anim d1">Extract → Map → Swap: <span class="c-amber">"Germany"</span> answers <span class="c-green">"Paris"</span></h2>
+  <div data-i18n="s263" class="kicker green anim">Act III · Figure 1 · The Pipeline</div>
+  <h2 data-i18n="s264" class="anim d1">Extract → Map → Swap: <span class="c-amber">"Germany"</span> answers <span class="c-green">"Paris"</span></h2>
 
   <div class="fig-frame wide anim d1" style="margin-bottom: 12px;">
     <iframe class="pk-anim" id="pk-method-iframe" src="assets/platos-key-anim-method.html?pause" title="Plato's Key Figure 1 animation: Extract, Map, Swap"></iframe>
-    <div class="fig-cap">Plato's Key Fig. 1 — Swapping a single rotated hidden vector flips a frozen Recipient LLM from "Berlin" to "Paris". <span style="opacity:.75;">Live animation from the <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Hazy Research blog</a> · → steps through it.</span></div>
+    <div data-i18n="s265" class="fig-cap">Plato's Key Fig. 1 — Swapping a single rotated hidden vector flips a frozen Recipient LLM from "Berlin" to "Paris". <span style="opacity:.75;">Live animation from the <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Hazy Research blog</a> · → steps through it.</span></div>
   </div>
 
   <div class="card-grid cols-3 anim d2">
     <div class="card">
-      <b>1. Extract</b>
-      <p style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the hidden state at <code>"France"</code>, layer <code>ℓ_A</code>.</p>
+      <b data-i18n="s266">1. Extract</b>
+      <p data-i18n="s267" style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the hidden state at <code>"France"</code>, layer <code>ℓ_A</code>.</p>
     </div>
     <div class="card">
-      <b>2. Map</b>
-      <p style="margin: 6px 0 0;">Apply the fitted <b class="c-green">rotation R</b> and <b>scale s</b> from slide 19 to move <code>z_A</code> into the <b class="c-blue">Recipient B</b>'s space.</p>
+      <b data-i18n="s268">2. Map</b>
+      <p data-i18n="s269" style="margin: 6px 0 0;">Apply the fitted <b class="c-green">rotation R</b> and <b>scale s</b> from slide 19 to move <code>z_A</code> into the <b class="c-blue">Recipient B</b>'s space.</p>
     </div>
     <div class="card">
-      <b>3. Swap</b>
-      <p style="margin: 6px 0 0;">Write the mapped key over B's <code>"Germany"</code> key at layer <code>ℓ_B</code>. The frozen <b class="c-blue">Recipient B</b> now answers <b><code>"Paris"</code></b>.</p>
+      <b data-i18n="s270">3. Swap</b>
+      <p data-i18n="s271" style="margin: 6px 0 0;">Write the mapped key over B's <code>"Germany"</code> key at layer <code>ℓ_B</code>. The frozen <b class="c-blue">Recipient B</b> now answers <b><code>"Paris"</code></b>.</p>
     </div>
   </div>
   <aside class="notes">
-    <h4>Exact Mechanics</h4>
+    <h4 data-i18n="s272">Exact Mechanics</h4>
     <ul>
-      <li>No neural adapter, no gradient descent, no fine-tuning! Given <code>&lt; 5,000</code> facts recalled by both models, subtract mean vectors <code>μ_A, μ_B</code>, take one SVD of <code>Z̃_B Z̃_A^T = U Σ V^T</code>, set <code>R = U V^T</code>, and rescale by global Frobenius norm ratio <code>s = ||Z̃_B||_F / ||Z̃_A||_F</code>.</li>
-      <li>At inference time, you literally replace <strong>one single token's residual stream vector at one layer</strong>.</li>
+      <li data-i18n="s273">No neural adapter, no gradient descent, no fine-tuning! Given <code>&lt; 5,000</code> facts recalled by both models, subtract mean vectors <code>μ_A, μ_B</code>, take one SVD of <code>Z̃_B Z̃_A^T = U Σ V^T</code>, set <code>R = U V^T</code>, and rescale by global Frobenius norm ratio <code>s = ||Z̃_B||_F / ||Z̃_A||_F</code>.</li>
+      <li data-i18n="s274">At inference time, you literally replace <strong>one single token's residual stream vector at one layer</strong>.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 21: PLATO'S KEY FIGURE 2a (TRANSFER ACCURACY) ==================== -->
 <section class="slide" data-section="keys">
-  <div class="kicker green anim">Act III · Figure 2a · Main Result</div>
-  <h2 class="anim d1">Rotated donor keys keep <span class="c-green">73% of self-swap accuracy</span> across families</h2>
+  <div data-i18n="s275" class="kicker green anim">Act III · Figure 2a · Main Result</div>
+  <h2 data-i18n="s276" class="anim d1">Rotated donor keys keep <span class="c-green">73% of self-swap accuracy</span> across families</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/platos-key-fig2a.png" alt="Plato's Key Figure 2a: 41% rotated donor key accuracy vs 55% self-swap and <=2.2% controls">
-      <div class="fig-cap">Plato's Key Fig. 2a — Test fact transfer across 20 LLM pairs (12 models, 8 families).</div>
+      <div data-i18n="s277" class="fig-cap">Plato's Key Fig. 2a — Test fact transfer across 20 LLM pairs (12 models, 8 families).</div>
     </div>
 
     <div>
       <div class="stat-strip">
         <div class="stat-box">
-          <div class="big">41%</div>
-          <div class="lbl">median donor swap (<code>34%–46%</code> range)</div>
+          <div data-i18n="s278" class="big">41%</div>
+          <div data-i18n="s279" class="lbl">median donor swap (<code>34%–46%</code> range)</div>
         </div>
         <div class="stat-box blue">
-          <div class="big">73%</div>
-          <div class="lbl">retained vs <code>55%</code> own-key self-swap</div>
+          <div data-i18n="s280" class="big">73%</div>
+          <div data-i18n="s281" class="lbl">retained vs <code>55%</code> own-key self-swap</div>
         </div>
         <div class="stat-box red">
-          <div class="big">≤2.2%</div>
-          <div class="lbl">random &amp; shuffled rotation controls</div>
+          <div data-i18n="s282" class="big">≤2.2%</div>
+          <div data-i18n="s283" class="lbl">random &amp; shuffled rotation controls</div>
         </div>
       </div>
 
       <ul class="clean green" style="margin-top: 12px;">
-        <li><b>Why is self-swap <code>55%</code> instead of <code>100%</code>?</b> Because patching 1 vector at 1 layer leaves <code>"Germany"</code> leaking through earlier layers and other token positions (we'll fix that on Slide 27!).</li>
-        <li><b>Cross-family = within-family</b>: Transfers <b>75%</b> of self-swap across completely different model families (e.g. <code>Gemma -&gt; Llama</code>, <code>DeepSeek -&gt; Qwen</code>) vs <code>69%</code> within-family.</li>
+        <li data-i18n="s284"><b>Why is self-swap <code>55%</code> instead of <code>100%</code>?</b> Because patching 1 vector at 1 layer leaves <code>"Germany"</code> leaking through earlier layers and other token positions (we'll fix that on Slide 27!).</li>
+        <li data-i18n="s285"><b>Cross-family = within-family</b>: Transfers <b>75%</b> of self-swap across completely different model families (e.g. <code>Gemma -&gt; Llama</code>, <code>DeepSeek -&gt; Qwen</code>) vs <code>69%</code> within-family.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Key Numbers for Q&amp;A</h4>
-    <p>Notice how tight the cluster of 20 red dots is: every single one of the 20 pairs across 8 independent lab families (Meta, Google, Alibaba, Mistral, IBM, DeepSeek, TII, Zhipu) lands between <strong>34% and 46%</strong> raw transfer (<strong>60%–93%</strong> of self-swap)!</p>
+    <h4 data-i18n="s286">Key Numbers for Q&amp;A</h4>
+    <p data-i18n="s287">Notice how tight the cluster of 20 red dots is: every single one of the 20 pairs across 8 independent lab families (Meta, Google, Alibaba, Mistral, IBM, DeepSeek, TII, Zhipu) lands between <strong>34% and 46%</strong> raw transfer (<strong>60%–93%</strong> of self-swap)!</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 22: PLATO'S KEY FIGURE 2b (OTHER MAPS) ==================== -->
 <section class="slide" data-section="keys">
-  <div class="kicker green anim">Act III · Figure 2b · Why Simple Rotation Wins</div>
-  <h2 class="anim d1">Expressive maps (<span class="c-red">MLPs, ridge</span>) rarely beat a rigid rotation</h2>
+  <div data-i18n="s288" class="kicker green anim">Act III · Figure 2b · Why Simple Rotation Wins</div>
+  <h2 data-i18n="s289" class="anim d1">Expressive maps (<span class="c-red">MLPs, ridge</span>) rarely beat a rigid rotation</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/platos-key-fig2b.png" alt="Plato's Key Figure 2b: Comparison of ridge, whitened rotation, trained MLP, least-squares scale, Wasserstein Procrustes">
-      <div class="fig-cap">Plato's Key Fig. 2b — Significant wins (blue) vs losses (red) against centered Procrustes + Frobenius scale across 20 pairs.</div>
+      <div data-i18n="s290" class="fig-cap">Plato's Key Fig. 2b — Significant wins (blue) vs losses (red) against centered Procrustes + Frobenius scale across 20 pairs.</div>
     </div>
 
     <div>
       <ul class="clean">
-        <li><b>Overfitting hurts (<code>4/60</code> wins, <code>27/60</code> losses)</b>: Across trained MLPs, unrescaled ridge, and whitened rotations, extra parameters beat <b class="c-green">Rotation</b> only <b>7% of the time</b> - and do significantly <i>worse</i> <b>45% of the time</b>!</li>
-        <li><b>Norm radius matters (<code>0</code> wins for least-squares scale)</b>: MSE scaling shrinks noisy predictions toward zero, missing the hypersphere radius Recipient MLPs expect.</li>
-        <li><b>Zero-dictionary surprise</b>: Unpaired <b>Wasserstein Procrustes</b> (matching point clouds with <i>zero</i> paired facts!) still retains <b>87%</b> of paired accuracy.</li>
+        <li data-i18n="s291"><b>Overfitting hurts (<code>4/60</code> wins, <code>27/60</code> losses)</b>: Across trained MLPs, unrescaled ridge, and whitened rotations, extra parameters beat <b class="c-green">Rotation</b> only <b>7% of the time</b> - and do significantly <i>worse</i> <b>45% of the time</b>!</li>
+        <li data-i18n="s292"><b>Norm radius matters (<code>0</code> wins for least-squares scale)</b>: MSE scaling shrinks noisy predictions toward zero, missing the hypersphere radius Recipient MLPs expect.</li>
+        <li data-i18n="s293"><b>Zero-dictionary surprise</b>: Unpaired <b>Wasserstein Procrustes</b> (matching point clouds with <i>zero</i> paired facts!) still retains <b>87%</b> of paired accuracy.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Notice the Echo from JEPA Slide 17!</h4>
-    <p>Both Balestriero &amp; LeCun (vision-to-text captioning) and Hazy Research (LLM-to-LLM fact swapping) independently found the exact same thing: unconstrained linear maps and 2-layer MLPs distort geometry on held-out concepts, whereas rigid orthogonal Procrustes preserves global relational structure.</p>
+    <h4 data-i18n="s294">Notice the Echo from JEPA Slide 17!</h4>
+    <p data-i18n="s295">Both Balestriero &amp; LeCun (vision-to-text captioning) and Hazy Research (LLM-to-LLM fact swapping) independently found the exact same thing: unconstrained linear maps and 2-layer MLPs distort geometry on held-out concepts, whereas rigid orthogonal Procrustes preserves global relational structure.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 23: PLATO'S KEY FIGURE 4b (256 COMPONENTS / SPECTRAL) ==================== -->
 <section class="slide" data-section="keys">
-  <div class="kicker green anim">Act III · Figure 4b · Low-Rank Structure</div>
-  <h2 class="anim d1"><span class="c-green">256 components</span> keep 74% of transfer - matching LeCun's spectrum</h2>
+  <div data-i18n="s296" class="kicker green anim">Act III · Figure 4b · Low-Rank Structure</div>
+  <h2 data-i18n="s297" class="anim d1"><span class="c-green">256 components</span> keep 74% of transfer - matching LeCun's spectrum</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/platos-key-fig4b.png" alt="Plato's Key Figure 4b: Relative transfer accuracy vs top PCA components kept per model">
-      <div class="fig-cap">Plato's Key Fig. 4b — Fitting <b class="c-green">R</b> inside each LLM's top PCA subspace (full hidden widths: 1,536–5,120).</div>
+      <div data-i18n="s298" class="fig-cap">Plato's Key Fig. 4b — Fitting <b class="c-green">R</b> inside each LLM's top PCA subspace (full hidden widths: 1,536–5,120).</div>
     </div>
 
     <div>
       <ul class="clean green">
-        <li><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer (<code>512</code> keeps <b>87%</b>; <code>16</code> drops to <code>4%</code>).</li>
-        <li><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>: high-eigengap principal directions carry the shared entity map, while the remaining ~3,000+ tail dims carry model-specific quirks.</li>
-        <li><b>Systems bonus</b>: Passing a key between two models only needs <code>256</code> floats, not <code>5,120</code>.</li>
+        <li data-i18n="s299"><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer (<code>512</code> keeps <b>87%</b>; <code>16</code> drops to <code>4%</code>).</li>
+        <li data-i18n="s300"><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>: high-eigengap principal directions carry the shared entity map, while the remaining ~3,000+ tail dims carry model-specific quirks.</li>
+        <li data-i18n="s301"><b>Systems bonus</b>: Passing a key between two models only needs <code>256</code> floats, not <code>5,120</code>.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Tying Act II &amp; Act III Together</h4>
-    <p>In JEPA (Prop. 1 &amp; Thm. 2), alignment error scales inversely with the spectral eigengap <code>δ = μ_k - μ_{k+1}</code>, so only the top principal modes align reliably across trainings. Plato's Key Fig. 4b shows the exact same curve inside real 1.5B–27B pretrained LLMs!</p>
+    <h4 data-i18n="s302">Tying Act II &amp; Act III Together</h4>
+    <p data-i18n="s303">In JEPA (Prop. 1 &amp; Thm. 2), alignment error scales inversely with the spectral eigengap <code>δ = μ_k - μ_{k+1}</code>, so only the top principal modes align reliably across trainings. Plato's Key Fig. 4b shows the exact same curve inside real 1.5B–27B pretrained LLMs!</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 24: PLATO'S KEY CHAINING (FIG 3a) ==================== -->
 <section class="slide" data-section="keys">
-  <div class="kicker green anim">Act III · Figure 3 · Transitivity</div>
-  <h2 class="anim d1">Rotations <span class="c-green">chain across models</span> (<code>99%</code> of direct accuracy)</h2>
+  <div data-i18n="s304" class="kicker green anim">Act III · Figure 3 · Transitivity</div>
+  <h2 data-i18n="s305" class="anim d1">Rotations <span class="c-green">chain across models</span> (<code>99%</code> of direct accuracy)</h2>
 
   <div class="anim d2" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px;">
     <div class="fig-frame" style="max-width: 760px; width: 100%;">
       <img src="assets/platos-key-fig3a.png" alt="Plato's Key Figure 3: chaining rotations Gemma (A) to Llama (B) to Qwen (C) matches the direct A to C rotation, median 99%">
-      <div class="fig-cap">Plato's Key Fig. 3 — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
+      <div data-i18n="s306" class="fig-cap">Plato's Key Fig. 3 — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
     </div>
 
     <div class="card" style="max-width: 760px; width: 100%;">
-      <p style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
+      <p data-i18n="s307" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
       <ul class="clean green" style="margin: 0;">
-        <li><b>Median 99%</b> of direct transfer; <code>40/47</code> chains keep ≥ 95%, none below 92%.</li>
-        <li>Pairwise fits aren't local accidents — consistent with LLMs being <b>rotated views of one shared space</b>.</li>
+        <li data-i18n="s308"><b>Median 99%</b> of direct transfer; <code>40/47</code> chains keep ≥ 95%, none below 92%.</li>
+        <li data-i18n="s309">Pairwise fits aren't local accidents — consistent with LLMs being <b>rotated views of one shared space</b>.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Why Chaining Matters</h4>
-    <p>Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—these spaces truly commute!</p>
+    <h4 data-i18n="s310">Why Chaining Matters</h4>
+    <p data-i18n="s311">Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—these spaces truly commute!</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 25: PLATO'S KEY FIGURE 5 (DARK MEMORIES) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-darkmemory">
-  <div class="kicker green anim">Act III · Figure 5 · Unlocking Hidden Knowledge</div>
-  <h2 class="anim d1">Unlocking <span class="c-amber">"dark memories"</span> inside frozen weights (<code>18%</code> rescued)</h2>
+  <div data-i18n="s312" class="kicker green anim">Act III · Figure 5 · Unlocking Hidden Knowledge</div>
+  <h2 data-i18n="s313" class="anim d1">Unlocking <span class="c-amber">"dark memories"</span> inside frozen weights (<code>18%</code> rescued)</h2>
 
   <div class="fig-frame wide anim d1" style="margin-bottom: 14px;">
     <iframe class="pk-anim" id="pk-darkmemory-iframe" src="assets/platos-key-anim-darkmemory.html?pause" title="Plato's Key Figure 5 animation: Own key, Rotate, Unlock"></iframe>
-    <div class="fig-cap">Plato's Key Fig. 5 — Recipient says "Denis Villeneuve" on its own, yet Donor's rotated key unlocks "Christopher Nolan" from Recipient's weights! <span style="opacity:.75;">Live animation from the Hazy Research blog · → steps through it.</span></div>
+    <div data-i18n="s314" class="fig-cap">Plato's Key Fig. 5 — Recipient says "Denis Villeneuve" on its own, yet Donor's rotated key unlocks "Christopher Nolan" from Recipient's weights! <span style="opacity:.75;">Live animation from the Hazy Research blog · → steps through it.</span></div>
   </div>
 
   <div class="card-grid cols-3 anim d2">
     <div class="card tagged amber">
-      <span class="tag-label">1 · What's a Dark Memory?</span>
-      <h3>56% of misses (<code>1,463 / 2,600</code>)</h3>
-      <p>Facts the Recipient misses on a direct prompt, <b>yet recalls under 3-shot prompting, paraphrasing, or #1 candidate ranking</b>.</p>
+      <span data-i18n="s315" class="tag-label">1 · What's a Dark Memory?</span>
+      <h3 data-i18n="s316">56% of misses (<code>1,463 / 2,600</code>)</h3>
+      <p data-i18n="s317">Facts the Recipient misses on a direct prompt, <b>yet recalls under 3-shot prompting, paraphrasing, or #1 candidate ranking</b>.</p>
     </div>
     <div class="card tagged green">
-      <span class="tag-label">2 · Donor Key Rescue</span>
-      <h3>18% unlocked (<code>267 / 1,463</code>)</h3>
-      <p>Swapping in Donor's rotated key flips Recipient to the right answer with <b>100% frozen weights</b> (<code>≤ 1.1%</code> for controls).</p>
+      <span data-i18n="s318" class="tag-label">2 · Donor Key Rescue</span>
+      <h3 data-i18n="s319">18% unlocked (<code>267 / 1,463</code>)</h3>
+      <p data-i18n="s320">Swapping in Donor's rotated key flips Recipient to the right answer with <b>100% frozen weights</b> (<code>≤ 1.1%</code> for controls).</p>
     </div>
     <div class="card tagged blue">
-      <span class="tag-label">3 · Mechanistic Insight</span>
-      <h3>Hallucination = bad key</h3>
-      <p>Over half of "missing" facts aren't missing from MLP weights at all - the model just formed a noisy lookup key!</p>
+      <span data-i18n="s321" class="tag-label">3 · Mechanistic Insight</span>
+      <h3 data-i18n="s322">Hallucination = bad key</h3>
+      <p data-i18n="s323">Over half of "missing" facts aren't missing from MLP weights at all - the model just formed a noisy lookup key!</p>
     </div>
   </div>
   <aside class="notes">
-    <h4>How They Verified Recipient Isn't Just Copying Donor</h4>
-    <p>Remember: Donor only gives the representation of the <em>movie title</em> <code>"Interstellar"</code> (early-mid layer)—not <code>"Christopher Nolan"</code>. Recipient's own frozen MLP layers do the key-value lookup to produce <code>"Christopher Nolan"</code>. That proves a huge chunk of factual failures are <strong>query/addressing bugs</strong>, not storage bugs.</p>
+    <h4 data-i18n="s324">How They Verified Recipient Isn't Just Copying Donor</h4>
+    <p data-i18n="s325">Remember: Donor only gives the representation of the <em>movie title</em> <code>"Interstellar"</code> (early-mid layer)—not <code>"Christopher Nolan"</code>. Recipient's own frozen MLP layers do the key-value lookup to produce <code>"Christopher Nolan"</code>. That proves a huge chunk of factual failures are <strong>query/addressing bugs</strong>, not storage bugs.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 26: PLATO'S KEY FIGURE 6 (SHARED SPACE) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-shared">
-  <div class="kicker green anim">Act III · Figure 6 · Where This Points</div>
-  <h2 class="anim d1">Future: <span class="c-green">one canonical shared space</span> instead of <code>N²</code> adapters</h2>
+  <div data-i18n="s326" class="kicker green anim">Act III · Figure 6 · Where This Points</div>
+  <h2 data-i18n="s327" class="anim d1">Future: <span class="c-green">one canonical shared space</span> instead of <code>N²</code> adapters</h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame tall">
       <iframe class="pk-anim" id="pk-shared-iframe" src="assets/platos-key-anim-shared.html?pause" title="Plato's Key Figure 6 animation: Twelve views, Rotate, Shared space"></iframe>
-      <div class="fig-cap">Plato's Key Fig. 6 — 12 models (Granite 2B to Gemma 27B) aligned via one rotation each into a common hub. <span style="opacity:.75;">Live animation from the Hazy Research blog · → steps through it.</span></div>
+      <div data-i18n="s328" class="fig-cap">Plato's Key Fig. 6 — 12 models (Granite 2B to Gemma 27B) aligned via one rotation each into a common hub. <span style="opacity:.75;">Live animation from the Hazy Research blog · → steps through it.</span></div>
     </div>
 
     <div>
       <ul class="clean green">
-        <li><b>From <code>O(M²)</code> pairs to <code>O(M)</code> keys</b>: Because rotations chain (<code>99%</code>) and compress (<code>256–512D</code>), we don't need pairwise bridges between every model pair.</li>
-        <li><b>Universal concept bus</b>: Every model only needs <b>one "Plato's Key" <code>(R_i, s_i)</code></b> mapping its internal activations to and from a canonical coordinate frame.</li>
-        <li><b>Back to our opening question</b>: Twelve labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
-        <li><b>And if the frame is shared</b>, a fact read from one model's frame could be <b>written into another's</b>. That's the next hint.</li>
+        <li data-i18n="s329"><b>From <code>O(M²)</code> pairs to <code>O(M)</code> keys</b>: Because rotations chain (<code>99%</code>) and compress (<code>256–512D</code>), we don't need pairwise bridges between every model pair.</li>
+        <li data-i18n="s330"><b>Universal concept bus</b>: Every model only needs <b>one "Plato's Key" <code>(R_i, s_i)</code></b> mapping its internal activations to and from a canonical coordinate frame.</li>
+        <li data-i18n="s331"><b>Back to our opening question</b>: Twelve labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
+        <li data-i18n="s332"><b>And if the frame is shared</b>, a fact read from one model's frame could be <b>written into another's</b>. That's the next hint.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <h4>Visual Payoff</h4>
-    <p>Look around the circle: Qwen 1.5B/7B/14B, Gemma 9B/27B, Llama 3B/8B, Mistral 7B, Falcon 7B, Granite 2B, DeepSeek 7B, GLM 9B. Different tokenizers, different training mixtures, different widths—aligned into one shared coordinate frame.</p>
+    <h4 data-i18n="s333">Visual Payoff</h4>
+    <p data-i18n="s334">Look around the circle: Qwen 1.5B/7B/14B, Gemma 9B/27B, Llama 3B/8B, Mistral 7B, Falcon 7B, Granite 2B, DeepSeek 7B, GLM 9B. Different tokenizers, different training mixtures, different widths—aligned into one shared coordinate frame.</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 27: PLATO'S IMPRINT (HINT: WRITE FACTS INTO WEIGHTS) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-imprint">
-  <div class="kicker green anim">Act III · And Further (Divergent Labs, Nov 30, 2026) · Plato's Imprint</div>
-  <h2 class="anim d1">And further: <span class="c-green">write it into the weights</span>, unplug the donor</h2>
+  <div data-i18n="s335" class="kicker green anim">Act III · And Further (Divergent Labs, Nov 30, 2026) · Plato's Imprint</div>
+  <h2 data-i18n="s336" class="anim d1">And further: <span class="c-green">write it into the weights</span>, unplug the donor</h2>
 
   <div class="fig-frame wide anim d2" style="background: #0f1014;">
     <iframe class="pk-anim imprint" id="pk-imprint-iframe" src="assets/platos-imprint-anim-workbench.html?pause" title="Plato's Imprint animation: Recipient alone, Donor plugged in, Imprint and unplug, Shuffled control"></iframe>
   </div>
-  <div class="fig-cap anim d2">100 facts the donor knows and the recipient misses, edited at once in closed form with no gradients. Each square is one fact; counts are measured, the arrangement of squares is illustrative. <span style="opacity:.75;">Live animation from the Divergent Labs blog · → steps through it.</span></div>
-  <p class="anim d3" style="margin-top: 10px; text-align: center;">Closed form, no gradients: the donor's rotated trajectory is written into the recipient's own <code>W_down</code>, and then the donor can be switched off.</p>
-  <p class="slide-ref anim d3" style="text-align: center;">Ref: <a href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Plato's Imprint · divergentlabs.xyz/blog/platos-imprint</a></p>
+  <div data-i18n="s337" class="fig-cap anim d2">100 facts the donor knows and the recipient misses, edited at once in closed form with no gradients. Each square is one fact; counts are measured, the arrangement of squares is illustrative. <span style="opacity:.75;">Live animation from the Divergent Labs blog · → steps through it.</span></div>
+  <p data-i18n="s338" class="anim d3" style="margin-top: 10px; text-align: center;">Closed form, no gradients: the donor's rotated trajectory is written into the recipient's own <code>W_down</code>, and then the donor can be switched off.</p>
+  <p data-i18n="s339" class="slide-ref anim d3" style="text-align: center;">Ref: <a href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Plato's Imprint · divergentlabs.xyz/blog/platos-imprint</a></p>
   <aside class="notes">
-    <h4>Just a hint: details if asked (Plato's Imprint, Vernij / Divergent Labs, Nov 30)</h4>
+    <h4 data-i18n="s340">Just a hint: details if asked (Plato's Imprint, Vernij / Divergent Labs, Nov 30)</h4>
     <ul>
-      <li>Walk the 4 chapters: <strong>Recipient alone</strong> (misses all 100) → <strong>Donor plugged in</strong> (online patching, donor must stay live) → <strong>Imprint, unplug</strong> (weights edited, donor off, still answers) → <strong>Shuffled control</strong> (same algorithm, random targets, recovers little).</li>
-      <li><strong>Why it was needed</strong>: Plato's Key still needed the Donor alive at runtime. Imprint makes the transfer permanent in weights.</li>
-      <li><strong>Facts are a multi-layer relay, not 1 layer</strong>: aligning a 24-layer trajectory (+ fixing Qwen's <code>no-BOS</code> attention-sink rank collapse) jumps unseen-relation transfer 8×, reaching 86% on 32B recipients.</li>
-      <li><strong>Closed-form MLP imprinting (<code>&lt; 1 ms/layer</code>)</strong>: Woodbury least-squares update on SwiGLU <code>W_down</code>, layers 20–80% depth, regularized into the null space of 600 background keys. Zero backprop. Objective: <code>min_ΔW ‖ΔW K_edit − R‖_F² + λ‖ΔW B_bg‖_F² + μ‖ΔW‖_F²</code>.</li>
-      <li><strong>Result</strong>: 25–40% of missed facts written permanently, 95–97% of unrelated knowledge kept. Unplugged even beats online patching. Shuffled control recovers only 10–15%.</li>
-      <li><strong>The Qwen BOS sink bug</strong>: models without a <code>&lt;bos&gt;</code> token (like Qwen2.5) dump a 100×-norm attention-sink spike onto token 0 (the subject!), crushing effective rank to <code>1.01</code> and CKA with Mistral to <code>0.037</code>. Prepending <code>"\n"</code> jumps CKA to <code>0.844</code> (or whitened Procrustes rescues transfer by +72 pts).</li>
-      <li><strong>Scaling asymmetry</strong>: even a tiny <code>0.5B</code> donor transfers cleanly into a <code>7B–32B</code> recipient (<code>49% → 86%</code> as the recipient scales up, since larger models have cleaner, less superposed entity basins).</li>
-      <li>Boundaries: single-token CounterFact facts only, modest paraphrase generalization, rotation still fit on a few hundred anchor facts.</li>
+      <li data-i18n="s341">Walk the 4 chapters: <strong>Recipient alone</strong> (misses all 100) → <strong>Donor plugged in</strong> (online patching, donor must stay live) → <strong>Imprint, unplug</strong> (weights edited, donor off, still answers) → <strong>Shuffled control</strong> (same algorithm, random targets, recovers little).</li>
+      <li data-i18n="s342"><strong>Why it was needed</strong>: Plato's Key still needed the Donor alive at runtime. Imprint makes the transfer permanent in weights.</li>
+      <li data-i18n="s343"><strong>Facts are a multi-layer relay, not 1 layer</strong>: aligning a 24-layer trajectory (+ fixing Qwen's <code>no-BOS</code> attention-sink rank collapse) jumps unseen-relation transfer 8×, reaching 86% on 32B recipients.</li>
+      <li data-i18n="s344"><strong>Closed-form MLP imprinting (<code>&lt; 1 ms/layer</code>)</strong>: Woodbury least-squares update on SwiGLU <code>W_down</code>, layers 20–80% depth, regularized into the null space of 600 background keys. Zero backprop. Objective: <code>min_ΔW ‖ΔW K_edit − R‖_F² + λ‖ΔW B_bg‖_F² + μ‖ΔW‖_F²</code>.</li>
+      <li data-i18n="s345"><strong>Result</strong>: 25–40% of missed facts written permanently, 95–97% of unrelated knowledge kept. Unplugged even beats online patching. Shuffled control recovers only 10–15%.</li>
+      <li data-i18n="s346"><strong>The Qwen BOS sink bug</strong>: models without a <code>&lt;bos&gt;</code> token (like Qwen2.5) dump a 100×-norm attention-sink spike onto token 0 (the subject!), crushing effective rank to <code>1.01</code> and CKA with Mistral to <code>0.037</code>. Prepending <code>"\n"</code> jumps CKA to <code>0.844</code> (or whitened Procrustes rescues transfer by +72 pts).</li>
+      <li data-i18n="s347"><strong>Scaling asymmetry</strong>: even a tiny <code>0.5B</code> donor transfers cleanly into a <code>7B–32B</code> recipient (<code>49% → 86%</code> as the recipient scales up, since larger models have cleaner, less superposed entity basins).</li>
+      <li data-i18n="s348">Boundaries: single-token CounterFact facts only, modest paraphrase generalization, rotation still fit on a few hundred anchor facts.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 28: ML SYSTEMS IMPLICATIONS (TODO.md SYNTHESIS) ==================== -->
 <section class="slide" data-section="systems">
-  <div class="kicker amber anim">04 // ml systems implications</div>
-  <h2 class="anim d1">What shared geometry unlocks for <span class="c-amber">ML systems</span></h2>
+  <div data-i18n="s349" class="kicker amber anim">04 // ml systems implications</div>
+  <h2 data-i18n="s350" class="anim d1">What shared geometry unlocks for <span class="c-amber">ML systems</span></h2>
 
   <div class="card-grid cols-2 anim d2 big-tags">
     <div class="card tagged green">
-      <span class="tag-label">1 · Neuralese (Latent AI &lt;-&gt; AI)</span>
-      <h3>Stop serializing thoughts into English tokens</h3>
-      <p><b class="c-green">Neuralese (latent AI ↔ AI communication)</b>: multi-agent pipelines currently decode <code>4,096-D</code> states into slow text tokens just for another LLM to re-parse them. A <code>256-D</code> <b class="c-green">Rotation</b> adapter passes state across model families at memory speed.</p>
+      <span data-i18n="s351" class="tag-label">1 · Neuralese (Latent AI &lt;-&gt; AI)</span>
+      <h3 data-i18n="s352">Stop serializing thoughts into English tokens</h3>
+      <p data-i18n="s353"><b class="c-green">Neuralese (latent AI ↔ AI communication)</b>: multi-agent pipelines currently decode <code>4,096-D</code> states into slow text tokens just for another LLM to re-parse them. A <code>256-D</code> <b class="c-green">Rotation</b> adapter passes state across model families at memory speed.</p>
     </div>
 
     <div class="card tagged blue">
-      <span class="tag-label">2 · Speculation · Speculative Decoding for Knowledge Swap</span>
-      <h3>Small model drafts the facts, big model reasons</h3>
-      <p>Speculative decoding already pairs a small draft model with a large one. With shared geometry, the small <code>0.5B–1.5B</code> model could hand over rotated entity keys instead of draft tokens - swapping in fresh knowledge and rescuing <b>18% of dark-memory hallucinations</b> without fine-tuning.</p>
+      <span data-i18n="s354" class="tag-label">2 · Speculation · Speculative Decoding for Knowledge Swap</span>
+      <h3 data-i18n="s355">Small model drafts the facts, big model reasons</h3>
+      <p data-i18n="s356">Speculative decoding already pairs a small draft model with a large one. With shared geometry, the small <code>0.5B–1.5B</code> model could hand over rotated entity keys instead of draft tokens - swapping in fresh knowledge and rescuing <b>18% of dark-memory hallucinations</b> without fine-tuning.</p>
     </div>
 
     <div class="card tagged amber">
-      <span class="tag-label">3 · Hint · Zero-Gradient Knowledge Updates</span>
-      <h3>Weight patches instead of retraining?</h3>
-      <p>Follow-up work (<i>Plato's Imprint</i>) hints that facts from a small, fresher model could be written into a frozen LLM's weights in closed form, without continual pretraining. Early, but worth watching.</p>
-      <p style="margin-top: 8px; font-size: .85em; opacity: .8;">→ Hint: <b class="c-amber">weight-space programming</b>? Editing what a model knows directly, the way we edit code.</p>
+      <span data-i18n="s357" class="tag-label">3 · Hint · Zero-Gradient Knowledge Updates</span>
+      <h3 data-i18n="s358">Weight patches instead of retraining?</h3>
+      <p data-i18n="s359">Follow-up work (<i>Plato's Imprint</i>) hints that facts from a small, fresher model could be written into a frozen LLM's weights in closed form, without continual pretraining. Early, but worth watching.</p>
+      <p data-i18n="s360" style="margin-top: 8px; font-size: .85em; opacity: .8;">→ Hint: <b class="c-amber">weight-space programming</b>? Editing what a model knows directly, the way we edit code.</p>
     </div>
 
     <div class="card tagged purple">
-      <span class="tag-label">4 · Speculation · Interpretability &amp; Safety</span>
-      <h3>Find a circuit once, rotate it everywhere</h3>
-      <p>If concepts are learned in the same arrangement across models, finding a concept once tells you where it is in other models too. A steering vector, hallucination probe or unlearning edit built for one model could be <b class="c-green">rotated</b> into others instead of being found again in every release, and dangerous capabilities could be isolated and removed.</p>
+      <span data-i18n="s361" class="tag-label">4 · Speculation · Interpretability &amp; Safety</span>
+      <h3 data-i18n="s362">Find a circuit once, rotate it everywhere</h3>
+      <p data-i18n="s363">If concepts are learned in the same arrangement across models, finding a concept once tells you where it is in other models too. A steering vector, hallucination probe or unlearning edit built for one model could be <b class="c-green">rotated</b> into others instead of being found again in every release, and dangerous capabilities could be isolated and removed.</p>
     </div>
   </div>
   <aside class="notes">
-    <h4>Card 4 source (Andrew Trask, "The Platonic Representation Hypothesis has been Validated", Nov 27; 6th implication)</h4>
+    <h4 data-i18n="s364">Card 4 source (Andrew Trask, "The Platonic Representation Hypothesis has been Validated", Nov 27; 6th implication)</h4>
     <ul>
-      <li><strong>The black-box problem</strong>: much of the safety and governance difficulty comes from AI being <i>general</i> (dual-use capabilities intertwined) and a <i>black box</i> (we don't know where each capability lives), so we can't isolate dangerous capabilities with confidence.</li>
-      <li><strong>Why PRH opens it</strong>: transplanting a concept from one network to another means we know <i>where</i> it is, and that concepts are stable and legible enough to move. Trask: "an argument that mechanistic interpretability is solvable".</li>
-      <li><strong>Practical version</strong>: steering vectors, hallucination probes, or unlearning edits found in one open-weight model could be rotated across model families instead of rediscovering circuits from scratch every release (also raised by Hazy Research).</li>
-      <li><strong>Policy angle</strong>: "AIs which are really capable in good things and really not capable in bad things."</li>
-      <li>Frame it as speculation: today's evidence is single-hop entity keys (see the next slide), not whole capabilities or circuits.</li>
+      <li data-i18n="s365"><strong>The black-box problem</strong>: much of the safety and governance difficulty comes from AI being <i>general</i> (dual-use capabilities intertwined) and a <i>black box</i> (we don't know where each capability lives), so we can't isolate dangerous capabilities with confidence.</li>
+      <li data-i18n="s366"><strong>Why PRH opens it</strong>: transplanting a concept from one network to another means we know <i>where</i> it is, and that concepts are stable and legible enough to move. Trask: "an argument that mechanistic interpretability is solvable".</li>
+      <li data-i18n="s367"><strong>Practical version</strong>: steering vectors, hallucination probes, or unlearning edits found in one open-weight model could be rotated across model families instead of rediscovering circuits from scratch every release (also raised by Hazy Research).</li>
+      <li data-i18n="s368"><strong>Policy angle</strong>: "AIs which are really capable in good things and really not capable in bad things."</li>
+      <li data-i18n="s369">Frame it as speculation: today's evidence is single-hop entity keys (see the next slide), not whole capabilities or circuits.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 29: HONEST BOUNDARIES ==================== -->
 <section class="slide" data-section="systems">
-  <div class="kicker red anim">04 // reality check</div>
-  <h2 class="anim d1">Where the cracks still are (<span class="c-red">what's NOT solved</span>)</h2>
+  <div data-i18n="s370" class="kicker red anim">04 // reality check</div>
+  <h2 data-i18n="s371" class="anim d1">Where the cracks still are (<span class="c-red">what's NOT solved</span>)</h2>
 
   <div class="card-grid cols-3 anim d2 big-tags">
     <div class="card tagged blue">
-      <span class="tag-label">Boundary 1 · Transfer Rate</span>
-      <h3>41% is a start, not a solution</h3>
-      <p>Across 20 model pairs, the median test transfer is <b>41%</b>: most swapped facts still don't flip to the donor's answer. Shared geometry is real, but a rotation captures only part of it - there is plenty of room for improvement.</p>
+      <span data-i18n="s372" class="tag-label">Boundary 1 · Transfer Rate</span>
+      <h3 data-i18n="s373">41% is a start, not a solution</h3>
+      <p data-i18n="s374">Across 20 model pairs, the median test transfer is <b>41%</b>: most swapped facts still don't flip to the donor's answer. Shared geometry is real, but a rotation captures only part of it - there is plenty of room for improvement.</p>
     </div>
 
     <div class="card tagged amber">
-      <span class="tag-label">Boundary 2 · Layer Selection</span>
-      <h3>Picking layers still needs labelled facts</h3>
-      <p>The swap layers are chosen by sweeping every <code>(ℓ_A, ℓ_B)</code> pair and scoring transfer on <b>labelled validation facts</b>. Every new model pair or task needs ground-truth answers, and taking the best of many pairs can <b>overfit</b> to that validation set.</p>
+      <span data-i18n="s375" class="tag-label">Boundary 2 · Layer Selection</span>
+      <h3 data-i18n="s376">Picking layers still needs labelled facts</h3>
+      <p data-i18n="s377">The swap layers are chosen by sweeping every <code>(ℓ_A, ℓ_B)</code> pair and scoring transfer on <b>labelled validation facts</b>. Every new model pair or task needs ground-truth answers, and taking the best of many pairs can <b>overfit</b> to that validation set.</p>
     </div>
 
     <div class="card tagged red">
-      <span class="tag-label">Boundary 3 · Scope</span>
-      <h3>Entity keys ≠ multi-step reasoning</h3>
-      <p>Swapping single-hop subject nouns (<code>"France"</code>, <code>"Interstellar"</code>) works in <code>1.5B–32B</code> models. Rotating multi-hop reasoning traces, code plans, or full KV caches is still wide open.</p>
+      <span data-i18n="s378" class="tag-label">Boundary 3 · Scope</span>
+      <h3 data-i18n="s379">Entity keys ≠ multi-step reasoning</h3>
+      <p data-i18n="s380">Swapping single-hop subject nouns (<code>"France"</code>, <code>"Interstellar"</code>) works in <code>1.5B–32B</code> models. Rotating multi-hop reasoning traces, code plans, or full KV caches is still wide open.</p>
     </div>
   </div>
 
   <aside class="notes">
-    <h4>Keeping It Grounded</h4>
-    <p>This keeps expectations calibrated for the discussion: PRH + Plato's Key prove shared structure is real and actionable for factual entity representations, while leaving reasoning state, KV-cache translation, and 100B+ frontier reasoning models wide open for systems research.</p>
-    <h4>Boundary 1 details (transfer rate)</h4>
+    <h4 data-i18n="s381">Keeping It Grounded</h4>
+    <p data-i18n="s382">This keeps expectations calibrated for the discussion: PRH + Plato's Key prove shared structure is real and actionable for factual entity representations, while leaving reasoning state, KV-cache translation, and 100B+ frontier reasoning models wide open for systems research.</p>
+    <h4 data-i18n="s383">Boundary 1 details (transfer rate)</h4>
     <ul>
-      <li>Plato's Key: median test transfer <strong>41%</strong> over 20 donor/recipient pairs, with the best layers at 22–38% of depth.</li>
-      <li>Follow-ups already push it up: aligning the full 24-layer trajectory (plus the Qwen BOS-sink fix) reaches <strong>86%</strong> on 32B recipients (<i>Plato's Imprint</i>).</li>
-      <li>Weight imprinting still writes only <strong>25–40%</strong> of missed facts permanently.</li>
+      <li data-i18n="s384">Plato's Key: median test transfer <strong>41%</strong> over 20 donor/recipient pairs, with the best layers at 22–38% of depth.</li>
+      <li data-i18n="s385">Follow-ups already push it up: aligning the full 24-layer trajectory (plus the Qwen BOS-sink fix) reaches <strong>86%</strong> on 32B recipients (<i>Plato's Imprint</i>).</li>
+      <li data-i18n="s386">Weight imprinting still writes only <strong>25–40%</strong> of missed facts permanently.</li>
     </ul>
-    <h4>Boundary 2 details (layer selection)</h4>
+    <h4 data-i18n="s387">Boundary 2 details (layer selection)</h4>
     <ul>
-      <li>Plato's Key steps 8–9: refit <code>R, s</code> for every layer pair, count validation flips, keep the best pair; test facts are used once at the end. Median test transfer <strong>41%</strong>, peaking at <strong>22–38%</strong> of depth.</li>
-      <li><strong>Why labels</strong>: scoring a pair means knowing the right answer for each validation fact, for this exact donor/recipient pair.</li>
-      <li><strong>Why overfitting</strong>: taking the max over <code>L_A × L_B</code> pairs inflates the winner's score (Gröger et al. show the same <code>O(σ √log M)</code> effect for similarity metrics). The held-out test split keeps the headline number honest, but the chosen layers can still be tuned to this fact set and relation mix.</li>
-      <li><strong>The label-free shortcut fails</strong>: <code>mKNN</code> picks layers with <code>4.5%</code> transfer vs <code>41%</code>, so functional tests are still needed.</li>
+      <li data-i18n="s388">Plato's Key steps 8–9: refit <code>R, s</code> for every layer pair, count validation flips, keep the best pair; test facts are used once at the end. Median test transfer <strong>41%</strong>, peaking at <strong>22–38%</strong> of depth.</li>
+      <li data-i18n="s389"><strong>Why labels</strong>: scoring a pair means knowing the right answer for each validation fact, for this exact donor/recipient pair.</li>
+      <li data-i18n="s390"><strong>Why overfitting</strong>: taking the max over <code>L_A × L_B</code> pairs inflates the winner's score (Gröger et al. show the same <code>O(σ √log M)</code> effect for similarity metrics). The held-out test split keeps the headline number honest, but the chosen layers can still be tuned to this fact set and relation mix.</li>
+      <li data-i18n="s391"><strong>The label-free shortcut fails</strong>: <code>mKNN</code> picks layers with <code>4.5%</code> transfer vs <code>41%</code>, so functional tests are still needed.</li>
     </ul>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 30: THREE-LINE RECAP ==================== -->
 <section class="slide" data-section="systems">
-  <div class="kicker green anim">04 // summary</div>
-  <h2 class="anim d1">From Hypothesis to Keys - <span class="c-green">in three steps</span></h2>
+  <div data-i18n="s392" class="kicker green anim">04 // summary</div>
+  <h2 data-i18n="s393" class="anim d1">From Hypothesis to Keys - <span class="c-green">in three steps</span></h2>
 
   <div style="display: flex; flex-direction: column; gap: 14px;" class="anim d2">
     <div class="card tagged">
-      <span class="tag-label">Step 1 · PRH (May 2024)</span>
-      <h3>Capable models across architectures &amp; modalities converge locally</h3>
-      <p>Measured via <code>mKNN</code>, strong vision and text models organize concepts in similar neighborhoods because multi-task pressure narrows solutions toward world co-occurrence (<code>PMI</code>).</p>
+      <span data-i18n="s394" class="tag-label">Step 1 · PRH (May 2024)</span>
+      <h3 data-i18n="s395">Capable models across architectures &amp; modalities converge locally</h3>
+      <p data-i18n="s396">Measured via <code>mKNN</code>, strong vision and text models organize concepts in similar neighborhoods because multi-task pressure narrows solutions toward world co-occurrence (<code>PMI</code>).</p>
     </div>
 
     <div class="card tagged blue">
-      <span class="tag-label">Step 2 · PRH with JEPAs (Oct 2026)</span>
-      <h3>Convergence comes from nuisance-free positive views - not brute-force LLM scale</h3>
-      <p>Separate unimodal JEPAs trained on multi-view scenes provably align up to <b>one orthogonal rotation</b>, matching next-token training with <b>42× fewer samples</b> - and at full scale beating Qwen2.5-72B &amp; Llama-3-70B on alignment with vision.</p>
+      <span data-i18n="s397" class="tag-label">Step 2 · PRH with JEPAs (Oct 2026)</span>
+      <h3 data-i18n="s398">Convergence comes from nuisance-free positive views - not brute-force LLM scale</h3>
+      <p data-i18n="s399">Separate unimodal JEPAs trained on multi-view scenes provably align up to <b>one orthogonal rotation</b>, matching next-token training with <b>42× fewer samples</b> - and at full scale beating Qwen2.5-72B &amp; Llama-3-70B on alignment with vision.</p>
     </div>
 
     <div class="card tagged green">
-      <span class="tag-label">Step 3 · Plato's Key (Nov 2026)</span>
-      <h3>That <b class="c-green">rotation R</b> (in ~256 dims) swaps live facts across frozen LLMs</h3>
-      <p>Closed-form Procrustes swaps factual keys across 12 frozen LLMs (<code>41%</code> median, <code>73%</code> of self-swap, <code>99%</code> chained) and unlocks dark memories (<code>18%</code>). Plato's Imprint hints the same facts could go into the weights too.</p>
+      <span data-i18n="s400" class="tag-label">Step 3 · Plato's Key (Nov 2026)</span>
+      <h3 data-i18n="s401">That <b class="c-green">rotation R</b> (in ~256 dims) swaps live facts across frozen LLMs</h3>
+      <p data-i18n="s402">Closed-form Procrustes swaps factual keys across 12 frozen LLMs (<code>41%</code> median, <code>73%</code> of self-swap, <code>99%</code> chained) and unlocks dark memories (<code>18%</code>). Plato's Imprint hints the same facts could go into the weights too.</p>
     </div>
   </div>
   <aside class="notes">
-    <h4>Quick Breath Before Opening the Floor</h4>
-    <p>Notice the two-year arc: May 2024 "hey, neighbor graphs look kinda similar (~0.16)" -&gt; Oct 2026 "here's the exact rotation theorem and why LLMs are 42× slower" -&gt; Nov 2026 "here's one SVD matrix swapping facts across frozen LLMs and editing weights in a millisecond."</p>
+    <h4 data-i18n="s403">Quick Breath Before Opening the Floor</h4>
+    <p data-i18n="s404">Notice the two-year arc: May 2024 "hey, neighbor graphs look kinda similar (~0.16)" -&gt; Oct 2026 "here's the exact rotation theorem and why LLMs are 42× slower" -&gt; Nov 2026 "here's one SVD matrix swapping facts across frozen LLMs and editing weights in a millisecond."</p>
   </aside>
 </section>
 
 <!-- ==================== SLIDE 31: TMLSG DISCUSSION ==================== -->
 <section class="slide" data-section="systems">
-  <div class="kicker amber anim">TMLSG · Open Floor Discussion</div>
-  <h2 class="anim d1">Over to the room - <span class="c-amber">what it unlocks, what's still open</span></h2>
+  <div data-i18n="s405" class="kicker amber anim">TMLSG · Open Floor Discussion</div>
+  <h2 data-i18n="s406" class="anim d1">Over to the room - <span class="c-amber">what it unlocks, what's still open</span></h2>
 
-  <div class="anim d2 disc-label c-green" style="margin-top: 4px;">1 · What it could unlock</div>
+  <div data-i18n="s407" class="anim d2 disc-label c-green" style="margin-top: 4px;">1 · What it could unlock</div>
   <div class="card-grid cols-5 anim d2 big-tags">
     <div class="card tagged green">
-      <span class="tag-label">1.1 · Neuralese</span>
-      <h3>Stop serializing thoughts into text?</h3>
-      <p>Pass <code>256-D</code> states between models through a <b class="c-green">rotation R</b> instead of English tokens.</p>
+      <span data-i18n="s408" class="tag-label">1.1 · Neuralese</span>
+      <h3 data-i18n="s409">Stop serializing thoughts into text?</h3>
+      <p data-i18n="s410">Pass <code>256-D</code> states between models through a <b class="c-green">rotation R</b> instead of English tokens.</p>
     </div>
     <div class="card tagged green">
-      <span class="tag-label">1.2 · Knowledge Swap</span>
-      <h3>Small model drafts the facts?</h3>
-      <p>Like speculative decoding, but the small model hands over rotated entity keys instead of draft tokens.</p>
+      <span data-i18n="s411" class="tag-label">1.2 · Knowledge Swap</span>
+      <h3 data-i18n="s412">Small model drafts the facts?</h3>
+      <p data-i18n="s413">Like speculative decoding, but the small model hands over rotated entity keys instead of draft tokens.</p>
     </div>
     <div class="card tagged green">
-      <span class="tag-label">1.3 · Weight Patches</span>
-      <h3>Weight-space programming?</h3>
-      <p>Write fresh facts into a frozen model's weights in closed form, without retraining.</p>
+      <span data-i18n="s414" class="tag-label">1.3 · Weight Patches</span>
+      <h3 data-i18n="s415">Weight-space programming?</h3>
+      <p data-i18n="s416">Write fresh facts into a frozen model's weights in closed form, without retraining.</p>
     </div>
     <div class="card tagged green">
-      <span class="tag-label">1.4 · Interpretability</span>
-      <h3>Find a circuit once, rotate it everywhere?</h3>
-      <p>Reuse probes, steering vectors and unlearning edits across model families.</p>
+      <span data-i18n="s417" class="tag-label">1.4 · Interpretability</span>
+      <h3 data-i18n="s418">Find a circuit once, rotate it everywhere?</h3>
+      <p data-i18n="s419">Reuse probes, steering vectors and unlearning edits across model families.</p>
     </div>
     <div class="card tagged green candidate">
-      <span class="tag-label">1.5 · Your Candidate</span>
-      <h3>What else could it unlock?</h3>
+      <span data-i18n="s420" class="tag-label">1.5 · Your Candidate</span>
+      <h3 data-i18n="s421">What else could it unlock?</h3>
     </div>
   </div>
 
-  <div class="anim d3 disc-label c-red" style="margin-top: 16px;">2 · What's still open</div>
+  <div data-i18n="s422" class="anim d3 disc-label c-red" style="margin-top: 16px;">2 · What's still open</div>
   <div class="card-grid cols-4 anim d3 big-tags">
     <div class="card tagged red">
-      <span class="tag-label">2.1 · Transfer Rate</span>
-      <h3>How do we get past 41%?</h3>
-      <p>Most swapped facts still don't flip to the donor's answer.</p>
+      <span data-i18n="s423" class="tag-label">2.1 · Transfer Rate</span>
+      <h3 data-i18n="s424">How do we get past 41%?</h3>
+      <p data-i18n="s425">Most swapped facts still don't flip to the donor's answer.</p>
     </div>
     <div class="card tagged red">
-      <span class="tag-label">2.2 · Layer Selection</span>
-      <h3>Layers without labels?</h3>
-      <p>Pick swap layers without labelled facts - and without overfitting to them.</p>
+      <span data-i18n="s426" class="tag-label">2.2 · Layer Selection</span>
+      <h3 data-i18n="s427">Layers without labels?</h3>
+      <p data-i18n="s428">Pick swap layers without labelled facts - and without overfitting to them.</p>
     </div>
     <div class="card tagged red">
-      <span class="tag-label">2.3 · Scope</span>
-      <h3>Beyond entity keys?</h3>
-      <p>Rotate KV caches, tool plans or multi-step reasoning state, not just subject nouns.</p>
+      <span data-i18n="s429" class="tag-label">2.3 · Scope</span>
+      <h3 data-i18n="s430">Beyond entity keys?</h3>
+      <p data-i18n="s431">Rotate KV caches, tool plans or multi-step reasoning state, not just subject nouns.</p>
     </div>
     <div class="card tagged red candidate">
-      <span class="tag-label">2.4 · Your Candidate</span>
-      <h3>What else is still open?</h3>
+      <span data-i18n="s432" class="tag-label">2.4 · Your Candidate</span>
+      <h3 data-i18n="s433">What else is still open?</h3>
     </div>
   </div>
 
-  <div class="meta-bar anim d3" style="margin-top: 20px;">
+  <div data-i18n="s434" class="meta-bar anim d3" style="margin-top: 20px;">
     <span><b>Papers</b>:</span>
     <span><a href="https://arxiv.org/pdf/2405.07987" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">PRH (<code>arXiv:2405.07987</code>)</a></span>
     <span>·</span>
@@ -1922,12 +1949,12 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <span><a href="https://arxiv.org/abs/2604.18572" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Back into Plato's Cave (2026)</a></span>
   </div>
   <aside class="notes">
-    <h4>Facilitating the TMLSG Discussion (15–20 mins)</h4>
+    <h4 data-i18n="s435">Facilitating the TMLSG Discussion (15–20 mins)</h4>
     <ul>
-      <li>This slide recaps slides 28 (opportunities) and 29 (boundaries) as questions; pick whichever row the room reacts to.</li>
-      <li>Good opener: Neuralese vs plain text. Practitioners usually have strong takes on passing latent states vs keeping text for debugging &amp; versioning.</li>
-      <li>Second opener: Is 41% a ceiling of linear maps, or will better layer alignment (Plato's Imprint already reaches 86% on 32B recipients) close the gap?</li>
-      <li>If people ask about AI &lt;-&gt; Human alignment: mention your teaser point—if AI &lt;-&gt; AI alignment already reveals how much depends on shared views vs modality nuisance, that's a concrete lens for Human &lt;-&gt; AI alignment too.</li>
+      <li data-i18n="s436">This slide recaps slides 28 (opportunities) and 29 (boundaries) as questions; pick whichever row the room reacts to.</li>
+      <li data-i18n="s437">Good opener: Neuralese vs plain text. Practitioners usually have strong takes on passing latent states vs keeping text for debugging &amp; versioning.</li>
+      <li data-i18n="s438">Second opener: Is 41% a ceiling of linear maps, or will better layer alignment (Plato's Imprint already reaches 86% on 32B recipients) close the gap?</li>
+      <li data-i18n="s439">If people ask about AI &lt;-&gt; Human alignment: mention your teaser point—if AI &lt;-&gt; AI alignment already reveals how much depends on shared views vs modality nuisance, that's a concrete lens for Human &lt;-&gt; AI alignment too.</li>
     </ul>
   </aside>
 </section>
@@ -1935,6 +1962,36 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
 </main>
 
 <script>
+// ===========================================================================
+// 0. LANGUAGE ENGINE (EN default, PL via assets/i18n-pl.js; toggle with L or the button)
+// ===========================================================================
+const UI = {
+  en: {
+    glossary: '📖 Glossary (G)', notes: '🎤 Notes (N)', dark: '🌙 Dark', light: '☀️ Light', lang: '🇵🇱 PL',
+    search: 'Search terms…', noNotes: 'No speaker notes for this slide.', end: '— end of deck —',
+    next: 'NEXT →', elapsed: 'Elapsed', clock: 'Clock', loading: 'Loading…', presenterTitle: '🎤 Presenter Notes — Platonic Representation',
+    pill: (i, t) => `Step ${i} / ${t} · Press → for next step · Shift+→ skip slide`,
+    sections: { setup: 'setup & roadmap', prh: 'prh (2024)', jepa: 'prh + jepas', keys: "plato's key", systems: 'ml systems' }
+  },
+  pl: {
+    glossary: '📖 Słowniczek (G)', notes: '🎤 Notatki (N)', dark: '🌙 Ciemny', light: '☀️ Jasny', lang: '🇬🇧 EN',
+    search: 'Szukaj haseł…', noNotes: 'Brak notatek prelegenta dla tego slajdu.', end: '— koniec prezentacji —',
+    next: 'DALEJ →', elapsed: 'Czas', clock: 'Zegar', loading: 'Ładowanie…', presenterTitle: '🎤 Notatki prelegenta — Platonic Representation',
+    pill: (i, t) => `Krok ${i} / ${t} · → następny krok · Shift+→ pomiń slajd`,
+    sections: { setup: 'start i plan', prh: 'prh (2024)', jepa: 'prh + jepa', keys: "plato's key", systems: 'systemy ml' }
+  }
+};
+let LANG = new URLSearchParams(window.location.search).get('lang')
+  || localStorage.getItem('prh-lang')
+  || 'en';
+if (LANG !== 'pl') LANG = 'en';
+const PL = window.PL_DECK || {};
+const i18nEls = Array.from(document.querySelectorAll('[data-i18n]'));
+i18nEls.forEach(el => { el._en = el.innerHTML; });
+
+const ANIM_SRC = {};   // iframe id -> base src (e.g. assets/foo.html?pause)
+document.querySelectorAll('iframe[id]').forEach(f => { ANIM_SRC[f.id] = f.getAttribute('src'); });
+
 // ===========================================================================
 // 1. THEME ENGINE (Warm Light default + Dark toggle via T key or button)
 // ===========================================================================
@@ -1945,7 +2002,7 @@ document.documentElement.setAttribute('data-theme', currentTheme);
 
 function updateThemeButton() {
   const btn = document.getElementById('theme-toggle');
-  if (btn) btn.textContent = currentTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  if (btn) btn.textContent = currentTheme === 'dark' ? UI[LANG].light : UI[LANG].dark;
 }
 function toggleTheme() {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -2015,7 +2072,7 @@ const EMBEDDED_ANIMS = [
   {
     slideIdx: slides.findIndex(s => s.id === 'slide-mknn'),
     iframe: document.getElementById('mknn-iframe'),
-    pill: document.getElementById('mknn-step-pill'),
+    pillId: 'mknn-step-pill',
     cmdType: 'mknn-cmd',
     stateType: 'mknn-state',
     keyType: 'mknn-key',
@@ -2026,7 +2083,7 @@ const EMBEDDED_ANIMS = [
   {
     slideIdx: slides.findIndex(s => s.id === 'slide-jepa-caption'),
     iframe: document.getElementById('jepa-caption-iframe'),
-    pill: document.getElementById('jepa-caption-step-pill'),
+    pillId: 'jepa-caption-step-pill',
     cmdType: 'anim-cmd',
     stateType: 'anim-state',
     keyType: 'anim-key',
@@ -2037,7 +2094,7 @@ const EMBEDDED_ANIMS = [
   {
     slideIdx: slides.findIndex(s => s.id === 'slide-pk-transfer'),
     iframe: document.getElementById('pk-transfer-iframe'),
-    pill: document.getElementById('pk-transfer-step-pill'),
+    pillId: 'pk-transfer-step-pill',
     cmdType: 'anim-cmd',
     stateType: 'anim-state',
     keyType: 'anim-key',
@@ -2048,7 +2105,7 @@ const EMBEDDED_ANIMS = [
   ...[['method', 'mx', 3], ['darkmemory', 'fig6', 3], ['shared', 'ss', 3], ['imprint', 'imp', 4]].map(([name, figId, total]) => ({
     slideIdx: slides.findIndex(s => s.id === `slide-pk-${name}`),
     iframe: document.getElementById(`pk-${name}-iframe`),
-    pill: null,
+    pillId: null,
     cmdType: 'anim-cmd',
     stateType: 'anim-state',
     keyType: 'anim-key',
@@ -2063,13 +2120,11 @@ function getAnimForSlide(slideIdx) {
 
 let current = 0;
 
-const SECTION_LABELS = {
-  setup:   { num: '00', name: 'setup & roadmap' },
-  prh:     { num: '01', name: 'prh (2024)' },
-  jepa:    { num: '02', name: 'prh + jepas' },
-  keys:    { num: '03', name: "plato's key" },
-  systems: { num: '04', name: 'ml systems' }
-};
+const SECTION_NUMS = { setup: '00', prh: '01', jepa: '02', keys: '03', systems: '04' };
+function sectionLabel(section) {
+  const key = SECTION_NUMS[section] ? section : 'setup';
+  return { num: SECTION_NUMS[key], name: UI[LANG].sections[key] };
+}
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -2080,8 +2135,9 @@ function sendAnimCmd(anim, action, index) {
 }
 
 function updateAnimPill(anim) {
-  if (!anim || !anim.pill) return;
-  anim.pill.textContent = `Step ${anim.idx + 1} / ${anim.total} · Press → for next step · Shift+→ skip slide`;
+  if (!anim || !anim.pillId) return;
+  const pill = document.getElementById(anim.pillId);
+  if (pill) pill.textContent = UI[LANG].pill(anim.idx + 1, anim.total);
 }
 
 window.addEventListener('message', e => {
@@ -2099,6 +2155,7 @@ window.addEventListener('message', e => {
       else if (d.key === 'ArrowLeft') stepBackward(Boolean(d.shiftKey));
       else if (d.key === 't' || d.key === 'T') toggleTheme();
       else if (d.key === 'n' || d.key === 'N') openPresenter();
+      else if (d.key === 'l' || d.key === 'L') toggleLang();
       else if (d.key === 'g' || d.key === 'G') toggleGlossary();
       return;
     }
@@ -2108,7 +2165,7 @@ window.addEventListener('message', e => {
 function updateChrome() {
   const slide = slides[current];
   const section = slide.dataset.section || 'setup';
-  const lbl = SECTION_LABELS[section] || SECTION_LABELS.setup;
+  const lbl = sectionLabel(section);
   document.querySelector('#topbar .section-marker').innerHTML =
     `<span class="num">${lbl.num}</span> ${lbl.name}`;
   document.querySelector('#topbar .counter').innerHTML =
@@ -2236,6 +2293,8 @@ document.addEventListener('keydown', e => {
     goTo(totalSlides - 1);
   } else if (e.key === 't' || e.key === 'T') {
     toggleTheme();
+  } else if (e.key === 'l' || e.key === 'L') {
+    toggleLang();
   } else if (e.key === 'n' || e.key === 'N') {
     e.preventDefault();
     openPresenter();
@@ -2285,7 +2344,7 @@ document.getElementById('presenter-btn').addEventListener('click', e => {
 });
 
 function getSlideTitle(slide) {
-  if (!slide) return '— end of deck —';
+  if (!slide) return UI[LANG].end;
   const h = slide.querySelector('h2, h1, h3');
   if (h) return h.textContent.trim().replace(/\s+/g, ' ');
   return slide.dataset.section || 'Slide';
@@ -2295,7 +2354,7 @@ function renderPresenter() {
   if (!isPresenter) return;
   const slide = slides[current];
   const next = slides[current + 1];
-  const lbl = SECTION_LABELS[slide.dataset.section || 'setup'] || SECTION_LABELS.setup;
+  const lbl = sectionLabel(slide.dataset.section || 'setup');
   document.querySelector('#presenter-view .pv-counter').innerHTML =
     `<span class="cur">${pad(current + 1)}</span> / ${pad(totalSlides)}`;
   document.querySelector('#presenter-view .pv-title').textContent = getSlideTitle(slide);
@@ -2303,10 +2362,10 @@ function renderPresenter() {
     `<span class="num">${lbl.num}</span> ${lbl.name}`;
   const aside = slide.querySelector('aside.notes');
   const notesEl = document.querySelector('#presenter-view .pv-notes');
-  notesEl.innerHTML = aside ? aside.innerHTML : '<p><em>No speaker notes for this slide.</em></p>';
+  notesEl.innerHTML = aside ? aside.innerHTML : `<p><em>${UI[LANG].noNotes}</em></p>`;
   notesEl.scrollTop = 0;
   document.querySelector('#presenter-view .pv-next b').textContent =
-    next ? getSlideTitle(next) : '— end of deck —';
+    next ? getSlideTitle(next) : UI[LANG].end;
 }
 
 if (channel) {
@@ -2316,6 +2375,8 @@ if (channel) {
       suppressBroadcast = true;
       goTo(e.data.slide);
       suppressBroadcast = false;
+    } else if (e.data.type === 'lang' && e.data.lang !== LANG) {
+      setLang(e.data.lang, true);
     } else if (e.data.type === 'request-state' && !isPresenter) {
       channel.postMessage({ type: 'goto', slide: current });
     }
@@ -2339,11 +2400,46 @@ EMBEDDED_ANIMS.forEach(anim => {
   if (anim.iframe) {
     anim.iframe.addEventListener('load', () => {
       if (current === anim.slideIdx && !isPresenter) {
-        sendAnimCmd(anim, 'goto', 0);
+        sendAnimCmd(anim, 'goto', anim.idx);
       }
     });
   }
 });
+
+
+// ---- Language switching ----
+function setLang(l, fromBroadcast) {
+  LANG = l === 'pl' ? 'pl' : 'en';
+  localStorage.setItem('prh-lang', LANG);
+  document.documentElement.setAttribute('lang', LANG);
+  i18nEls.forEach(el => {
+    const k = el.dataset.i18n;
+    el.innerHTML = (LANG === 'pl' && PL[k] !== undefined) ? PL[k] : el._en;
+  });
+  // Chrome
+  document.getElementById('glossary-btn').textContent = UI[LANG].glossary;
+  document.getElementById('presenter-btn').textContent = UI[LANG].notes;
+  document.getElementById('lang-toggle').textContent = UI[LANG].lang;
+  document.getElementById('g-search').placeholder = UI[LANG].search;
+  document.querySelector('#presenter-view .pv-next').firstChild.nodeValue = UI[LANG].next + ' ';
+  document.querySelector('#presenter-view .pv-clock .lab').textContent = UI[LANG].elapsed;
+  document.querySelectorAll('#presenter-view .pv-clock .lab')[1].textContent = UI[LANG].clock;
+  if (isPresenter) document.title = UI[LANG].presenterTitle;
+  updateThemeButton();
+  // Embedded animations are separate documents: reload them with ?lang=
+  EMBEDDED_ANIMS.forEach(anim => {
+    if (!anim.iframe) return;
+    const base = ANIM_SRC[anim.iframe.id];
+    const want = LANG === 'pl' ? base + (base.includes('?') ? '&' : '?') + 'lang=pl' : base;
+    if (anim.iframe.getAttribute('src') !== want) anim.iframe.setAttribute('src', want);
+    updateAnimPill(anim);
+  });
+  updateChrome();
+  renderPresenter();
+  if (channel && !fromBroadcast) channel.postMessage({ type: 'lang', lang: LANG });
+}
+function toggleLang() { setLang(LANG === 'pl' ? 'en' : 'pl'); }
+document.getElementById('lang-toggle').addEventListener('click', e => { e.stopPropagation(); toggleLang(); });
 
 // Init
 slides[0].classList.remove('active');
@@ -2354,9 +2450,10 @@ updateChrome();
 if (isIframe) {
   document.documentElement.classList.add('in-iframe');
 }
+setLang(LANG, true);   // apply the saved / requested language (also sets button labels)
 if (isPresenter) {
   document.documentElement.classList.add('presenter-mode');
-  document.title = '🎤 Presenter Notes — Platonic Representation';
+  document.title = UI[LANG].presenterTitle;
   renderPresenter();
   if (channel) channel.postMessage({ type: 'request-state' });
   updateClocks();

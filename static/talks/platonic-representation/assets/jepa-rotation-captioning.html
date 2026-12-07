@@ -11,8 +11,14 @@
   :root {
     --bg: #FAFAF7;
     --ink: #222220;
-    --muted: #6b6b66;
+    --muted: #66665F;
     --line: #DEDED8;
+    /* darker text versions of the accents (>= 4.5:1 on the light background) */
+    --text-ink: #A85B22;
+    --img-ink: #3B6896;
+    --match-ink: #1F7F3A;
+    --miss-ink: #BF3B3B;
+    --warn-ink: #A8601A;
     --card: #F2F2EE;
     --frame: #FFFFFF;
     --text: #C8783A;     /* Text-JEPA / Decoder accent (warm amber) */
@@ -76,11 +82,11 @@
     white-space: nowrap;
     transition: opacity .25s;
   }
-  .question em { font-style: normal; color: var(--text); }
-  .question em.b { color: var(--img); }
-  .question em.g { color: var(--match); }
-  .question em.r { color: var(--miss); }
-  .question em.w { color: var(--warn); }
+  .question em { font-style: normal; color: var(--text-ink); }
+  .question em.b { color: var(--img-ink); }
+  .question em.g { color: var(--match-ink); }
+  .question em.r { color: var(--miss-ink); }
+  .question em.w { color: var(--warn-ink); }
   .question em.p { color: var(--dec); }
   .fading { opacity: 0 !important; }
 
@@ -125,11 +131,11 @@
   .m-noise #textModelCol { left: 40px; top: 256px; opacity: 1; }
 
   .stackTitle {
-    font: 700 13px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+    font: 700 16px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase;
     text-align: center; margin-bottom: 2px;
   }
-  #textModelCol .stackTitle { color: var(--text); }
-  #imgModelCol  .stackTitle { color: var(--img); }
+  #textModelCol .stackTitle { color: var(--text-ink); }
+  #imgModelCol  .stackTitle { color: var(--img-ink); }
 
   .modelShell {
     position: relative; height: 292px;
@@ -144,11 +150,11 @@
   #imgModelCol  .modelShell { border-color: color-mix(in srgb, var(--img) 45%, var(--line)); }
 
   .modelShell .shellTag {
-    font: 700 12px/1.25 var(--mono); text-align: center; text-transform: uppercase;
+    font: 700 14.5px/1.25 var(--mono); text-align: center; text-transform: uppercase;
     color: var(--muted);
   }
   .modelShell .shellFrozen {
-    font: 700 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px;
+    font: 700 13.5px/1 var(--mono); padding: 4px 7px; border-radius: 6px;
     background: var(--card); border: 1px solid var(--line); color: var(--ink);
   }
   .modelShell.is-pulsing#textShell {
@@ -240,20 +246,20 @@
   }
   .spaceLabel .dimTag {
     display: inline-block; vertical-align: 1px;
-    font-size: 12.5px; font-weight: 700; text-transform: none; letter-spacing: 0;
+    font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0;
     color: var(--ink); background: var(--card); border: 1px solid var(--line);
     padding: 3px 8px; border-radius: 6px; margin-left: 8px;
   }
   .spaceLabel .rPill {
-    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
-    color: #fff; background: var(--match); padding: 5px 12px; border-radius: 8px;
+    font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    color: #fff; background: #2E8B47; padding: 5px 12px; border-radius: 8px;
     opacity: 0; transform: scale(.9); transition: opacity .35s ease, transform .35s var(--ease);
   }
   .m-rot .spaceLabel .rPill { opacity: 1; transform: none; }
 
-  #textBox .spaceLabel { color: var(--text); }
-  .m-rot #textBox .spaceLabel { color: var(--match); }
-  #imgBox  .spaceLabel { color: var(--img); }
+  #textBox .spaceLabel { color: var(--text-ink); }
+  .m-rot #textBox .spaceLabel { color: var(--match-ink); }
+  #imgBox  .spaceLabel { color: var(--img-ink); }
 
   .spaceSvg {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -275,14 +281,14 @@
 
   .svdTop {
     display: flex; align-items: center; justify-content: space-between;
-    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em;
-    color: var(--match);
+    font: 700 16.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em;
+    color: var(--match-ink);
   }
   .svdBadge {
-    font: 700 11px/1 var(--mono); padding: 4px 8px; border-radius: 6px;
+    font: 700 13.5px/1 var(--mono); padding: 4px 8px; border-radius: 6px;
     background: color-mix(in srgb, var(--match) 12%, #fff);
     border: 1px solid color-mix(in srgb, var(--match) 40%, var(--line));
-    color: var(--match); text-transform: none;
+    color: var(--match-ink); text-transform: none;
   }
   .svdStep {
     border-radius: 13px; background: var(--card); border: 1.5px solid var(--line);
@@ -299,18 +305,18 @@
     background: color-mix(in srgb, var(--miss) 7%, #fff);
   }
   .svdNum {
-    font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
     color: var(--muted); margin-bottom: 5px;
   }
   .svdMath {
     font: 700 16px/1.3 var(--mono); color: var(--ink);
   }
-  .svdMath b.t { color: var(--text); }
-  .svdMath b.i { color: var(--img); }
-  .svdMath b.g { color: var(--match); }
-  .svdMath b.r { color: var(--miss); }
+  .svdMath b.t { color: var(--text-ink); }
+  .svdMath b.i { color: var(--img-ink); }
+  .svdMath b.g { color: var(--match-ink); }
+  .svdMath b.r { color: var(--miss-ink); }
   .svdSub {
-    font: 500 12.5px/1.3 Inter, sans-serif; color: var(--muted); margin-top: 4px;
+    font: 500 15px/1.3 Inter, sans-serif; color: var(--muted); margin-top: 4px;
   }
   .svdArrow {
     text-align: center; font: 700 15px/1 var(--mono); color: var(--muted);
@@ -330,7 +336,7 @@
   .decOuterLabel {
     position: absolute; left: 0; top: -38px;
     display: inline-block;
-    font: 700 13px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+    font: 700 16px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase;
     color: #fff; background: var(--dec);
     padding: 5px 12px; border-radius: 8px;
   }
@@ -342,11 +348,11 @@
 
   .decTop {
     display: flex; align-items: center; justify-content: space-between;
-    font: 700 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em;
+    font: 700 17px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em;
     color: var(--dec);
   }
   .decPill {
-    font: 700 11px/1 var(--mono); padding: 4px 8px; border-radius: 6px;
+    font: 700 13.5px/1 var(--mono); padding: 4px 8px; border-radius: 6px;
     background: color-mix(in srgb, var(--dec) 12%, #fff);
     border: 1px solid color-mix(in srgb, var(--dec) 35%, var(--line));
     color: var(--dec); text-transform: none;
@@ -367,7 +373,7 @@
     background: color-mix(in srgb, var(--match) 8%, #fff);
   }
   .decInputLabel {
-    font: 700 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    font: 700 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
     color: var(--muted); margin-bottom: 6px;
   }
   .decInputVal {
@@ -388,7 +394,7 @@
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--dec) 22%, transparent);
   }
   .decBrain .bTitle { font: 800 18px/1.15 Inter, sans-serif; color: var(--ink); }
-  .decBrain .bSub   { font: 600 12.5px/1.3 var(--mono); color: var(--muted); margin-top: 5px; }
+  .decBrain .bSub   { font: 600 15px/1.3 var(--mono); color: var(--muted); margin-top: 5px; }
 
   .decOutputBox {
     border-radius: 14px; background: #FAFAF7; border: 2px solid var(--line);
@@ -401,7 +407,7 @@
     background: color-mix(in srgb, var(--match) 8%, #fff);
   }
   .decOutLabel {
-    font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
     color: var(--muted);
   }
   .decOutText {
@@ -434,14 +440,14 @@
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--match) 20%, transparent);
   }
   .inferCard .icTag {
-    font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    font: 700 13.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
     color: var(--muted); margin-bottom: 6px;
   }
   .inferCard .icTitle { font: 700 16px/1.2 var(--mono); color: var(--ink); }
-  .inferCard .icSub   { font: 500 12.5px/1.3 Inter, sans-serif; color: var(--muted); margin-top: 4px; }
+  .inferCard .icSub   { font: 500 15px/1.3 Inter, sans-serif; color: var(--muted); margin-top: 4px; }
   .inferCard .oodBadge {
     display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px;
-    font: 700 11px/1 var(--mono); color: var(--img);
+    font: 700 13.5px/1 var(--mono); color: var(--img-ink);
     background: color-mix(in srgb, var(--img) 12%, #fff);
   }
   .inferImgIcon {
@@ -516,9 +522,9 @@
   .oodCheck {
     position: absolute; top: -11px; right: -11px;
     width: 22px; height: 22px; border-radius: 50%;
-    background: var(--match); color: #fff;
+    background: #2E8B47; color: #fff;
     display: grid; place-items: center;
-    font: 800 12px/1 var(--mono);
+    font: 800 14.5px/1 var(--mono);
     opacity: 0; transform: scale(.4);
     transition: opacity .25s ease, transform .28s var(--ease);
   }
@@ -549,13 +555,13 @@
     transition: opacity .42s ease, transform .42s var(--ease);
   }
   .infoCard.on { opacity: 1; transform: none; }
-  .icKick { font: 700 14.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .icKick { font: 700 17.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
   .icMain { font-size: 26.5px; line-height: 1.26; font-weight: 700; color: var(--ink); }
-  .icMain b.t { color: var(--text); }
-  .icMain b.i { color: var(--img); }
-  .icMain b.g { color: var(--match); }
-  .icMain b.r { color: var(--miss); }
-  .icMain b.w { color: var(--warn); }
+  .icMain b.t { color: var(--text-ink); }
+  .icMain b.i { color: var(--img-ink); }
+  .icMain b.g { color: var(--match-ink); }
+  .icMain b.r { color: var(--miss-ink); }
+  .icMain b.w { color: var(--warn-ink); }
   .icMain b.p { color: var(--dec); }
   .icSub  { font-size: 18.5px; color: var(--muted); line-height: 1.36; max-width: 860px; }
   .icFormula {
@@ -564,11 +570,11 @@
     background: var(--card); border: 1px solid var(--line);
     padding: 6px 14px; border-radius: 8px;
   }
-  .icFormula b { color: var(--match); }
-  .icFormula b.w { color: var(--warn); }
+  .icFormula b { color: var(--match-ink); }
+  .icFormula b.w { color: var(--warn-ink); }
   .icNote {
     margin-top: 2px;
-    font-size: 14.5px; line-height: 1.32; color: var(--muted);
+    font-size: 17.5px; line-height: 1.32; color: var(--muted);
     background: var(--card); border: 1px solid var(--line);
     padding: 6px 14px; border-radius: 8px;
   }
@@ -579,7 +585,7 @@
     border: 2px solid var(--match);
     padding: 8px 18px; border-radius: 10px;
   }
-  .icNote.hl b { color: var(--match); font-weight: 800; }
+  .icNote.hl b { color: var(--match-ink); font-weight: 800; }
 
   /* ---------- Bottom Caption ---------- */
   .cap {
@@ -596,7 +602,7 @@
     position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     background: #fff; border-top: 1px solid var(--line);
-    font: 500 14px/1 var(--mono); z-index: 20;
+    font: 500 17px/1 var(--mono); z-index: 20;
   }
   .controls button {
     font: inherit; color: var(--ink); background: var(--card);
@@ -614,9 +620,15 @@
   .controls .speed input { width: 120px; accent-color: var(--ink); cursor: pointer; }
   .controls .speed output { min-width: 44px; color: var(--ink); }
   body.no-controls .controls { display: none; }
+  /* Embedded in the slide deck: controls appear only on hover, doc title hidden (slide already names it) */
+  body.embedded .controls { opacity: 0; transition: opacity .25s ease; background: color-mix(in srgb, #fff 92%, transparent); }
+  body.embedded:hover .controls { opacity: 1; }
+  body.embedded .docTitle { display: none; }
 </style>
 </head>
 <body>
+<script src="i18n-anim-pl.js"></script>
+<script src="i18n-anim.js"></script>
 
 <div class="stage m-prep" id="stage">
   <div class="docTitle">PRH + JEPAs (2026) <span>· Rotation Captioning Walkthrough</span></div>
@@ -699,13 +711,13 @@
     <div class="inferArrow">↓</div>
     <div class="inferCard" id="icDino">
       <div class="icTag">Vision Encoder</div>
-      <div class="icTitle" style="color:var(--img)">Frozen DINOv2 / v3</div>
+      <div class="icTitle" style="color:var(--img-ink)">Frozen DINOv2 / v3</div>
       <div class="icSub">embeds image → x</div>
     </div>
     <div class="inferArrow">↓</div>
     <div class="inferCard" id="icRot">
       <div class="icTag">Closed-Form Map</div>
-      <div class="icTitle" style="color:var(--match)">Multiply by R</div>
+      <div class="icTitle" style="color:var(--match-ink)">Multiply by R</div>
       <div class="icSub">ê = R x (SVD from Step 3)</div>
     </div>
   </div>
@@ -723,7 +735,7 @@
     </div>
     <div class="decArrow">↓</div>
     <div class="decBrain" id="decBrain">
-      <div class="bSub" id="decBrainSub" style="margin-top:0; font-size:14px; color:var(--ink); line-height:1.38;">reconstruct caption from<br>embedding + noise</div>
+      <div class="bSub" id="decBrainSub" style="margin-top:0; font-size:17px; color:var(--ink); line-height:1.38;">reconstruct caption from<br>embedding + noise</div>
     </div>
     <div class="decArrow">↓</div>
     <div class="decOutputBox" id="decOutputBox">
@@ -1110,7 +1122,7 @@
       html += `<path d="M ${cx + r * 0.72} ${cy - r * 0.69} A ${r} ${r} 0 0 0 ${cx - r * 0.55} ${cy - r * 0.83}" fill="none" stroke="#3FAE5A" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>`;
       html += `<polygon points="${cx - r * 0.55 - 10},${cy - r * 0.83 + 2} ${cx - r * 0.55 + 4},${cy - r * 0.83 - 9} ${cx - r * 0.55 + 5},${cy - r * 0.83 + 7}" fill="#3FAE5A" opacity="0.9"/>`;
       html += `<rect x="${cx - 64}" y="${cy - r - 28}" width="128" height="24" rx="7" fill="#EEF8F0" stroke="#3FAE5A" stroke-width="1.3"/>`;
-      html += `<text x="${cx}" y="${cy - r - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#24783a">rotate by R</text>`;
+      html += `<text x="${cx}" y="${cy - r - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#24783a">rotate by R</text>`;
     }
     if (showGaps) {
       ITEMS.forEach((_, i) => {
@@ -1124,7 +1136,7 @@
       const [aix, aiy] = toSvgXY(box, imgCoordAtAngle(0, 0));
       const bx = aix, by = aiy + 42;
       html += `<rect x="${bx - 68}" y="${by - 13}" width="136" height="26" rx="7" fill="#FFF3F3" stroke="#E06666" stroke-width="1.5"/>`;
-      html += `<text x="${bx}" y="${by + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#C44242">angle gap (c &lt; 1)</text>`;
+      html += `<text x="${bx}" y="${by + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="700" fill="#C44242">angle gap (c &lt; 1)</text>`;
     }
     textSvg.innerHTML = html;
   }
@@ -1181,7 +1193,7 @@
         // Radius annotation on active halo
         html += `<line x1="${cx}" y1="${cy}" x2="${cx + haloR}" y2="${cy}" stroke="#9a5210" stroke-width="1.8"/>`;
         html += `<rect x="${cx + 6}" y="${cy - 24}" width="44" height="20" rx="5" fill="#FFF7EC" stroke="#D9822B" stroke-width="1.2"/>`;
-        html += `<text x="${cx + 28}" y="${cy - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a5210">σ</text>`;
+        html += `<text x="${cx + 28}" y="${cy - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#9a5210">σ</text>`;
       }
     });
 
@@ -1191,7 +1203,7 @@
         const [lx, ly] = toSvgXY(box, [OOD_TEXT_COORD[0] + OOD_RESIDUAL[0], OOD_TEXT_COORD[1] + OOD_RESIDUAL[1]]);
         html += `<line x1="${ox}" y1="${oy}" x2="${lx}" y2="${ly}" stroke="#3FAE5A" stroke-width="2.5" stroke-dasharray="4 3"/>`;
         html += `<rect x="${ox - 48}" y="${oy + haloR + 6}" width="96" height="22" rx="6" fill="#EEF8F0" stroke="#3FAE5A" stroke-width="1.3"/>`;
-        html += `<text x="${ox}" y="${oy + haloR + 21}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#24783a">✓ within σ</text>`;
+        html += `<text x="${ox}" y="${oy + haloR + 21}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#24783a">✓ within σ</text>`;
       }
     }
 
@@ -1324,13 +1336,13 @@
       } else if (name === 's3_rotate') {
         rotCardMain.innerHTML = `Rotating <b class="i">Image Space (X)</b> onto <b class="t">Text Space (Y)</b>`;
         svdStep3.classList.add('is-active');
-        svdStep3Sub.innerHTML = `applying <b style="color:var(--match)">R = U Vᵀ</b> to Image Space…`;
+        svdStep3Sub.innerHTML = `applying <b style="color:var(--match-ink)">R = U Vᵀ</b> to Image Space…`;
         renderRotSvg(box, true, false);
         animateImageCloudRotation(box, ROT_DEG, 0, 1250);
       } else if (name === 's3_gap') {
         rotCardMain.innerHTML = `Rotated images land near their captions — with a small <b class="r">angle gap</b>`;
         svdStep3.classList.add('is-gap');
-        svdStep3Sub.innerHTML = `measured residual: <b style="color:var(--miss)">cos(R x, y) = c &lt; 1</b>`;
+        svdStep3Sub.innerHTML = `measured residual: <b style="color:var(--miss-ink)">cos(R x, y) = c &lt; 1</b>`;
         ITEMS.forEach((_, i) => {
           const [ix, iy] = toStageXY(box, imgCoordAtAngle(i, 0));
           imgNodes[i].style.left = ix + 'px';
@@ -1354,7 +1366,7 @@
       decTopTitle.textContent = 'Fine-tune Qwen2.5-1.5B';
       decPill.style.display = 'none';
       decInputLabel.textContent = 'Embedding + noise';
-      decInputVal.innerHTML = `caption + <span style="color:var(--warn)">σ</span>`;
+      decInputVal.innerHTML = `caption + <span style="color:var(--warn-ink)">σ</span>`;
       decBrainSub.innerHTML = `reconstruct caption from<br>embedding + noise`;
       decOutLabel.textContent = 'Trained to Output (clean)';
 
@@ -1404,13 +1416,13 @@
         const dotY = sy + 0.38 * haloR;
         renderStageArrows('noise', null, [dotX, dotY]);
 
-        decInputVal.innerHTML = `${item.label} + <span style="color:var(--warn)">σ</span>`;
+        decInputVal.innerHTML = `${item.label} + <span style="color:var(--warn-ink)">σ</span>`;
         timers.push(later(() => {
           decBrain.classList.add('is-firing');
           decOutputBox.classList.add('is-ready');
           if (activeIdx === 2) {
             // Show bad prediction example ("nana") from noisy embedding
-            decOutText.innerHTML = `<span style="color:var(--miss)">"nana" ✗</span>`;
+            decOutText.innerHTML = `<span style="color:var(--miss-ink)">"nana" ✗</span>`;
           } else {
             decOutText.textContent = `"${item.label}"`;
           }
@@ -1630,7 +1642,7 @@
   stopBtn.onclick = () => setRunning(!running);
 
   addEventListener('keydown', e => {
-    if (window.parent && window.parent !== window && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 't' || e.key === 'T' || e.key === 'n' || e.key === 'N')) {
+    if (window.parent && window.parent !== window && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 't' || e.key === 'T' || e.key === 'n' || e.key === 'N' || e.key === 'l' || e.key === 'L')) {
       e.preventDefault();
       window.parent.postMessage({ type: 'anim-key', id: ANIM_ID, key: e.key, shiftKey: e.shiftKey }, '*');
       return;
@@ -1658,7 +1670,18 @@
 
   if (params.has('rec')) document.body.classList.add('no-controls');
 
+  // Embedded in the deck (or ?embed): no controls bar, hide the doc title, crop the stage's outer margins.
+  const embedded = window.self !== window.top || params.has('embed');
+  if (embedded) document.body.classList.add('embedded');
+  const CROP = { x: 28, y: 62, w: 1024, h: 990 };   // visible window of the 1080x1080 stage when embedded
   function fit() {
+    if (embedded) {
+      const s = Math.min(innerWidth / CROP.w, innerHeight / CROP.h);
+      const dx = (540 - (CROP.x + CROP.w / 2)) * s, dy = (540 - (CROP.y + CROP.h / 2)) * s;
+      stage.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+      stage.style.marginBottom = '0px';
+      return;
+    }
     const ctl = document.body.classList.contains('no-controls') ? 0 : 56;
     const h = innerHeight - ctl;
     const s = Math.min(innerWidth / 1080, h / 1080);
