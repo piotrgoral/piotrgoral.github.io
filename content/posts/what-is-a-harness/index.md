@@ -1,7 +1,7 @@
 ---
-title: "I Studied 10 Harnesses. Here’s What I Found."
-displayTitle: "I Studied 10 Harnesses."
-subtitle: "Here’s What I Found."
+title: "Study: What Is a Harness?"
+displayTitle: "Study: What Is a Harness?"
+subtitle: "Analysis of 10 Agent Implementations"
 date: 2026-09-13
 slug: what-is-a-harness
 readingTime: 32

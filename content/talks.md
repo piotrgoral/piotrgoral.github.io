@@ -34,7 +34,7 @@ items:
         label: "Course"
         url: "https://diophontine.github.io/csc490/"
       - kind: "post"
-        label: "Post: I Studied 10 Harnesses"
+        label: "Study: What Is a Harness?"
         url: "/posts/what-is-a-harness/"
 
   - title: "LLM Cost Optimization"

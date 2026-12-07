@@ -20,7 +20,7 @@ items:
         label: "Post: Why Is AI Language So Hard to Understand?"
         url: "/posts/why-ai-language-is-so-hard-to-understand/"
 
-  - title: "I Studied 10 Harnesses. Here's What I Found."
+  - title: "Study: What Is a Harness?"
     url: "/posts/what-is-a-harness/"
     date: "September 2026"
     summary: "A survey of how papers, blogs, books and podcasts define an agent *harness*, a proposed framework (environment, turn lifecycle, verification, plus memory, interfaces and observability), and an analysis of ten real harness implementations against it."
