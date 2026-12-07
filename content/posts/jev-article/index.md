@@ -1,9 +1,9 @@
 ---
-title: "Jev: An LLM That Can't Chat"
+title: "Have you heard about Jev?"
 date: 2026-09-25T00:35:00-04:00
 slug: jev-article
 tags: ["linkedin", "llm", "automation", "structured-output"]
-summary: "Have you heard about Jev?"
+summary: "It punches in the LLM weight class, but in a category it created itself."
 ShowToc: false
 ---
 
