@@ -38,6 +38,10 @@ enableRobotsTXT = true
     name = "linkedin"
     url = "https://www.linkedin.com/in/piotrgoral/"
 
+  [[params.socialIcons]]
+    name = "x"
+    url = "https://x.com/piotrekgrl"
+
 [menu]
   [[menu.main]]
     identifier = "posts"
