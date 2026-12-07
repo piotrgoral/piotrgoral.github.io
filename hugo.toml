@@ -50,6 +50,11 @@ enableRobotsTXT = true
     url = "/tags/"
     weight = 20
   [[menu.main]]
+    identifier = "research"
+    name = "Research"
+    url = "/research/"
+    weight = 12
+  [[menu.main]]
     identifier = "talks"
     name = "Talks"
     url = "/talks/"
