@@ -303,3 +303,85 @@ table td.hm-cell {
   .post-content h3 { font-size: 1.2em; }
   .post-content h4 { font-size: 1.06em; }
 }
+
+/* Card list pages (Projects, Talks) matching /posts/ styling */
+body:has(.card-list) {
+  background: var(--code-bg);
+}
+[data-theme="dark"] body:has(.card-list) {
+  background: var(--theme);
+}
+
+.card-entry .entry-header h2 a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.card-entry .entry-header h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--secondary);
+}
+.card-meta-sep {
+  opacity: 0.6;
+}
+
+.card-entry .card-summary {
+  margin: 10px 0 0;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.card-entry .card-summary p {
+  margin: 0;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.card-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--primary);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.card-pill:hover {
+  border-color: var(--primary);
+  background: var(--tertiary);
+}
+
+.card-pill__icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--secondary);
+}
+.card-pill:hover .card-pill__icon {
+  color: var(--primary);
+}
+.card-pill__ext {
+  font-size: 11.5px;
+  color: var(--secondary);
+  line-height: 1;
+}

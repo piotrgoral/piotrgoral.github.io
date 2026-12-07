@@ -1,12 +1,51 @@
 ---
 title: "Talks"
 url: "/talks/"
+layout: "cards"
 ShowReadingTime: false
 ShowToc: false
 ShowPostNavLinks: false
 ShowBreadCrumbs: false
----
+items:
+  - title: "The Platonic Representation: From Hypothesis to Keys"
+    url: "/talks/platonic-representation/"
+    venue: "The Toronto ML Systems Group"
+    date: "December 2026"
+    links:
+      - kind: "slides"
+        label: "Slides"
+        url: "/talks/platonic-representation/"
+      - kind: "event"
+        label: "Event"
+        url: "https://luma.com/09g65dvq"
+      - kind: "post"
+        label: "Post: How the Platonic Representation Hypothesis Measures Alignment"
+        url: "/posts/mknn-alignment/"
 
-- **[The Platonic Representation: From Hypothesis to Keys](/talks/platonic-representation/)** — [The Toronto ML Systems Group](https://luma.com/09g65dvq), December 2026 · [slides](/talks/platonic-representation/) · related post: [How the Platonic Representation Hypothesis Measures Alignment](/posts/mknn-alignment/)
-- **[Harness Engineering: A New Skill for ML/AI Engineers](/talks/harness-engineering-csc490/)** — guest lecture, [CSC490: ML Engineering Capstone](https://diophontine.github.io/csc490/), University of Toronto, October 16, 2026 · [slides](/talks/harness-engineering-csc490/) · related post: [I Studied 10 Harnesses](/posts/what-is-a-harness/)
-- **[LLM Cost Optimization](https://docs.google.com/presentation/d/1fvKB-hWEIt7m6dpP7s08J_UuXMxW35JebqjR2k18ItI)** — Senior Tech Meetup #14: Optimizing LLMs for Accuracy and Cost, July 21, 2026 · [slides](https://docs.google.com/presentation/d/1fvKB-hWEIt7m6dpP7s08J_UuXMxW35JebqjR2k18ItI) · related post: [TokenMAXxing or TokenMIXxing?](/posts/token-mixing/)
+  - title: "Harness Engineering: A New Skill for ML/AI Engineers"
+    url: "/talks/harness-engineering-csc490/"
+    venue: "Guest lecture, CSC490: ML Engineering Capstone, University of Toronto"
+    date: "October 16, 2026"
+    links:
+      - kind: "slides"
+        label: "Slides"
+        url: "/talks/harness-engineering-csc490/"
+      - kind: "event"
+        label: "Course"
+        url: "https://diophontine.github.io/csc490/"
+      - kind: "post"
+        label: "Post: I Studied 10 Harnesses"
+        url: "/posts/what-is-a-harness/"
+
+  - title: "LLM Cost Optimization"
+    url: "https://docs.google.com/presentation/d/1fvKB-hWEIt7m6dpP7s08J_UuXMxW35JebqjR2k18ItI"
+    venue: "Senior Tech Meetup #14: Optimizing LLMs for Accuracy and Cost"
+    date: "July 21, 2026"
+    links:
+      - kind: "slides"
+        label: "Slides"
+        url: "https://docs.google.com/presentation/d/1fvKB-hWEIt7m6dpP7s08J_UuXMxW35JebqjR2k18ItI"
+      - kind: "post"
+        label: "Post: TokenMAXxing or TokenMIXxing?"
+        url: "/posts/token-mixing/"
+---
