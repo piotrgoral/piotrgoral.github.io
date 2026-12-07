@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness Engineering</title>
+<style>
+  :root {
+    --bg: #eceef2;
+    --paper: #ffffff;
+    --ink: #1f2430;
+    --muted: #5d6475;
+    --line: #d6d9e0;
+    --purple: #4f3f84;
+    --teal: #1d5e5a;
+    --amber: #8b5a1e;
+    --crimson: #8a2c42;
+    --blue: #3f5ebd;
+    --blue-soft: #e4e9f8;
+    --crimson-soft: #e9bcc8;
+    --crimson-faint: #f6e0e6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1b1e26; overflow: hidden; }
+  body {
+    font-family: "IBM Plex Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  /* Fixed 1280x720 stage, scaled to fit the window */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1280px; height: 720px;
+    transform-origin: center center;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    background: var(--bg);
+    display: none; flex-direction: column;
+    padding: 0 0 44px;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .slide > header {
+    display: flex; align-items: center; gap: 18px;
+    padding: 30px 56px 18px;
+  }
+  .slide > header::before {
+    content: ""; width: 8px; height: 40px; border-radius: 2px;
+    background: var(--accent, var(--blue));
+  }
+  .slide h1 {
+    margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .body { flex: 1; min-height: 0; padding: 4px 56px 0; display: flex; flex-direction: column; gap: 16px; }
+
+  ul, ol { margin: 0; padding-left: 26px; }
+  li { font-size: 23px; line-height: 1.6; margin: 24px 0; }
+  li li { font-size: 20px; color: var(--muted); margin: 10px 0; line-height: 1.5; }
+  li::marker { color: var(--accent, var(--blue)); }
+  .sub { display: block; font-size: 19px; color: var(--muted); }
+  .tag { color: var(--accent, var(--blue)); font-weight: 600; }
+
+  table {
+    border-collapse: separate; border-spacing: 0; width: 100%;
+    background: var(--paper); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
+    font-size: 18px;
+  }
+  th {
+    background: var(--accent, var(--blue)); color: #fff; text-align: left;
+    font-weight: 600; padding: 10px 14px;
+  }
+  td { padding: 9px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f6f7f9; }
+  .r { text-align: right; }
+  .muted { color: var(--muted); }
+
+  .figure {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .figure img {
+    max-width: 90%; max-height: 100%; object-fit: contain; cursor: zoom-in;
+    border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+
+  /* Title slide */
+  .slide.title {
+    justify-content: center; align-items: flex-start; padding: 0 96px 44px;
+    background:
+      linear-gradient(90deg, var(--purple) 0 25%, var(--teal) 25% 50%, var(--amber) 50% 75%, var(--crimson) 75% 100%) top / 100% 10px no-repeat,
+      var(--bg);
+  }
+  .slide.title h1 { font-size: 64px; line-height: 1.1; max-width: 1000px; }
+  .slide.title h1 span { display: block; color: var(--blue); font-size: 40px; font-weight: 600; margin-top: 18px; }
+  .author { font-size: 22px; font-weight: 500; color: var(--muted); }
+  .slide.title .author { margin: 32px 0 0; }
+
+  /* About me */
+  .cols { display: grid; grid-template-columns: 420px 1fr; gap: 36px; align-items: start; }
+  .about table { font-size: 15px; }
+  .about td, .about th { padding: 8px 12px; }
+
+  /* Harness map table */
+  .stack {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 130px 18px 18px 230px 18px 130px 52px 1fr;
+    grid-template-rows: repeat(7, 1fr);
+    align-items: center;
+  }
+  .stack .dom { grid-column: 1; align-self: center; font-size: 22px; color: var(--ink); }
+  .stack .line { align-self: stretch; margin: 6px 0; border-left: 2px solid var(--muted); }
+  .stack .layer {
+    grid-column: 4; justify-self: start;
+    font-size: 30px; color: var(--ink); padding: 2px 14px; border-radius: 6px;
+  }
+  .stack .layer.core { background: var(--crimson-soft); box-shadow: 0 0 0 1px var(--crimson); }
+  .stack .layer.spec { background: var(--crimson-faint); box-shadow: 0 0 0 1px #c98a9b; }
+  .stack .harness {
+    grid-column: 7; align-self: stretch; margin: 4px 0;
+    border-left: 5px solid var(--crimson);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stack .harness span {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 18px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--crimson);
+  }
+  .stack .note { grid-column: 8; font-size: 20px; color: var(--crimson); }
+  .legend { display: flex; gap: 28px; font-size: 18px; color: var(--muted); }
+  .legend b { color: var(--crimson); }
+  .chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -1px; margin-right: 8px; background: var(--crimson-soft); box-shadow: 0 0 0 1px var(--crimson); }
+  .chip.light { background: var(--crimson-faint); box-shadow: 0 0 0 1px #c98a9b; }
+
+  .compact li { font-size: 20px; line-height: 1.35; margin: 6px 0; }
+  .compact li li { font-size: 18px; margin: 3px 0; line-height: 1.35; }
+  .spacious > li { font-size: 25px; margin: 40px 0; }
+  .spacious li li { font-size: 23px; margin: 14px 0; }
+  ul > li:first-child { margin-top: 0; }
+
+  .about td, .about th { text-align: left; white-space: nowrap; }
+  .map td, .map th { text-align: left; }
+  .tools table { font-size: 18px; }
+  .tools td, .tools th { padding: 15px 14px; white-space: nowrap; }
+  .tools td:first-child { font-weight: 600; white-space: nowrap; }
+  .tools td:nth-child(2) { color: var(--accent); }
+  .other { font-size: 20px; color: var(--muted); }
+
+  /* Image-only slides */
+  .slide.image-only { padding: 20px 20px 48px; }
+  .slide.image-only .figure img { max-width: 100%; }
+  .slide.image-only.with-link { padding-top: 44px; }
+  .source-link {
+    position: absolute; top: 12px; left: 0; right: 0; text-align: center;
+    font-size: 16px; color: var(--accent, var(--blue)); text-decoration: none;
+  }
+  .source-link:hover { text-decoration: underline; }
+
+  /* Footer */
+  footer {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px; font-size: 16px; color: var(--muted);
+  }
+  .progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent, var(--blue)); transition: width .25s; }
+  footer a { margin-left: 18px; color: var(--accent, var(--blue)); }
+
+  /* Lightbox */
+  #lightbox {
+    position: fixed; inset: 0; background: rgba(15,17,22,.92);
+    display: none; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 94vh; background: #fff; border-radius: 6px; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { overflow: visible; height: auto; background: none; }
+    #stage { position: static; transform: none !important; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; }
+    #lightbox { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 -->
+  <section class="slide title">
+    <h1>Harness engineering<span>a new skill for ML/AI engineers</span></h1>
+    <p class="author">Piotr Goral @ praktika.ai</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide about" style="--accent: var(--purple)">
+    <header><h1>About me</h1></header>
+    <div class="body">
+      <ul>
+        <li>Piotr Goral — AI Engineer @ praktika.ai
+          <span class="sub">8+ YoE · previously consulting, data science, ML/MLOps engineering, freelancing</span>
+        </li>
+      </ul>
+      <div class="cols" style="margin-top:12px">
+      <ul>
+        <li>praktika.ai
+          <ul>
+            <li><span class="tag">Use case:</span> language learning application</li>
+            <li><span class="tag">UX:</span> chatbot-like conversations, with teaching methodology running in the background</li>
+          </ul>
+        </li>
+      </ul>
+      <table>
+        <thead><tr><th>Dimension</th><th class="r">Level</th><th>Comment</th></tr></thead>
+        <tbody>
+          <tr><td>Latency</td><td class="r">Low</td><td>Critical for user experience</td></tr>
+          <tr><td><em>Model quality</em></td><td class="r">High</td><td>Latency wins the quality–latency trade-off</td></tr>
+          <tr><td>Heterogeneity</td><td class="r">High</td><td>STT, <strong>LLM</strong> (my domain), TTS, avatars</td></tr>
+          <tr><td>Traffic randomness</td><td class="r">Medium</td><td>Open-ended, but scoped to language learning</td></tr>
+          <tr><td>Throughput</td><td class="r">High</td><td>Millions of users</td></tr>
+          <tr><td>Engineering resources</td><td class="r">Low</td><td>Small startup</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" style="--accent: var(--blue)">
+    <header><h1>Why harness matters</h1></header>
+    <div class="body">
+      <ul class="compact">
+        <li>Training / fine-tuning an LLM is often not feasible (cost, requires data, catastrophic forgetting, model lock-in)
+          <ul><li>Faster to start a POC / MVP with an off-the-shelf model; train / fine-tune in later stages</li></ul>
+        </li>
+        <li>Small model + good harness &nbsp;&gt;&gt;&nbsp; big model + no harness
+          <ul><li>Claude Code's first differentiator: a model fine-tuned for its own harness</li></ul>
+        </li>
+      </ul>
+      <div class="figure">
+        <img src="images/impact-with-and-without-harness.png" alt="Performance impact of changing the agent harness while keeping the model fixed">
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide map" style="--accent: var(--crimson)">
+    <header><h1>Where harness sits in AI/ML Engineering</h1></header>
+    <div class="body">
+      <ul>
+        <li>The harness connects the application layer to the model(s)
+          <ul><li>The harness can itself be the product (e.g. Claude Code)</li></ul>
+        </li>
+      </ul>
+      <div class="stack">
+        <div class="dom" style="grid-row: 1 / 6">AI Eng</div>
+        <div class="dom" style="grid-row: 5 / 8">Platform</div>
+        <div class="line" style="grid-column: 2; grid-row: 1 / 6"></div>
+        <div class="line" style="grid-column: 3; grid-row: 5 / 8"></div>
+
+        <div class="layer" style="grid-row: 1">Use Case</div>
+        <div class="layer" style="grid-row: 2">UX</div>
+        <div class="layer core" style="grid-row: 3">Application</div>
+        <div class="layer core" style="grid-row: 4">Model</div>
+        <div class="layer spec" style="grid-row: 5">Data</div>
+        <div class="layer spec" style="grid-row: 6">Infra</div>
+        <div class="layer" style="grid-row: 7">Hardware</div>
+
+        <div class="line" style="grid-column: 5; grid-row: 4 / 6"></div>
+        <div class="dom" style="grid-column: 6; grid-row: 4 / 6">Research</div>
+
+        <div class="harness" style="grid-row: 3 / 7"><span>Harness</span></div>
+        <div class="note" style="grid-row: 3">Agent tools, prompt &amp; context engineering</div>
+        <div class="note" style="grid-row: 4">LLM, decision model</div>
+        <div class="note" style="grid-row: 5">Agentic RAG</div>
+        <div class="note" style="grid-row: 6">Env, Permissions</div>
+      </div>
+      <div class="legend">
+        <span><span class="chip"></span>core of the harness</span>
+        <span><span class="chip light"></span>use case specific</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5a: image only -->
+  <section class="slide image-only with-link" style="--accent: var(--teal)">
+    <a class="source-link" href="https://piotrgoral.github.io/posts/what-is-a-harness/" target="_blank" rel="noopener noreferrer">piotrgoral.github.io/posts/what-is-a-harness/</a>
+    <div class="figure">
+      <img src="images/harness-core.png" alt="Core of the harness based on the 10 harnesses analysis">
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" style="--accent: var(--teal)">
+    <header><h1>How to build a harness</h1></header>
+    <div class="body">
+      <ul class="compact">
+        <li>Build order: left → right (Prompt → Context → Agent → Harness core)</li>
+        <li>Each component should be evaluable in isolation</li>
+        <li>Scope grows in stages:
+          <ol>
+            <li>Single response (one turn)</li>
+            <li>Single session (multiple turns)</li>
+            <li>Multiple sessions → next slide</li>
+          </ol>
+        </li>
+      </ul>
+      <div class="figure">
+        <img src="images/harness-core.png" alt="Core of the harness based on the 10 harnesses analysis">
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" style="--accent: var(--blue)">
+    <header><h1>Harness expansion</h1></header>
+    <div class="body">
+      <ul class="compact">
+        <li>Memory / message board — crucial for multi-agent setups</li>
+        <li>Observability — self-awareness about token usage, ideally wired into your evaluation engine (LangSmith, Langfuse, Arize)</li>
+        <li>Self-improving harness / loop — only once the harness core is stable</li>
+      </ul>
+      <div class="figure">
+        <img src="images/harness-expanded.png" alt="Expanded harness">
+      </div>
+    </div>
+  </section>
+
+  <!-- 6b: image only -->
+  <section class="slide image-only" style="--accent: var(--blue)">
+    <div class="figure">
+      <img src="images/harness-expanded.png" alt="Expanded harness">
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide tools" style="--accent: var(--amber)">
+    <header><h1>Tools for building a harness</h1></header>
+    <div class="body">
+      <table>
+        <thead><tr><th>Tool</th><th>Category</th><th>Comment</th></tr></thead>
+        <tbody>
+          <tr><td>deepagents</td><td>Customizable harness</td><td>General-purpose, Claude Code–style; built on LangChain → LangGraph</td></tr>
+          <tr><td>Pydantic AI Harness</td><td>Harness primitives</td><td>Capability library on Pydantic AI; prebuilt Coder / Researcher</td></tr>
+          <tr><td>Cayu</td><td>Framework + runtime</td><td>Domain-specific long-horizon agents; durable, governed; early (v0.x)</td></tr>
+          <tr><td>OpenAI Agents SDK</td><td>Framework + harness</td><td>Agent framework + Codex-style sandbox harness; tuned for OpenAI</td></tr>
+          <tr><td>Claude Agent SDK</td><td>Ready-made harness</td><td>Claude Code as a library; Anthropic models only</td></tr>
+          <tr><td>Hermes</td><td>Personal-assistant harness</td><td>Fine for an MVP; heavy for production; configured in Markdown</td></tr>
+        </tbody>
+      </table>
+      <p class="other">Other: Mastra (TypeScript), Letta (memory-focused)</p>
+    </div>
+  </section>
+
+  <!-- 7b -->
+  <section class="slide" style="--accent: var(--crimson)">
+    <header><h1>Key takeaways</h1></header>
+    <div class="body">
+      <ul class="spacious">
+        <li>The harness connects your application to the model(s), and it can be the product itself</li>
+        <li>Harness engineering is often an easier win than a bigger or fine-tuned model</li>
+        <li>Build left → right (Prompt → Context → Agent → Harness core), and evaluate each piece in isolation</li>
+        <li>Add memory, observability and self-improvement only once the core is stable</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" style="--accent: var(--purple)">
+    <header><h1>Final remarks</h1></header>
+    <div class="body">
+      <ul class="spacious">
+        <li>Everything is new for everyone</li>
+        <li>Prediction: harnesses for non-coding use cases are a huge opportunity
+          <ul>
+            <li>Not generalists like Claude Cowork, BUT specialized for a niche (e.g. Cayu for physical-world finance)</li>
+            <li>Moat: a model fine-tuned on that specific harness (as Claude Code did for coding)</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<div id="lightbox"><img alt=""></div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const lightbox = document.getElementById('lightbox');
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const f = document.createElement('footer');
+    f.innerHTML = `<span>Harness engineering</span><span>${i + 1} / ${slides.length}</span>`;
+    const p = document.createElement('div');
+    p.className = 'progress';
+    p.style.width = `${((i + 1) / slides.length) * 100}%`;
+    s.append(f, p);
+  });
+
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function show(n) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    history.replaceState(null, '', `#${current + 1}`);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (lightbox.classList.contains('open')) {
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') lightbox.classList.remove('open');
+      return;
+    }
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (lightbox.contains(e.target)) { lightbox.classList.remove('open'); return; }
+    if (e.target.closest('a')) return;
+    if (e.target.matches('.figure img')) {
+      lightbox.querySelector('img').src = e.target.src;
+      lightbox.classList.add('open');
+      return;
+    }
+    show(current + (e.clientX > window.innerWidth / 2 ? 1 : -1));
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => show(parseInt(location.hash.slice(1), 10) - 1 || 0));
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
