@@ -9,6 +9,8 @@ ShowToc: false
 
 Are AI Agents a Silver Bullet? Yes and No. In this animation, I break down what’s happening behind the scenes when an AI agent plays a simple game with the user to guess a number. This experiment leads to some interesting insights into the efficiency, complexity, and flexibility of AI agents compared to classic pre-defined pipelines.
 
+<video src="ai-agents.mp4" autoplay muted loop playsinline controls style="display:block;width:100%;max-width:534px;margin:0 auto;border-radius:8px;"></video>
+
 Before diving into insights, let’s briefly cover the task setup.
 
 The game starts with a user providing a range that contains their chosen number. The AI agent can then use the following tools:
@@ -50,10 +52,6 @@ Looking at these factors, a hybrid approach might be the best solution.
 Lastly, I want to highlight manim from 3Blue1Brown, the tool I used to create the animation. This Python-based framework allowed me to directly visualize LangGraph agent logs from LangChain , making it easier to showcase AI agent in action.
 
 What do you think about AI agents versus pre-set workflows? Let me know in the comments
-
-<div style="max-width:560px;margin:2rem auto;">
-<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7302154868910125057" height="800" width="100%" frameborder="0" allowfullscreen loading="lazy" title="Original LinkedIn post" style="border:1px solid #ddd;border-radius:8px;"></iframe>
-</div>
 
 ---
 
