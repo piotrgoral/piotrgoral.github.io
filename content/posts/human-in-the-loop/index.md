@@ -9,6 +9,8 @@ ShowToc: false
 
 As AI agents gain access to powerful/dangerous tools - like the Model Context Protocol (MCP) - it’s important to remember the one tool to rule them all: the Human. In this short video, I demonstrate LangGraph’s human-in-the-loop capabilities, available both during and after task execution. To showcase these features, I used a customized Open Deep Researcher agent integrated into the Agent Chat React.js app (code in the comments).
 
+<video src="human-in-the-loop.mp4" autoplay muted loop playsinline controls style="display:block;width:100%;max-width:538px;margin:0 auto;border-radius:8px;"></video>
+
 Let’s start with how AI agents can interact with humans during task execution using LangGraph Server’s multitask strategy. There are four supported modes:
 
 - Interrupt - Stops the current task but preserves the session state. A new input is added, and the AI agent re-executes. Useful when a long-running or expensive task goes off track but you want to retain context from the current session.
@@ -28,10 +30,6 @@ As you can see, LangGraph offers multiple ways to still keep humans in the loop,
 Lastly, I wanted to highlight the Open Deep Researcher open source project to implement OpenAI’s Deep Research and Agent Chat UI that simplifies integration of LangGraph Server with any LangGraph agent. Thanks also to the AI Makerspace community for the positive push to build, ship, and share from weekly accountability meetings.
 
 \*Fun fact: Interrupt is an error in langgraph’s python implementation.
-
-<div style="max-width:560px;margin:2rem auto;">
-<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7309404494662963200" height="800" width="100%" frameborder="0" allowfullscreen loading="lazy" title="Original LinkedIn post" style="border:1px solid #ddd;border-radius:8px;"></iframe>
-</div>
 
 ---
 
