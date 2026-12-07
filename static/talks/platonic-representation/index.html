@@ -203,7 +203,8 @@ html, body {
 }
 #topbar .counter .cur { color: var(--text); font-weight: 700; }
 
-#theme-toggle, #presenter-btn, #glossary-btn, #lang-toggle {
+#blog-link { text-decoration: none; display: inline-block; }
+#blog-link, #theme-toggle, #presenter-btn, #glossary-btn, #lang-toggle {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -214,7 +215,7 @@ html, body {
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
-#theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover, #lang-toggle:hover {
+#blog-link:hover, #theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover, #lang-toggle:hover {
   border-color: var(--amber);
   color: var(--text);
 }
@@ -845,6 +846,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <span class="section-marker"><span class="num">00</span> setup</span>
   </div>
   <div class="right-tools">
+    <a id="blog-link" href="https://piotrgoral.github.io/talks/" title="Back to piotrgoral.github.io">← Blog</a>
     <button id="glossary-btn" title="Open glossary (G)">📖 Glossary (G)</button>
     <button id="presenter-btn" title="Open synced Presenter Notes window (N)">🎤 Notes (N)</button>
     <button id="lang-toggle" title="Switch language EN / PL (L)">🇵🇱 PL</button>
