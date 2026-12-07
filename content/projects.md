@@ -40,4 +40,16 @@ items:
       - kind: "post"
         label: "Post: Did Your Coding Agent Use the Right Context?"
         url: "/posts/context-reviewer/"
+
+  - title: "smolagents-local-python-debugger-tool"
+    url: "https://github.com/piotrgoral/smolagents-local-python-debugger-tool"
+    date: "February 2025"
+    summary: "An open-source Python debugger tool for Hugging Face `smolagents` that lets code agents inspect internal execution state before an error occurs instead of relying on trial and error."
+    links:
+      - kind: "code"
+        label: "Code"
+        url: "https://github.com/piotrgoral/smolagents-local-python-debugger-tool"
+      - kind: "post"
+        label: "Post: I Built a Debugger for AI Agents"
+        url: "/posts/debugger-for-agents/"
 ---
