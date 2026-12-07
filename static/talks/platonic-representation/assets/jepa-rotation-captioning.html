@@ -674,7 +674,7 @@
   </div>
   <div class="spaceBox" id="imgBox">
     <div class="spaceGrid"></div>
-    <div class="spaceLabel"><span>Image Space<span class="dimTag">1024-D</span></span></div>
+    <div class="spaceLabel"><span>Image Space<span class="dimTag">5120-D</span></span></div>
   </div>
 
   <!-- Step 3 Right SVD / Procrustes Panel -->
@@ -759,7 +759,7 @@
     <div class="infoCard" id="cardMerge">
       <div class="icKick">Step 2 · Bring Both Spaces Together</div>
       <div class="icMain">We can merge both spaces <b class="g">because the models are aligned</b></div>
-      <div class="icSub">By the Platonic Representation Theorem, separately trained encoders share the same geometry — up to one rotation.</div>
+      <div class="icSub">By the Platonic Representation Theorem, ideally, separately trained encoders share the same geometry — up to one rotation.</div>
     </div>
 
     <div class="infoCard" id="cardRot">
@@ -1310,7 +1310,7 @@
       swapHtml(headerEl, '<b>Step 3 of 5</b>');
       swapHtml(qEl, 'Fit one closed-form <em class="g">rotation R</em> via SVD');
       setInfoCard(cardRot);
-      setCaption('<b>Rigid rotation wins OOD:</b> unconstrained linear (−22%) &amp; 2-layer MLP (−28%) overfit Flickr pairs and crash on COCO');
+      setCaption('<b>Rigid rotation wins OOD:</b> unconstrained linear (−22%) &amp; 2-layer MLP (−28%) overfit Flickr pairs and drop on COCO');
 
       clearAllNodeClasses();
       oodTextNode.classList.add('is-hidden');
@@ -1340,7 +1340,7 @@
         renderRotSvg(box, true, false);
         animateImageCloudRotation(box, ROT_DEG, 0, 1250);
       } else if (name === 's3_gap') {
-        rotCardMain.innerHTML = `Rotated images land near their captions — with a small <b class="r">angle gap</b>`;
+        rotCardMain.innerHTML = `Rotated images land near their captions — leaving an <b class="r">angle gap</b>`;
         svdStep3.classList.add('is-gap');
         svdStep3Sub.innerHTML = `measured residual: <b style="color:var(--miss-ink)">cos(R x, y) = c &lt; 1</b>`;
         ITEMS.forEach((_, i) => {

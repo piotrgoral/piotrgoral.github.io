@@ -1030,7 +1030,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
       <div style="margin-bottom: 6px; display: flex; flex-direction: column; gap: 10px;">
         <p data-i18n="s84" style="margin: 0; font-size: 19px; font-weight: 600; color: var(--text);">Always nice to see a deep literature review.</p>
         <blockquote data-i18n="s85" style="margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--green); font-size: 15px; line-height: 1.6; color: var(--text-dim);">
-          We call this converged hypothetical representation the &ldquo;platonic representation&rdquo; in reference to <b style="color: var(--text);">Plato&rsquo;s Allegory of the Cave</b> (Plato, <span class="c-green">c. 375 BC</span>), and his idea of an ideal reality that underlies our sensations. <b style="color: var(--text);">The training data for our algorithms are shadows on the cave wall.</b>
+          We call this converged hypothetical representation the &ldquo;platonic representation&rdquo; in reference to <b style="color: var(--text);">Plato&rsquo;s Allegory of the Cave</b> (Plato, <span class="c-green">c. 375 BC</span>), and his idea of an ideal reality that underlies our sensations. <b style="color: var(--text);">The training data for our algorithms are shadows on the cave wall…</b>
         </blockquote>
       </div>
 
@@ -1154,7 +1154,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
   <div class="split image-left anim d2">
     <div class="fig-frame">
       <img src="assets/prh-fig3.png" alt="PRH Figure 3: Language performance (1-bpb) vs alignment to DINOv2, MAE, IN21K, CLIP">
-      <div data-i18n="s121" class="fig-cap">PRH Fig. 3 — 12 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
+      <div data-i18n="s121" class="fig-cap">PRH Fig. 3 — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
     </div>
 
     <div>
@@ -1168,7 +1168,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
   <aside class="notes">
     <h4 data-i18n="s125">Why Figure 3 Made Waves</h4>
     <ul>
-      <li data-i18n="s126">Neither <code>llama-65b</code> nor <code>DINOv2-giant</code> ever saw an image-caption pair. Yet both axes scale monotonically: better LLM (<code>x-axis</code>) + larger DINOv2 (<code>yellow -&gt; purple</code>) = higher mKNN (<code>16x</code> random chance <code>0.01</code>).</li>
+      <li data-i18n="s126">Neither <code>llama-65b</code> nor <code>DINOv2-giant</code> ever saw an image-caption pair. Yet both axes scale monotonically: better LLM (<code>x-axis</code>) + larger DINOv2 (<code>yellow -&gt; purple</code>) = higher mKNN.</li>
       <li data-i18n="s127">Point out the bottom-right subpanel (<code>CLIP I12K ft</code>): taking a general multimodal model and specializing it on a single classification task makes it <em>less</em> aligned with language. That sets up Slide 10 directly.</li>
     </ul>
   </aside>
@@ -1296,7 +1296,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
   <aside class="notes">
     <h4 data-i18n="s175">Connecting the Three Acts</h4>
     <ul>
-      <li data-i18n="s176">Cards 1 &amp; 2 hand the baton directly to Balestriero &amp; LeCun's JEPA paper: <em>can we design an objective + data structure that reaches Platonic alignment 40× faster than next-token LLMs?</em></li>
+      <li data-i18n="s176">Cards 1 &amp; 2 hand the baton directly to Balestriero &amp; LeCun's JEPA paper: <em>can we design an objective + data structure that reaches Platonic alignment with 42× fewer samples than next-token LLMs?</em></li>
       <li data-i18n="s177">Card 3 hands the baton to Hazy Research's Plato's Key: <em>if two models share a kernel, linear algebra says <code>f_B(z) ≈ s R f_A(z)</code>—so let's literally swap activations between frozen LLMs!</em></li>
     </ul>
   </aside>
@@ -1311,7 +1311,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <div class="card tagged red">
       <span data-i18n="s180" class="tag-label">1 · Raw Values Are Still Low</span>
       <h3 data-i18n="s181">Is <code>0.16</code> half full or 84% empty?</h3>
-      <p data-i18n="s182">Cross-modal <code>mKNN</code> climbs from <code>0.10 -&gt; 0.165</code> (up to <code>~0.24</code> on Llama-3-70B), <b>but the theoretical ceiling is <code>1.0</code></b>. Sharing ~2 out of 10 neighbors leaves huge variance unexplained.</p>
+      <p data-i18n="s182">Cross-modal <code>mKNN</code> climbs from <code>0.10 -&gt; 0.165</code>, <b>but the theoretical ceiling is <code>1.0</code></b>. Sharing ~2 out of 10 neighbors leaves huge variance unexplained.</p>
     </div>
 
     <div class="card tagged amber">
@@ -1373,7 +1373,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <h4 data-i18n="s203">Quick Story Transition (~15–20s)</h4>
     <ul>
       <li data-i18n="s204">Skip the JEPA architecture internals — keep the narrative momentum moving.</li>
-      <li data-i18n="s205">Fast forward two years from the May 2024 MIT paper: after introducing <strong>LeJEPA</strong>, Balestriero &amp; LeCun published a follow-up turning PRH from a hypothesis into a formal theorem — proving that two separately trained models converge to the exact same representation up to one orthogonal rotation.</li>
+      <li data-i18n="s205">Fast forward two years from the May 2024 MIT paper: after introducing <strong>LeJEPA</strong>, Balestriero &amp; LeCun published a follow-up turning PRH from a hypothesis into a formal theorem — proving that (under idealized assumptions) two models converge to the exact same representation up to one orthogonal rotation.</li>
       <li data-i18n="s206">Next, we'll look at the practical punchlines from their paper: why <em>views</em> matter more than scale, the 42× efficiency gap vs LLMs, and what happens when you actually apply that rotation.</li>
     </ul>
   </aside>
@@ -1441,7 +1441,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <ul>
       <li data-i18n="s228"><strong>Backbones</strong>: Circles = <code>33M</code> BERT-S, Squares = <code>109M</code> BERT-B. For the LLM baseline, the exact same BERT is made causal with a tied softmax head.</li>
       <li data-i18n="s229"><strong>42× samples vs 14× tokens</strong>: Because Good-view JEPA processes multiple caption views per training sample, <code>42×</code> fewer samples corresponds to <code>14×</code> fewer text tokens read.</li>
-      <li data-i18n="s230"><strong>Skeptical Q ("Isn't Recap-DataComp using LLaVA captions?")</strong>: Two controls rule out distillation: (1) the <code>109M</code> Next-Token (<code>.111</code>) and Bad-View (<code>.087</code>) baselines trained on the <strong>exact same captions</strong> and still lagged; (2) concatenating <code>[cap1 SEP cap2]</code> into Next-Token barely moved alignment (<code>.042 -&gt; .043</code> vs <code>.062</code> JEPA on Flickr).</li>
+      <li data-i18n="s230"><strong>Skeptical Q ("Isn't Recap-DataComp using LLaVA captions?")</strong>: Two controls rule out distillation: (1) the <code>109M</code> Next-Token (<code>.111</code>) and Bad-View (<code>.088</code>) baselines trained on the <strong>exact same captions</strong> and still lagged; (2) concatenating <code>[cap1 SEP cap2]</code> into Next-Token barely moved alignment (<code>.042 -&gt; .043</code> vs <code>.062</code> JEPA on Flickr).</li>
     </ul>
   </aside>
 </section>
@@ -1462,7 +1462,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <ul>
       <li data-i18n="s232"><strong>Step 1 (Embed Pairs)</strong>: Paired items go through Frozen Text-JEPA and Frozen DINOv2/v3 into separate embedding spaces.</li>
       <li data-i18n="s233"><strong>Step 2 (Merge Spaces)</strong>: Text Space slides right and Image Space slides left into one shared space — we can bring them together because the models are aligned (up to one rotation).</li>
-      <li data-i18n="s234"><strong>Step 3 (Fit Rotation <code>R</code>)</strong>: Solve Orthogonal Procrustes in closed form via one SVD (<code>R = UVᵀ</code>, 0 gradients). Image Space rotates onto Text Space, leaving a small residual angle gap (<code>c &lt; 1</code>).</li>
+      <li data-i18n="s234"><strong>Step 3 (Fit Rotation <code>R</code>)</strong>: Solve Orthogonal Procrustes in closed form via one SVD (<code>R = UVᵀ</code>, 0 gradients). Image Space rotates onto Text Space, leaving a residual angle gap (<code>c &lt; 1</code>).</li>
       <li data-i18n="s235"><strong>Step 4 (Text-Only Decoder + Noise <code>σ</code>)</strong>: Zero images! The decoder trains purely on text captions (e.g. Flickr + COCO, including concepts never in the SVD pairs like <code>strawberry</code>) with matched Gaussian noise <code>σ = √(c⁻² − 1)</code> around each clean Text-JEPA vector.</li>
       <li data-i18n="s236"><strong>Step 5 (Inference)</strong>: An unseen OOD test image (🍓) passes through DINO + <code>R</code>, lands within <code>σ</code>, and Qwen2.5-1.5B decodes the caption — reaching <strong>0.838 CIDEr</strong> on COCO (and 0.246 zero-shot on MSR-VTT videos).</li>
       <li data-i18n="s237"><strong>Bridge -&gt; Plato's Key</strong>: Rigid rotation <code>R</code> beats unconstrained linear (<code>-22%</code> OOD on COCO) and 2-layer MLP (<code>-28%</code>) because extra degrees of freedom overfit pairs. And imperfect rotation leaves a distribution gap: JEPA bridges the angular gap at <em>training</em> with noise <code>σ = √(c⁻² − 1)</code>; Plato's Key can't retrain the recipient LLM, so it bridges norm shrinkage at <em>inference</em> with Frobenius scale <code>s</code>.</li>
@@ -1647,7 +1647,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
   </div>
   <aside class="notes">
     <h4 data-i18n="s302">Tying Act II &amp; Act III Together</h4>
-    <p data-i18n="s303">In JEPA (Prop. 1 &amp; Thm. 2), alignment error scales inversely with the spectral eigengap <code>δ = μ_k - μ_{k+1}</code>, so only the top principal modes align reliably across trainings. Plato's Key Fig. 4b shows the exact same curve inside real 1.5B–27B pretrained LLMs!</p>
+    <p data-i18n="s303">In JEPA (Prop. 1 &amp; Thm. 2), alignment error is bounded by 1/ the spectral eigengap <code>δ = μ_k - μ_{k+1}</code>, so only the top principal modes align reliably across trainings. Plato's Key Fig. 4b shows a similar pattern inside real 1.5B–27B pretrained LLMs!</p>
   </aside>
 </section>
 
@@ -1672,7 +1672,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
   </div>
   <aside class="notes">
     <h4 data-i18n="s310">Why Chaining Matters</h4>
-    <p data-i18n="s311">Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—these spaces truly commute!</p>
+    <p data-i18n="s311">Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—the rotations compose consistently!</p>
   </aside>
 </section>
 
@@ -1699,13 +1699,13 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     </div>
     <div class="card tagged blue">
       <span data-i18n="s321" class="tag-label">3 · Mechanistic Insight</span>
-      <h3 data-i18n="s322">Hallucination = bad key</h3>
-      <p data-i18n="s323">Over half of "missing" facts aren't missing from MLP weights at all - the model just formed a noisy lookup key!</p>
+      <h3 data-i18n="s322">Some misses = bad key</h3>
+      <p data-i18n="s323">Many "missing" facts aren't missing from the weights - the key is just off!</p>
     </div>
   </div>
   <aside class="notes">
     <h4 data-i18n="s324">How They Verified Recipient Isn't Just Copying Donor</h4>
-    <p data-i18n="s325">Remember: Donor only gives the representation of the <em>movie title</em> <code>"Interstellar"</code> (early-mid layer)—not <code>"Christopher Nolan"</code>. Recipient's own frozen MLP layers do the key-value lookup to produce <code>"Christopher Nolan"</code>. That proves a huge chunk of factual failures are <strong>query/addressing bugs</strong>, not storage bugs.</p>
+    <p data-i18n="s325">Remember: Donor only gives the representation of the <em>movie title</em> <code>"Interstellar"</code> (early-mid layer)—not <code>"Christopher Nolan"</code>. Recipient's own frozen MLP layers do the key-value lookup to produce <code>"Christopher Nolan"</code>. That suggests a huge chunk of factual failures are <strong>query/addressing bugs</strong>, not storage bugs.</p>
   </aside>
 </section>
 
@@ -1724,7 +1724,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
       <ul class="clean green">
         <li data-i18n="s329"><b>From <code>O(M²)</code> pairs to <code>O(M)</code> keys</b>: Because rotations chain (<code>99%</code>) and compress (<code>256–512D</code>), we don't need pairwise bridges between every model pair.</li>
         <li data-i18n="s330"><b>Universal concept bus</b>: Every model only needs <b>one "Plato's Key" <code>(R_i, s_i)</code></b> mapping its internal activations to and from a canonical coordinate frame.</li>
-        <li data-i18n="s331"><b>Back to our opening question</b>: Twelve labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
+        <li data-i18n="s331"><b>Back to our opening question</b>: Eight labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
         <li data-i18n="s332"><b>And if the frame is shared</b>, a fact read from one model's frame could be <b>written into another's</b>. That's the next hint.</li>
       </ul>
     </div>
@@ -1825,7 +1825,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <div class="card tagged red">
       <span data-i18n="s378" class="tag-label">Boundary 3 · Scope</span>
       <h3 data-i18n="s379">Entity keys ≠ multi-step reasoning</h3>
-      <p data-i18n="s380">Swapping single-hop subject nouns (<code>"France"</code>, <code>"Interstellar"</code>) works in <code>1.5B–32B</code> models. Rotating multi-hop reasoning traces, code plans, or full KV caches is still wide open.</p>
+      <p data-i18n="s380">Swapping single-hop subject nouns (<code>"France"</code>, <code>"Interstellar"</code>) works in <code>1.5B–27B</code> models. Rotating multi-hop reasoning traces, code plans, or full KV caches is still wide open.</p>
     </div>
   </div>
 
@@ -1863,7 +1863,7 @@ html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !importan
     <div class="card tagged blue">
       <span data-i18n="s397" class="tag-label">Step 2 · PRH with JEPAs (Oct 2026)</span>
       <h3 data-i18n="s398">Convergence comes from nuisance-free positive views - not brute-force LLM scale</h3>
-      <p data-i18n="s399">Separate unimodal JEPAs trained on multi-view scenes provably align up to <b>one orthogonal rotation</b>, matching next-token training with <b>42× fewer samples</b> - and at full scale beating Qwen2.5-72B &amp; Llama-3-70B on alignment with vision.</p>
+      <p data-i18n="s399">Separate unimodal JEPAs trained on multi-view scenes provably align (in theory) up to <b>one orthogonal rotation</b>, matching next-token training with <b>42× fewer samples</b> - and at full scale beating Qwen2.5-72B &amp; Llama-3-70B on alignment with vision.</p>
     </div>
 
     <div class="card tagged green">
