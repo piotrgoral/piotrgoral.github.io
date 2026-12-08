@@ -17,6 +17,8 @@
     document.documentElement.setAttribute('data-theme', t);
     var lg = params.get('lang') || localStorage.getItem('prh-lang') || 'en';
     document.documentElement.setAttribute('lang', lg === 'pl' ? 'pl' : 'en');
+    var md = params.get('mode') || localStorage.getItem('prh-mode') || 'full';
+    document.documentElement.setAttribute('data-mode', md === 'talk' ? 'talk' : 'full');
     // Password gate: lock before first paint unless already unlocked
     var PW_HASH = '4cfcc888819ab41a9bf0cf0bfdf74e3bac5b5e5a4652a14331d08351cd7cc260';
     // Per-slide QR links carry ?k=<hash>: unlock, remember it, then drop the token from the address bar
@@ -223,7 +225,7 @@ html, body {
 #topbar .counter .cur { color: var(--text); font-weight: 700; }
 
 #blog-link { text-decoration: none; display: inline-block; }
-#blog-link, #theme-toggle, #presenter-btn, #glossary-btn, #lang-toggle {
+#blog-link, #theme-toggle, #presenter-btn, #glossary-btn, #lang-toggle, #mode-toggle {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -234,10 +236,16 @@ html, body {
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
-#blog-link:hover, #theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover, #lang-toggle:hover {
+#blog-link:hover, #theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover, #lang-toggle:hover, #mode-toggle:hover {
   border-color: var(--amber);
   color: var(--text);
 }
+[data-mode="talk"] #mode-toggle {
+  border-color: var(--green);
+  color: var(--green);
+}
+[data-mode="full"] .talk-only { display: none !important; }
+[data-mode="talk"] .full-only { display: none !important; }
 
 #progress {
   position: fixed;
@@ -866,7 +874,7 @@ html.mobile #blog-link,
 html.mobile #presenter-btn,
 html.mobile #nav-hint,
 html.mobile .mknn-topbar { display: none !important; }
-html.mobile #theme-toggle, html.mobile #glossary-btn, html.mobile #lang-toggle {
+html.mobile #theme-toggle, html.mobile #glossary-btn, html.mobile #lang-toggle, html.mobile #mode-toggle {
   font-size: 15px; padding: 2px 7px; line-height: 1.2;
 }
 html.mobile .slide { padding-bottom: calc(64px / var(--z)); }
@@ -1146,6 +1154,7 @@ html.pw-locked #pw-gate { display: flex; }
     <a id="blog-link" href="https://piotrgoral.github.io/talks/" title="Back to piotrgoral.github.io">← Blog</a>
     <button id="glossary-btn" title="Open glossary (G)">📖 Glossary (G)</button>
     <button id="presenter-btn" title="Open synced Presenter Notes window (N)">🎤 Notes (N)</button>
+    <button id="mode-toggle" title="Switch Talk / Full mode (M)">🎯 Talk (M)</button>
     <button id="lang-toggle" title="Switch language EN / PL (L)">🇵🇱 PL</button>
     <button id="theme-toggle" title="Toggle Light / Dark theme (T)">🌙 Dark</button>
     <span class="counter"><span class="cur">01</span> / 32</span>
@@ -1162,7 +1171,7 @@ html.pw-locked #pw-gate { display: flex; }
 </nav>
 <button id="slide-qr" title="Scan to open this slide on your phone (Q to enlarge)" aria-label="QR code linking to this slide"></button>
 <div id="qr-overlay" role="dialog" aria-label="QR code for this slide"><div class="qr-card"><div class="qr-big"></div><div class="qr-cap"></div></div></div>
-<div data-i18n="s1" id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
+<div data-i18n="s1" id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>M</kbd> mode · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
 
 <div id="glossary">
   <div class="g-backdrop"></div>
@@ -1330,7 +1339,7 @@ html.pw-locked #pw-gate { display: flex; }
   <div class="split equal anim d2">
     <div class="card" style="padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
       <img src="assets/Cave_of_Shadows.png" alt="Plato's Allegory of the Cave" style="width: 100%; max-height: calc(var(--vh) * 58); object-fit: contain; border-radius: 10px; display: block;">
-      <p data-i18n="s83" style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-dim); text-align: center;">
+      <p data-i18n="s83" class="full-only" style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-dim); text-align: center;">
         A <b style="color: var(--text);">cone</b> and a <b style="color: var(--text);">sphere</b> cast a <b class="c-green">triangle</b> and a <b class="c-green">circle</b>: each shadow is a lossy view, and many different objects could cast the same one.
       </p>
     </div>
@@ -1343,7 +1352,7 @@ html.pw-locked #pw-gate { display: flex; }
         </blockquote>
       </div>
 
-      <div class="card tagged green" style="padding: 18px 22px; margin-top: 10px;">
+      <div class="card tagged green full-only" style="padding: 18px 22px; margin-top: 10px;">
         <div data-i18n="s86" class="tag-label">The allegory</div>
         <p data-i18n="s87" style="font-size: 16px; line-height: 1.65; color: var(--text-dim); margin: 0;">
           <b style="color: var(--text);">Plato&rsquo;s Allegory of the Cave</b> describes prisoners who mistake <b style="color: var(--text);">shadows on a wall for reality</b>, because they have never seen the outside world. The shadows are real, but only <b class="c-green">projections of a deeper reality</b>, and <b class="c-green">discovering that reality is difficult</b>.
@@ -1439,8 +1448,10 @@ html.pw-locked #pw-gate { display: flex; }
 
     <div>
       <ul class="clean">
-        <li data-i18n="s112"><b>Competence drives convergence</b>: Models solving <code>80–100%</code> of VTAB tasks align tightly (<code>~0.40</code> mKNN on Places-365 vs <code>~0.04</code> for weak models).</li>
-        <li data-i18n="s113"><b>Objective matters less at the top</b>: In the UMAP (bottom-left blue cluster), supervised classification, contrastive (DINO), and CLIP land in the <b>same neighborhood</b>.</li>
+        <li data-i18n="s112" class="full-only"><b>Competence drives convergence</b>: Models solving <code>80–100%</code> of VTAB tasks align tightly (<code>~0.40</code> mKNN on Places-365 vs <code>~0.04</code> for weak models).</li>
+        <li data-i18n="s113" class="full-only"><b>Objective matters less at the top</b>: In the UMAP (bottom-left blue cluster), supervised classification, contrastive (DINO), and CLIP land in the <b>same neighborhood</b>.</li>
+        <li data-i18n="t1" class="talk-only"><b>Performance drives alignment</b> <span class="mono" style="color: var(--text-muted);">(left: x = performance, y = alignment)</span></li>
+        <li data-i18n="t2" class="talk-only"><b>Objective matters less for stronger models</b> <span class="mono" style="color: var(--text-muted);">(right: UMAP)</span></li>
         <li data-i18n="s114"><b>All strong models are alike</b> - each weak model is weak in its own way.</li>
       </ul>
     </div>
@@ -1462,15 +1473,21 @@ html.pw-locked #pw-gate { display: flex; }
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
-      <img src="assets/prh-fig3.png" alt="PRH Figure 3: Language performance (1-bpb) vs alignment to DINOv2, MAE, IN21K, CLIP">
-      <div data-i18n="s121" class="fig-cap">PRH Fig. 3 — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
+      <img class="full-only" src="assets/prh-fig3.png" alt="PRH Figure 3: Language performance (1-bpb) vs alignment to DINOv2, MAE, IN21K, CLIP">
+      <img class="talk-only" src="assets/prh-fig3-dino.png" alt="PRH Figure 3: Language performance vs alignment to DINOv2">
+      <div data-i18n="s121" class="fig-cap full-only">PRH Fig. 3 — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
+      <div data-i18n="t3" class="fig-cap talk-only">PRH Fig. 3 — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs pure-vision <b>DINOv2</b> on WIT-1024 (<code>mKNN</code>, k=10).</div>
     </div>
 
     <div>
-      <ul class="clean green">
+      <ul class="clean green full-only">
         <li data-i18n="s122"><b>Zero cross-modal training</b>: As pure-text LLMs get better at next-token prediction, their alignment to pure-vision <b>DINOv2</b> climbs linearly (<code>~0.10 -&gt; ~0.165</code>).</li>
         <li data-i18n="s123"><b>DINOv2 nearly matches CLIP</b>: Self-supervised DINOv2 (<code>0.165</code>) reaches ~80% of language-supervised CLIP (<code>0.205</code>), while pixel-level <b>MAE</b> lags (<code>0.10</code>).</li>
         <li data-i18n="s124"><b>Look at bottom-right (<code>CLIP I12K ft</code>)</b>: Fine-tuning CLIP on narrow ImageNet classification <b>drops</b> alignment (<code>0.205 -&gt; 0.174</code>)!</li>
+      </ul>
+      <ul class="clean green talk-only">
+        <li data-i18n="t4"><b>Performance drives alignment</b> <span class="mono" style="color: var(--text-muted);">(x = text performance, y = alignment to vision)</span></li>
+        <li data-i18n="t5"><b>Scales with model size</b> — larger LLMs and larger DINOv2 align more closely.</li>
       </ul>
     </div>
   </div>
@@ -1495,14 +1512,14 @@ html.pw-locked #pw-gate { display: flex; }
     </div>
 
     <div>
-      <blockquote data-i18n="s131">
+      <blockquote data-i18n="s131" class="full-only">
         "There are fewer representations that are competent for N tasks than there are for M &lt; N tasks."
       </blockquote>
 
       <ul class="clean" style="margin-top: 14px;">
-        <li data-i18n="s132"><b>Easy goal = huge solution space</b>: A single narrow benchmark can be solved with quirky, task-specific shortcuts.</li>
+        <li data-i18n="s132" class="full-only"><b>Easy goal = huge solution space</b>: A single narrow benchmark can be solved with quirky, task-specific shortcuts.</li>
         <li data-i18n="s133"><b>General goal = tight intersection</b>: Next-token prediction across the web (or general SSL) forces one representation to solve thousands of implicit tasks at once.</li>
-        <li data-i18n="s134"><b>Starting from common ground</b>: When a new downstream task arrives, a general model adapts from that shared world representation - whereas single-task fine-tuning (<code>CLIP -&gt; IN12K</code>) lets it drift back out.</li>
+        <li data-i18n="s134" class="full-only"><b>Starting from common ground</b>: When a new downstream task arrives, a general model adapts from that shared world representation - whereas single-task fine-tuning (<code>CLIP -&gt; IN12K</code>) lets it drift back out.</li>
       </ul>
 
       <div style="margin-top: 16px; width: 100%; box-sizing: border-box; text-align: left; font-size: 0.8em; padding: 8px 14px; border: 1px dashed currentColor; border-radius: 8px; opacity: 0.8;">
@@ -1523,9 +1540,9 @@ html.pw-locked #pw-gate { display: flex; }
 <section class="slide" data-section="prh">
   <div data-i18n="s161" class="kicker anim">Act I · Section 5 · Implications</div>
   <h2 data-i18n="s162" class="anim d1">If PRH holds, <span class="c-green">what follows</span> for ML systems?</h2>
-  <p data-i18n="s163" class="lead anim d1" style="white-space: nowrap; font-size: clamp(12px, 1.55vw, 20px);">Assuming capable models really do converge toward a shared world kernel, three practical consequences jump out:</p>
+  <p data-i18n="s163" class="lead anim d1 full-only" style="white-space: nowrap; font-size: clamp(12px, 1.55vw, 20px);">Assuming capable models really do converge toward a shared world kernel, three practical consequences jump out:</p>
 
-  <div class="card-grid cols-3 anim d2">
+  <div class="card-grid cols-3 anim d2 full-only">
     <div class="card tagged blue">
       <span data-i18n="s164" class="tag-label">Bridge -&gt; Act II (JEPA)</span>
       <h3 data-i18n="s165">1. Scaling works - but may be inefficient</h3>
@@ -1547,6 +1564,25 @@ html.pw-locked #pw-gate { display: flex; }
     </div>
   </div>
 
+  <div class="card-grid cols-3 anim d2 talk-only">
+    <div class="card tagged blue">
+      <span data-i18n="s168" class="tag-label">Bridge -&gt; Act II</span>
+      <h3 data-i18n="t6">1. Data can be shared across modalities</h3>
+    </div>
+
+    <div class="card tagged blue">
+      <span data-i18n="s164" class="tag-label">Bridge -&gt; Act II (JEPA)</span>
+      <h3 data-i18n="t7">2. Scaling works — but may be inefficient</h3>
+      <p data-i18n="s167" class="reveal-step lecun-note" data-reveal-group="1">LeCun triggered</p>
+    </div>
+
+    <div class="card tagged green">
+      <span data-i18n="s171" class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
+      <h3 data-i18n="s172">3. Transfer reduced to the rotation</h3>
+      <p data-i18n="s174" class="reveal-step lecun-note" data-reveal-group="1">Important for next papers</p>
+    </div>
+  </div>
+
   <aside class="notes">
     <h4 data-i18n="s175">Connecting the Three Acts</h4>
     <ul>
@@ -1565,13 +1601,14 @@ html.pw-locked #pw-gate { display: flex; }
     <div class="card tagged red">
       <span data-i18n="s180" class="tag-label">1 · Raw Values Are Still Low</span>
       <h3 data-i18n="s181">Is <code>0.16</code> half full or 84% empty?</h3>
-      <p data-i18n="s182">Cross-modal <code>mKNN</code> climbs from <code>0.10 -&gt; 0.165</code>, <b>but the theoretical ceiling is <code>1.0</code></b>. Sharing ~2 out of 10 neighbors leaves huge variance unexplained.</p>
+      <p data-i18n="s182" class="full-only">Cross-modal <code>mKNN</code> climbs from <code>0.10 -&gt; 0.165</code>, <b>but the theoretical ceiling is <code>1.0</code></b>. Sharing ~2 out of 10 neighbors leaves huge variance unexplained.</p>
     </div>
 
     <div class="card tagged amber">
       <span data-i18n="s183" class="tag-label">2 · Metric Traps (2026 Follow-ups)</span>
-      <h3 data-i18n="s184">Local vs global, depth bias &amp; gallery size</h3>
-      <ul class="clean" style="gap: 4px; margin-top: 4px;">
+      <h3 data-i18n="s184" class="full-only">Local vs global, depth bias &amp; gallery size</h3>
+      <h3 data-i18n="t8" class="talk-only">Local vs global, depth bias <span class="mono" style="font-size: 0.78em; font-weight: 500; color: var(--text-muted);">[Aristotelian View]</span> &amp; dataset size <span class="mono" style="font-size: 0.78em; font-weight: 500; color: var(--text-muted);">[Back into Plato's Cave]</span></h3>
+      <ul class="clean full-only" style="gap: 4px; margin-top: 4px;">
         <li data-i18n="s185"><b>Global CKA fails</b>: Convergence disappears unless you restrict to small local <code>k</code>.</li>
         <li data-i18n="s186"><b>Aristotelian View (2026)</b>: Taking <code>max_(i,j)</code> over all layer pairs inflates deeper/wider models by chance.</li>
         <li data-i18n="s187"><b>Back into Plato's Cave (2026)</b>: Scaling dataset <code>1k -&gt; 15M</code> drops cross-modal <code>mKNN</code> from <b><code>0.135 -&gt; 0.008</code></b>!</li>
@@ -1581,13 +1618,13 @@ html.pw-locked #pw-gate { display: flex; }
     <div class="card tagged blue">
       <span data-i18n="s188" class="tag-label">3 · Non-Bijective Modalities</span>
       <h3 data-i18n="s189">Unique modality details &amp; lossy projections</h3>
-      <p data-i18n="s190">Real sensors aren't bijective - how to express <i>"I believe in freedom of speech"</i> on an image? Or: photo capture is based on camera position.</p>
+      <p data-i18n="s190" class="full-only">Real sensors aren't bijective - how to express <i>"I believe in freedom of speech"</i> on an image? Or: photo capture is based on camera position.</p>
     </div>
 
     <div class="card tagged purple">
       <span data-i18n="s191" class="tag-label">4 · Sociological / Human Bias</span>
       <h3 data-i18n="s192">Are we just measuring human curation?</h3>
-      <p data-i18n="s193">Web datasets capture what humans photograph and write about, and ML engineers select architectures &amp; benchmarks to imitate <b>human reasoning</b>, an <b>implicit</b> bias.</p>
+      <p data-i18n="s193" class="full-only">Web datasets capture what humans photograph and write about, and ML engineers select architectures &amp; benchmarks to imitate <b>human reasoning</b>, an <b>implicit</b> bias.</p>
     </div>
   </div>
   <p data-i18n="s194" class="slide-ref anim d3" style="text-align: center;">Refs: <a href="https://arxiv.org/abs/2602.14486" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Aristotelian View · arxiv.org/abs/2602.14486</a> · <a href="https://arxiv.org/abs/2604.18572" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Back into Plato's Cave · arxiv.org/abs/2604.18572</a></p>
@@ -1605,7 +1642,7 @@ html.pw-locked #pw-gate { display: flex; }
   <div style="max-width: 960px;">
     <div data-i18n="s198" class="kicker blue anim">Act II · Oct 2026 · Two Years Later</div>
     <h1 data-i18n="s199" class="anim d1" style="margin-bottom: 20px;">Fast forward 2 years.<br>PRH becomes a <span class="c-blue">theorem</span>.</h1>
-    <p data-i18n="s200" class="lead anim d2" style="margin-bottom: 26px;">
+    <p data-i18n="s200" class="lead anim d2 full-only" style="margin-bottom: 26px;">
       Building on <b>LeJEPA</b>, Balestriero &amp; LeCun (AMI Labs) moved the Platonic Representation Hypothesis from an empirical observation to a <b>formal mathematical proof</b>: independently trained encoders converge to the same representation — up to a single orthogonal rotation.
     </p>
 
@@ -1650,7 +1687,7 @@ html.pw-locked #pw-gate { display: flex; }
       <ul class="clean blue" style="gap: 14px;">
         <li data-i18n="s211"><b><span class="c-green">Good views</span> cancel modality noise</b>: Two <i>independent</i> views of <code>z</code> (different camera angles, or different phrasings) share only the scene itself. Pulling them together strips out modality-specific nuisance, focusing the model on the <b>shared underlying world <code>z</code></b> → <b>same geometry, up to one rotation</b>.</li>
         <li data-i18n="s212"><b><span class="c-red">Bad views</span> trap modality noise</b>: Masking or next-token prediction inside a <i>single</i> sample keeps its phrasing and style intact — dimensions specific only to a single modality.</li>
-        <li data-i18n="s213"><b>Zero cross-modal pairs</b>: Image JEPA never sees text and Text JEPA never sees images — yet the <b>Platonic Representation Theorem</b> guarantees they converge to the same space.</li>
+        <li data-i18n="s213" class="full-only"><b>Zero cross-modal pairs</b>: Image JEPA never sees text and Text JEPA never sees images — yet the <b>Platonic Representation Theorem</b> guarantees they converge to the same space.</li>
       </ul>
 
       <div data-i18n="s214" class="fine-print blue" style="margin-top: 18px;">
@@ -1732,15 +1769,18 @@ html.pw-locked #pw-gate { display: flex; }
   <div class="card-grid cols-2 anim d2">
     <div class="card tagged blue">
       <span data-i18n="s240" class="tag-label">Done · JEPA, Oct 30</span>
-      <h3 data-i18n="s241">1. Across modalities ✓</h3>
+      <h3 data-i18n="s241" class="full-only">1. Across modalities ✓</h3>
+      <h3 data-i18n="t9" class="talk-only">1. Across modalities with Good-view JEPAs ✓</h3>
       <p data-i18n="s242">Image ↔ text through <b>one orthogonal rotation</b>, with zero image-text training pairs. The demo we just saw.</p>
     </div>
 
     <div class="card tagged green">
       <span data-i18n="s243" class="tag-label">Plato's Key · Nov 25</span>
-      <h3 data-i18n="s244">2. Across models?</h3>
+      <h3 data-i18n="s244" class="full-only">2. Across models?</h3>
+      <h3 data-i18n="t10" class="talk-only">2. Across models from Bad Views?</h3>
       <div class="reveal-step">
-        <p data-i18n="s245">Chris Ré's lab (FlashAttention, Mamba, Cartridges) already studied MLPs as <b>associative (Hebbian) fact memories</b>: early-mid layers build a <b>subject key</b> at <code>"France"</code>, late MLPs look up <code>"Paris"</code>.</p>
+        <p data-i18n="s245" class="full-only">Chris Ré's lab (FlashAttention, Mamba, Cartridges) already studied MLPs as <b>associative (Hebbian) fact memories</b>: early-mid layers build a <b>subject key</b> at <code>"France"</code>, late MLPs look up <code>"Paris"</code>.</p>
+        <p data-i18n="t11" class="talk-only"><b>Hazy Research</b> (FlashAttention, Mamba, Cartridges) already studied MLPs as <b>associative (Hebbian) fact memories</b>.</p>
         <p data-i18n="s246" style="margin-top: 8px;"><b>→ Rotate one LLM's live key into another LLM?</b></p>
       </div>
     </div>
@@ -1796,7 +1836,8 @@ html.pw-locked #pw-gate { display: flex; }
   <div class="card-grid cols-3 anim d2">
     <div class="card">
       <b data-i18n="s266">1. Extract</b>
-      <p data-i18n="s267" style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the residual-stream hidden state at <code>"France"</code>, layer <code>ℓ_A</code> (not the attention key).</p>
+      <p data-i18n="s267" class="full-only" style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the residual-stream hidden state at <code>"France"</code>, layer <code>ℓ_A</code> (not the attention key).</p>
+      <p data-i18n="t12" class="talk-only" style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the residual-stream hidden state (not the attention key) at <code>"France"</code>, layer <code>ℓ_A</code>.</p>
     </div>
     <div class="card">
       <b data-i18n="s268">2. Map</b>
@@ -1869,8 +1910,8 @@ html.pw-locked #pw-gate { display: flex; }
     <div>
       <ul class="clean">
         <li data-i18n="s291"><b>Overfitting hurts (<code>4/60</code> wins, <code>27/60</code> losses)</b>: Across trained MLPs, unrescaled ridge, and whitened rotations, extra parameters beat <b class="c-green">Rotation</b> only <b>7% of the time</b> - and do significantly <i>worse</i> <b>45% of the time</b>!</li>
-        <li data-i18n="s292"><b>Norm radius matters (<code>0</code> wins for least-squares scale)</b>: MSE scaling shrinks noisy predictions toward zero, missing the hypersphere radius Recipient MLPs expect.</li>
-        <li data-i18n="s293"><b>Zero-dictionary surprise</b>: Unpaired <b>Wasserstein Procrustes</b> (matching point clouds with <i>zero</i> paired facts!) still retains <b>87%</b> of paired accuracy.</li>
+        <li data-i18n="s292" class="full-only"><b>Norm radius matters (<code>0</code> wins for least-squares scale)</b>: MSE scaling shrinks noisy predictions toward zero, missing the hypersphere radius Recipient MLPs expect.</li>
+        <li data-i18n="s293" class="full-only"><b>Zero-dictionary surprise</b>: Unpaired <b>Wasserstein Procrustes</b> (matching point clouds with <i>zero</i> paired facts!) still retains <b>87%</b> of paired accuracy.</li>
       </ul>
     </div>
   </div>
@@ -1893,8 +1934,10 @@ html.pw-locked #pw-gate { display: flex; }
 
     <div>
       <ul class="clean green">
-        <li data-i18n="s299"><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer (<code>512</code> keeps <b>87%</b>; <code>16</code> drops to <code>4%</code>).</li>
-        <li data-i18n="s300"><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>: high-eigengap principal directions carry the shared entity map, while the remaining ~3,000+ tail dims carry model-specific quirks.</li>
+        <li data-i18n="s299" class="full-only"><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer (<code>512</code> keeps <b>87%</b>; <code>16</code> drops to <code>4%</code>).</li>
+        <li data-i18n="t13" class="talk-only"><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer.</li>
+        <li data-i18n="s300" class="full-only"><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>: high-eigengap principal directions carry the shared entity map, while the remaining ~3,000+ tail dims carry model-specific quirks.</li>
+        <li data-i18n="t14" class="talk-only"><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>.</li>
         <li data-i18n="s301"><b>Systems bonus</b>: Passing a key between two models only needs <code>256</code> floats, not <code>5,120</code>.</li>
       </ul>
     </div>
@@ -1917,7 +1960,8 @@ html.pw-locked #pw-gate { display: flex; }
     </div>
 
     <div class="card" style="max-width: 760px; width: 100%;">
-      <p data-i18n="s307" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
+      <p data-i18n="s307" class="full-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
+      <p data-i18n="t15" class="talk-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> <b>training pairs</b>, and <b>model B never runs</b>.</p>
       <ul class="clean green" style="margin: 0;">
         <li data-i18n="s308"><b>Median 99%</b> of direct transfer; <code>40/47</code> chains keep ≥ 95%, none below 92%.</li>
         <li data-i18n="s309">Pairwise fits aren't local accidents — consistent with LLMs being <b>rotated views of one shared space</b>.</li>
@@ -1949,7 +1993,8 @@ html.pw-locked #pw-gate { display: flex; }
     <div class="card tagged green">
       <span data-i18n="s318" class="tag-label">2 · Donor Key Rescue</span>
       <h3 data-i18n="s319">18% unlocked (<code>267 / 1,463</code>)</h3>
-      <p data-i18n="s320">Swapping in Donor's rotated key flips Recipient to the right answer with <b>100% frozen weights</b> (<code>≤ 1.1%</code> for controls).</p>
+      <p data-i18n="s320" class="full-only">Swapping in Donor's rotated key flips Recipient to the right answer with <b>100% frozen weights</b> (<code>≤ 1.1%</code> for controls).</p>
+      <p data-i18n="t16" class="talk-only">Swapping in Donor's rotated key flips Recipient to the right answer (<code>≤ 1.1%</code> for controls).</p>
     </div>
     <div class="card tagged blue">
       <span data-i18n="s321" class="tag-label">3 · Mechanistic Insight</span>
@@ -1978,8 +2023,8 @@ html.pw-locked #pw-gate { display: flex; }
       <ul class="clean green">
         <li data-i18n="s329"><b>From <code>O(M²)</code> pairs to <code>O(M)</code> keys</b>: Because rotations chain (<code>99%</code>) and compress (<code>256–512D</code>), we don't need pairwise bridges between every model pair.</li>
         <li data-i18n="s330"><b>Universal concept bus</b>: Every model only needs <b>one "Plato's Key" <code>(R_i, s_i)</code></b> mapping its internal activations to and from a canonical coordinate frame.</li>
-        <li data-i18n="s331"><b>Back to our opening question</b>: Eight labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
-        <li data-i18n="s332"><b>And if the frame is shared</b>, a fact read from one model's frame could be <b>written into another's</b>. That's the next hint.</li>
+        <li data-i18n="s331" class="full-only"><b>Back to our opening question</b>: Eight labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
+        <li data-i18n="s332" class="full-only"><b>And if the frame is shared</b>, a fact read from one model's frame could be <b>written into another's</b>. That's the next hint.</li>
       </ul>
     </div>
   </div>
@@ -2324,6 +2369,7 @@ html.pw-locked #pw-gate { display: flex; }
 const UI = {
   en: {
     glossary: '📖 Glossary (G)', notes: '🎤 Notes (N)', dark: '🌙 Dark', light: '☀️ Light', lang: '🇵🇱 PL',
+    modeTalk: '🎯 Talk (M)', modeFull: '📄 Full (M)',
     search: 'Search terms…', noNotes: 'No speaker notes for this slide.', end: '— end of deck —',
     next: 'NEXT →', elapsed: 'Elapsed', clock: 'Clock', loading: 'Loading…', presenterTitle: '🎤 Presenter Notes — Platonic Representation',
     pill: (i, t) => `Step ${i} / ${t} · Press → for next step · Shift+→ skip slide`,
@@ -2332,6 +2378,7 @@ const UI = {
   },
   pl: {
     glossary: '📖 Słowniczek (G)', notes: '🎤 Notatki (N)', dark: '🌙 Ciemny', light: '☀️ Jasny', lang: '🇬🇧 EN',
+    modeTalk: '🎯 Prezentacja (M)', modeFull: '📄 Pełny (M)',
     search: 'Szukaj haseł…', noNotes: 'Brak notatek prelegenta dla tego slajdu.', end: '— koniec prezentacji —',
     next: 'DALEJ →', elapsed: 'Czas', clock: 'Zegar', loading: 'Ładowanie…', presenterTitle: '🎤 Notatki prelegenta — Platonic Representation',
     pill: (i, t) => `Krok ${i} / ${t} · → następny krok · Shift+→ pomiń slajd`,
@@ -2374,12 +2421,43 @@ function toggleTheme() {
   document.documentElement.setAttribute('data-theme', currentTheme);
   localStorage.setItem('prh-theme', currentTheme);
   updateThemeButton();
+  updateModeButton();
 }
 document.getElementById('theme-toggle').addEventListener('click', e => {
   e.stopPropagation();
   toggleTheme();
 });
 updateThemeButton();
+
+// ===========================================================================
+// 1b. VIEW MODE ENGINE (Full offline default vs Talk live presentation; M key)
+// ===========================================================================
+let currentMode = new URLSearchParams(window.location.search).get('mode')
+  || localStorage.getItem('prh-mode')
+  || 'full';
+if (currentMode !== 'talk') currentMode = 'full';
+document.documentElement.setAttribute('data-mode', currentMode);
+
+function updateModeButton() {
+  const btn = document.getElementById('mode-toggle');
+  if (btn) btn.textContent = chromeLabel(currentMode === 'talk' ? UI[LANG].modeFull : UI[LANG].modeTalk);
+}
+function setMode(m, fromBroadcast) {
+  currentMode = m === 'talk' ? 'talk' : 'full';
+  document.documentElement.setAttribute('data-mode', currentMode);
+  localStorage.setItem('prh-mode', currentMode);
+  updateModeButton();
+  if (typeof slides !== 'undefined' && typeof current !== 'undefined') setReveal(current, false);
+  if (typeof channel !== 'undefined' && channel && !fromBroadcast) {
+    channel.postMessage({ type: 'mode', mode: currentMode });
+  }
+}
+function toggleMode() { setMode(currentMode === 'talk' ? 'full' : 'talk'); }
+document.getElementById('mode-toggle').addEventListener('click', e => {
+  e.stopPropagation();
+  toggleMode();
+});
+updateModeButton();
 
 // ===========================================================================
 // 2. PROGRAMMATIC KATEX EQUATIONS
@@ -2429,8 +2507,14 @@ const slides = Array.from(document.querySelectorAll('.slide'));
 const totalSlides = slides.length;
 
 // Generic reveal steps: elements with .reveal-step appear one per forward press
-function revealEls(i) { return Array.from(slides[i].querySelectorAll('.reveal-step')); }
-function setReveal(i, all) { revealEls(i).forEach(el => el.classList.toggle('shown', all)); }
+// (elements sharing the same data-reveal-group reveal/hide together in one click)
+function revealEls(i) {
+  const inactive = currentMode === 'talk' ? '.full-only' : '.talk-only';
+  return Array.from(slides[i].querySelectorAll('.reveal-step')).filter(el => !el.closest(inactive));
+}
+function setReveal(i, all) {
+  Array.from(slides[i].querySelectorAll('.reveal-step')).forEach(el => el.classList.toggle('shown', all));
+}
 slides.forEach((_, i) => setReveal(i, false));
 
 const EMBEDDED_ANIMS = [
@@ -2531,6 +2615,7 @@ window.addEventListener('message', e => {
       else if (d.key === 't' || d.key === 'T') toggleTheme();
       else if (d.key === 'n' || d.key === 'N') openPresenter();
       else if (d.key === 'l' || d.key === 'L') toggleLang();
+      else if (d.key === 'm' || d.key === 'M') toggleMode();
       else if (d.key === 'g' || d.key === 'G') toggleGlossary();
       return;
     }
@@ -2583,8 +2668,14 @@ function goTo(n) {
 
 function stepForward(skipSubsteps = false) {
   if (!isPresenter && !skipSubsteps) {
-    const hidden = revealEls(current).find(el => !el.classList.contains('shown'));
-    if (hidden) { hidden.classList.add('shown'); return; }
+    const els = revealEls(current);
+    const hidden = els.find(el => !el.classList.contains('shown'));
+    if (hidden) {
+      const grp = hidden.dataset.revealGroup;
+      if (grp) els.filter(el => el.dataset.revealGroup === grp).forEach(el => el.classList.add('shown'));
+      else hidden.classList.add('shown');
+      return;
+    }
   }
   const activeAnim = getAnimForSlide(current);
   if (!isPresenter && !skipSubsteps && activeAnim && activeAnim.idx < activeAnim.total - 1) {
@@ -2598,8 +2689,14 @@ function stepForward(skipSubsteps = false) {
 
 function stepBackward(skipSubsteps = false) {
   if (!isPresenter && !skipSubsteps) {
-    const shown = revealEls(current).filter(el => el.classList.contains('shown')).pop();
-    if (shown) { shown.classList.remove('shown'); return; }
+    const els = revealEls(current);
+    const shown = els.filter(el => el.classList.contains('shown')).pop();
+    if (shown) {
+      const grp = shown.dataset.revealGroup;
+      if (grp) els.filter(el => el.dataset.revealGroup === grp).forEach(el => el.classList.remove('shown'));
+      else shown.classList.remove('shown');
+      return;
+    }
   }
   const activeAnim = getAnimForSlide(current);
   if (!isPresenter && !skipSubsteps && activeAnim && activeAnim.idx > 0) {
@@ -2674,6 +2771,8 @@ document.addEventListener('keydown', e => {
     toggleTheme();
   } else if (e.key === 'l' || e.key === 'L') {
     toggleLang();
+  } else if (e.key === 'm' || e.key === 'M') {
+    toggleMode();
   } else if (e.key === 'n' || e.key === 'N') {
     e.preventDefault();
     openPresenter();
@@ -2776,6 +2875,8 @@ if (channel) {
       suppressBroadcast = false;
     } else if (e.data.type === 'lang' && e.data.lang !== LANG) {
       setLang(e.data.lang, true);
+    } else if (e.data.type === 'mode' && e.data.mode !== currentMode) {
+      setMode(e.data.mode, true);
     } else if (e.data.type === 'request-state' && !isPresenter) {
       channel.postMessage({ type: 'goto', slide: current });
     }
@@ -2868,6 +2969,7 @@ function setLang(l, fromBroadcast) {
   document.querySelectorAll('#presenter-view .pv-clock .lab')[1].textContent = UI[LANG].clock;
   if (isPresenter) document.title = UI[LANG].presenterTitle;
   updateThemeButton();
+  updateModeButton();
   // Embedded animations are separate documents: reload them with ?lang=
   EMBEDDED_ANIMS.forEach(anim => {
     if (!anim.iframe) return;

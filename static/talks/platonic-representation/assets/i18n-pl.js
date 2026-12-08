@@ -1,5 +1,5 @@
 window.PL_DECK = {
-"s1": "<kbd>←</kbd> <kbd>→</kbd> nawigacja · <kbd>T</kbd> motyw · <kbd>N</kbd> notatki prelegenta · <kbd>G</kbd> słowniczek · <kbd>L</kbd> język",
+"s1": "<kbd>←</kbd> <kbd>→</kbd> nawigacja · <kbd>M</kbd> tryb · <kbd>T</kbd> motyw · <kbd>N</kbd> notatki prelegenta · <kbd>G</kbd> słowniczek · <kbd>L</kbd> język",
 "s2": "Słowniczek",
 "s3": "Alignment (mierzony przez mKNN)",
 "s4": "Jak bardzo podobne są reprezentacje dwóch modeli; tu mierzone wzajemnymi k najbliższymi sąsiadami (mutual k-NN): odsetek najbliższych sąsiadów, co do których oba modele zgadzają się dla tych samych danych wejściowych. 0 = zupełnie różne sąsiedztwa, 1 = identyczne.",
@@ -444,5 +444,21 @@ window.PL_DECK = {
 "s456": "<strong>Pojemność</strong>: „Większe modele częściej zbiegają do wspólnej reprezentacji niż mniejsze”. Zakłada, że istnieje globalnie optymalna reprezentacja i że różne cele mają podobne minima.",
 "s457": "<strong>Skłonność do prostoty</strong>: „Głębokie sieci są skłonne znajdować proste dopasowania do danych, a im większy model, tym silniejsza ta skłonność”. Sama pojemność pozwoliłaby modelowi 1B nauczyć się czegoś egzotycznego; to skłonność do prostoty go przed tym powstrzymuje.",
 "s458": "Razem: skalowanie wielozadaniowe zawęża zbiór poprawnych rozwiązań, pojemność pozwala modelom do niego dotrzeć, a skłonność do prostoty wybiera w nim ten sam punkt.",
-"s34": "<span class=\"pill amber\">PRH (ICML 2024)</span> <span class=\"pill blue\">PRH + JEPA (paź 2026)</span> <span class=\"pill green\">Plato's Key (lis 2026)</span>"
+"s34": "<span class=\"pill amber\">PRH (ICML 2024)</span> <span class=\"pill blue\">PRH + JEPA (paź 2026)</span> <span class=\"pill green\">Plato's Key (lis 2026)</span>",
+"t1": "<b>Jakość napędza alignment</b> <span class=\"mono\" style=\"color: var(--text-muted);\">(lewy: x = jakość, y = alignment)</span>",
+"t2": "<b>Cel treningu ma mniejsze znaczenie dla lepszych modeli</b> <span class=\"mono\" style=\"color: var(--text-muted);\">(prawy: UMAP)</span>",
+"t3": "PRH rys. 3 — 11 czysto tekstowych LLM-ów (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs czysto wizyjny <b>DINOv2</b> na WIT-1024 (<code>mKNN</code>, k=10).",
+"t4": "<b>Jakość napędza alignment</b> <span class=\"mono\" style=\"color: var(--text-muted);\">(x = jakość tekstowa, y = alignment z wizją)</span>",
+"t5": "<b>Korelacja z rozmiarem modeli</b> — większe LLM-y i większe DINOv2 są silniej zgodne.",
+"t6": "1. Dane można współdzielić między modalnościami",
+"t7": "2. Skalowanie działa — ale może być nieefektywne",
+"t8": "Lokalnie vs globalnie, bias głębokości <span class=\"mono\" style=\"font-size: 0.78em; font-weight: 500; color: var(--text-muted);\">[Aristotelian View]</span> i rozmiar zbioru <span class=\"mono\" style=\"font-size: 0.78em; font-weight: 500; color: var(--text-muted);\">[Back into Plato's Cave]</span>",
+"t9": "1. Między modalnościami z Good-view JEPA ✓",
+"t10": "2. Między modelami z Bad Views?",
+"t11": "<b>Hazy Research</b> (FlashAttention, Mamba, Cartridges) badało już warstwy MLP jako <b>asocjacyjne (hebbowskie) pamięci faktów</b>.",
+"t12": "Uruchom <b class=\"c-amber\">Dawcę A</b> na <code>\"The capital of France is\"</code>. Weź jego <b>klucz</b> <code>z_A</code>: ukryty stan strumienia rezydualnego (nie klucz uwagi) na <code>\"France\"</code>, warstwa <code>ℓ_A</code>.",
+"t13": "<b>Kompresja 10–20×</b>: Choć strumienie rezydualne LLM mają szerokość <code>1 536</code> do <code>5 120</code>, rotacja w <b>top 256 składowych PCA zachowuje 74%</b> pełnego transferu.",
+"t14": "<b>Zgodne z teorią spektralną PRH + JEPA:</b> To dokładny empiryczny ślad <b>koncentracji spektralnej</b>.",
+"t15": "<b>Układ:</b> złóż dopasowane rotacje <code>A → B</code> i <code>B → C</code> — bez <b>par treningowych</b> <code>(A, C)</code>, a <b>model B nigdy nie działa</b>.",
+"t16": "Podmiana obróconego klucza Dawcy przestawia Biorcę na poprawną odpowiedź (<code>≤ 1,1%</code> dla kontroli)."
 };
