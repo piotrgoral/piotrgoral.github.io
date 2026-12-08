@@ -341,6 +341,7 @@ window.ANIM_PL = {
 "recipient's": "biorcy",
 "overall spread": "ogólny rozrzut",
 "Select · one validation swap": "Wybór · jedna podmiana walidacyjna",
+"Key = the whole residual-stream vector at that token and layer, not the attention key": "Klucz = cały wektor strumienia rezydualnego w tym tokenie i warstwie, a nie klucz z atencji",
 "Map the": "Zmapuj",
 "donor's \"France\"": "„France” dawcy",
 "key and write it over the": "klucz i zapisz go na",

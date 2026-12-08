@@ -265,7 +265,7 @@ window.PL_DECK = {
 "s274": "W czasie inferencji dosłownie zastępujesz <strong>jeden wektor strumienia rezydualnego jednego tokenu w jednej warstwie</strong>.",
 "s275": "Akt III · Rys. 2a · Główny wynik",
 "s276": "Obrócone klucze dawcy zachowują <span class=\"c-green\">73% trafności self-swap</span> między rodzinami",
-"s277": "Plato's Key rys. 2a — Transfer faktów testowych dla 20 par LLM-ów (12 modeli, 8 rodzin).",
+"s277": "Plato's Key rys. 2a — Transfer faktów testowych dla 20 par LLM-ów (12 modeli, 8 rodzin). <b>Klucz</b> = wektor strumienia rezydualnego na tokenie podmiotu w jednej warstwie, a nie klucz z atencji.",
 "s279": "mediana podmiany dawcy (zakres <code>34%–46%</code>)",
 "s281": "zachowane vs <code>55%</code> self-swap własnym kluczem",
 "s283": "kontrole z losową i przetasowaną rotacją",
