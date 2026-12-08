@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
   (function(){
     var params = new URLSearchParams(window.location.search);
@@ -18,12 +19,21 @@
     document.documentElement.setAttribute('lang', lg === 'pl' ? 'pl' : 'en');
     // Password gate: lock before first paint unless already unlocked
     var PW_HASH = '4cfcc888819ab41a9bf0cf0bfdf74e3bac5b5e5a4652a14331d08351cd7cc260';
+    // Per-slide QR links carry ?k=<hash>: unlock, remember it, then drop the token from the address bar
+    var linkKey = params.get('k') || '';
+    var linkUnlocked = linkKey.length >= 12 && PW_HASH.indexOf(linkKey) === 0;
+    if (linkUnlocked) {
+      try { localStorage.setItem('prh-unlocked', PW_HASH); } catch (e) {}
+      params.delete('k');
+      var qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
     try {
-      if (localStorage.getItem('prh-unlocked') !== PW_HASH) {
+      if (!linkUnlocked && localStorage.getItem('prh-unlocked') !== PW_HASH) {
         document.documentElement.classList.add('pw-locked');
       }
     } catch (e) {
-      document.documentElement.classList.add('pw-locked');
+      if (!linkUnlocked) document.documentElement.classList.add('pw-locked');
     }
     // Uniform deck zoom: slides are designed on a 1440x810 canvas and scaled up on bigger screens.
     function deckZoom() {
@@ -889,6 +899,35 @@ html.mobile #mobile-nav {
 #mobile-nav #mn-replay[hidden] { display: none; }
 html.in-iframe #mobile-nav, html.presenter-mode #mobile-nav { display: none !important; }
 
+/* ===== PER-SLIDE QR CODE (desktop): links to the current slide on the blog ===== */
+#slide-qr {
+  display: none;
+  position: fixed; top: 46px; right: 14px; z-index: 95;
+  width: calc(150px * var(--z)); height: calc(150px * var(--z)); padding: 4px;
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  cursor: zoom-in;
+}
+#slide-qr.ready { display: block; }
+#slide-qr svg, #qr-overlay .qr-big svg { width: 100%; height: 100%; display: block; }
+#qr-overlay {
+  position: fixed; inset: 0; z-index: 210;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.45);
+  cursor: zoom-out;
+}
+#qr-overlay.open { display: flex; }
+#qr-overlay .qr-card {
+  background: #fff; border-radius: 16px;
+  padding: 22px 22px 14px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+#qr-overlay .qr-big { width: min(62vh, 80vw); height: min(62vh, 80vw); }
+#qr-overlay .qr-cap { margin-top: 10px; font: 600 14px var(--font-mono); color: #222220; }
+html.mobile #slide-qr, html.mobile #qr-overlay,
+html.in-iframe #slide-qr, html.in-iframe #qr-overlay,
+html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !important; }
+
 /* =====================================================================
    PASSWORD GATE
 ===================================================================== */
@@ -897,6 +936,8 @@ html.pw-locked #topbar,
 html.pw-locked #progress,
 html.pw-locked #nav-hint,
 html.pw-locked #mobile-nav,
+html.pw-locked #slide-qr,
+html.pw-locked #qr-overlay,
 html.pw-locked #glossary,
 html.pw-locked #presenter-view {
   visibility: hidden !important;
@@ -1119,6 +1160,8 @@ html.pw-locked #pw-gate { display: flex; }
   </div>
   <button id="mn-next" aria-label="Next">▶</button>
 </nav>
+<button id="slide-qr" title="Scan to open this slide on your phone (Q to enlarge)" aria-label="QR code linking to this slide"></button>
+<div id="qr-overlay" role="dialog" aria-label="QR code for this slide"><div class="qr-card"><div class="qr-big"></div><div class="qr-cap"></div></div></div>
 <div data-i18n="s1" id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
 
 <div id="glossary">
@@ -2237,7 +2280,7 @@ const UI = {
     search: 'Search terms…', noNotes: 'No speaker notes for this slide.', end: '— end of deck —',
     next: 'NEXT →', elapsed: 'Elapsed', clock: 'Clock', loading: 'Loading…', presenterTitle: '🎤 Presenter Notes — Platonic Representation',
     pill: (i, t) => `Step ${i} / ${t} · Press → for next step · Shift+→ skip slide`,
-    replay: '↻ Replay', step: 'step',
+    replay: '↻ Replay', step: 'step', slide: 'Slide',
     sections: { setup: 'setup & roadmap', prh: 'prh (2024)', jepa: 'prh + jepas', keys: "plato's key", systems: 'ml systems' }
   },
   pl: {
@@ -2245,7 +2288,7 @@ const UI = {
     search: 'Szukaj haseł…', noNotes: 'Brak notatek prelegenta dla tego slajdu.', end: '— koniec prezentacji —',
     next: 'DALEJ →', elapsed: 'Czas', clock: 'Zegar', loading: 'Ładowanie…', presenterTitle: '🎤 Notatki prelegenta — Platonic Representation',
     pill: (i, t) => `Krok ${i} / ${t} · → następny krok · Shift+→ pomiń slajd`,
-    replay: '↻ Powtórz', step: 'krok',
+    replay: '↻ Powtórz', step: 'krok', slide: 'Slajd',
     sections: { setup: 'start i plan', prh: 'prh (2024)', jepa: 'prh + jepa', keys: "plato's key", systems: 'systemy ml' }
   }
 };
@@ -2458,6 +2501,7 @@ function updateChrome() {
   document.getElementById('progress').style.width =
     ((current / Math.max(totalSlides - 1, 1)) * 100) + '%';
   updateMobileNav();
+  updateSlideQr();
 }
 
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('prh-tmlsg-deck') : null;
@@ -2586,13 +2630,17 @@ document.addEventListener('keydown', e => {
   } else if (e.key === 'n' || e.key === 'N') {
     e.preventDefault();
     openPresenter();
+  } else if (e.key === 'q' || e.key === 'Q') {
+    toggleQr();
+  } else if (e.key === 'Escape') {
+    toggleQr(false);
   }
 });
 
 document.addEventListener('click', e => {
   if (document.documentElement.classList.contains('pw-locked')) return;
   if (isIframe || isPresenter || isMobile()) return;   // mobile: only the bottom-bar arrows navigate
-  if (e.target.closest('button, a, input, iframe, .mknn-iframe-box, #glossary')) return;
+  if (e.target.closest('button, a, input, iframe, .mknn-iframe-box, #glossary, #qr-overlay')) return;
   const x = e.clientX / window.innerWidth;
   if (x < 0.28) stepBackward(false);
   else stepForward(false);
@@ -2710,6 +2758,48 @@ EMBEDDED_ANIMS.forEach(anim => {
   }
 });
 
+
+// ---- Per-slide QR code (desktop): scan to open the current slide on the blog ----
+// SLIDE_LINK_KEY is a prefix of the public SHA-256 already embedded in the blog copy's password gate;
+// the blog accepts it as ?k= so a scanned link opens straight to the slide.
+const SLIDE_LINK = 'https://piotrgoral.github.io/talks/platonic-representation/';
+const SLIDE_LINK_KEY = '4cfcc888819a';   // short prefix keeps the QR small enough to scan
+const qrBtn = document.getElementById('slide-qr');
+const qrOverlay = document.getElementById('qr-overlay');
+function slideUrl(i, withKey) { return SLIDE_LINK + (withKey ? '?k=' + SLIDE_LINK_KEY : '') + '#' + i; }
+function qrSvg(text) {
+  const qr = qrcode(0, 'L');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount(), q = 2;
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + q},${r + q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges"><path d="${d}" fill="#111"/></svg>`;
+}
+// Only on the title slide, the three live-animation slides and the closing slide
+const QR_SLIDES = new Set([0, totalSlides - 1,
+  ...['slide-mknn', 'slide-jepa-caption', 'slide-pk-transfer'].map(id => slides.findIndex(s => s.id === id))]);
+let qrFor = -1;
+function updateSlideQr() {
+  if (typeof qrcode === 'undefined' || isIframe || isPresenter) return;   // offline: no QR
+  const show = QR_SLIDES.has(current);
+  qrBtn.classList.toggle('ready', show);
+  if (!show) { toggleQr(false); return; }
+  if (qrFor !== current) {
+    qrFor = current;
+    const svg = qrSvg(slideUrl(current, true));
+    qrBtn.innerHTML = svg;
+    qrOverlay.querySelector('.qr-big').innerHTML = svg;
+  }
+  qrOverlay.querySelector('.qr-cap').textContent =
+    `${UI[LANG].slide} ${pad(current + 1)} · ${slideUrl(current, false).replace(/^https:\/\//, '')}`;
+}
+function toggleQr(force) {
+  const open = force === undefined ? !qrOverlay.classList.contains('open') : force;
+  qrOverlay.classList.toggle('open', open && qrBtn.classList.contains('ready'));
+}
+qrBtn.addEventListener('click', e => { e.stopPropagation(); toggleQr(true); });
+qrOverlay.addEventListener('click', e => { e.stopPropagation(); toggleQr(false); });
 
 // ---- Language switching ----
 function setLang(l, fromBroadcast) {
