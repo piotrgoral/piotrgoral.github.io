@@ -237,6 +237,7 @@ window.ANIM_PL = {
 "Pause": "Pauza",
 "Plato's Key · Figure 5 — Unlocking a dark memory": "Plato's Key · Rys. 5 — Odblokowanie dark memory",
 "ROTATE + SCALE": "OBRÓĆ + SKALUJ",
+"↩ sR from previous slide": "↩ sR z poprzedniego slajdu",
 "recipient": "biorca",
 "donor": "dawca",
 "Extract": "Wyciągnij",
