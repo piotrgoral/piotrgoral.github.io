@@ -1148,7 +1148,7 @@ html.pw-locked #pw-gate { display: flex; }
     <button id="presenter-btn" title="Open synced Presenter Notes window (N)">🎤 Notes (N)</button>
     <button id="lang-toggle" title="Switch language EN / PL (L)">🇵🇱 PL</button>
     <button id="theme-toggle" title="Toggle Light / Dark theme (T)">🌙 Dark</button>
-    <span class="counter"><span class="cur">01</span> / 31</span>
+    <span class="counter"><span class="cur">01</span> / 32</span>
   </div>
 </header>
 <div id="progress" style="width: 0%;"></div>
@@ -1171,7 +1171,7 @@ html.pw-locked #pw-gate { display: flex; }
     <input id="g-search" type="search" placeholder="Search terms…" autocomplete="off">
     <dl class="g-list">
     <div class="g-item"><dt data-i18n="s3">Alignment (measured by mKNN)</dt><dd data-i18n="s4">How similar two models' representations are, here scored with mutual k-NN: the fraction of nearest neighbours that two models agree on for the same inputs. 0 = unrelated neighbourhoods, 1 = identical.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s6">CIDEr</dt><dd data-i18n="s7">Caption metric: compares a generated caption to human reference captions using TF-IDF-weighted n-gram overlap. Higher is better (0.838 on COCO for the decoder on slide 17).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s6">CIDEr</dt><dd data-i18n="s7">Caption metric: compares a generated caption to human reference captions using TF-IDF-weighted n-gram overlap. Higher is better (0.838 on COCO for the decoder on slide 16).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s8">CKA</dt><dd data-i18n="s9">Centered Kernel Alignment: a global similarity score between two sets of embeddings, invariant to rotation and scale. Uncalibrated, it is biased upward in high dimensions with few samples.</dd><button data-i18n="s5" class="g-goto" data-goto="13">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s10">COCO</dt><dd data-i18n="s11">Common Objects in Context: standard image-captioning benchmark with ~5 human captions per image. Used to train and evaluate the caption decoder.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s12">Dark memory</dt><dd data-i18n="s13">A fact the Recipient model misses on a direct prompt, yet recalls under 3-shot prompting, paraphrasing or candidate ranking. Knowledge is stored but not reachable by the plain query (56% of misses in Plato's Key).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-darkmemory">→ see slide</button></div>
@@ -1192,7 +1192,7 @@ html.pw-locked #pw-gate { display: flex; }
 <!-- Presenter View (activated with ?presenter=1 or N key) -->
 <div id="presenter-view">
   <div class="pv-header">
-    <div class="pv-counter"><span class="cur">01</span> / 31</div>
+    <div class="pv-counter"><span class="cur">01</span> / 32</div>
     <div class="pv-title">Loading…</div>
     <div class="pv-section"><span class="num">00</span> setup</div>
   </div>
@@ -1483,10 +1483,10 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 10: PRH FIGURE 6 (MULTITASK HYPOTHESIS) ==================== -->
+<!-- ==================== SLIDE 10: PRH FIGURE 6 (MULTITASK SCALING THEORY) ==================== -->
 <section class="slide" data-section="prh">
   <div data-i18n="s128" class="kicker anim">Act I · Section 3 · Why Convergence Happens</div>
-  <h2 data-i18n="s129" class="anim d1">The Multitask Scaling Hypothesis: <span class="c-amber">more tasks = narrower solutions</span></h2>
+  <h2 data-i18n="s129" class="anim d1">The Multitask Scaling Theory: <span class="c-amber">more tasks = narrower solutions</span></h2>
 
   <div class="split image-left anim d2">
     <div class="fig-frame" style="max-width: 470px; margin: 0 auto;">
@@ -1506,7 +1506,7 @@ html.pw-locked #pw-gate { display: flex; }
       </ul>
 
       <div style="margin-top: 16px; width: 100%; box-sizing: border-box; text-align: left; font-size: 0.8em; padding: 8px 14px; border: 1px dashed currentColor; border-radius: 8px; opacity: 0.8;">
-        <div data-i18n="s135" style="font-weight: 700; margin-bottom: 4px;">Other hypotheses why models are converging (PRH):</div>
+        <div data-i18n="s135" style="font-weight: 700; margin-bottom: 4px;">Other theories why models are converging (PRH):</div>
         <div data-i18n="s136">• Model capacity</div>
         <div data-i18n="s137">• Simplicity bias</div>
       </div>
@@ -1519,62 +1519,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 11: PRH SECTION 4 (CONTRASTIVE -> PMI) ==================== -->
-<section class="slide" data-section="prh">
-  <div data-i18n="s141" class="kicker anim">Act I · Section 4 · Idealized Model</div>
-  <h2 data-i18n="s142" class="anim d1">What's the ideal convergence: <span class="c-green">Example mathematical model</span></h2>
-
-  <div class="split equal anim d2" style="align-items: stretch;">
-    <div style="display: flex; flex-direction: column; gap: 7px;">
-      <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div data-i18n="s143" id="math-pcoor"><span class="mono">P_coor(x_a, x_b) ∝ Σ_{|t − t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</span></div>
-        <div data-i18n="s144" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Co-occurrence probability: how often two observations appear together within a local window.</div>
-      </div>
-
-      <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div data-i18n="s145" id="math-pmi-3"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ ≈ log [ P(pos | x_a, x_b) / P(neg | x_a, x_b) ] + c̃_X(x_a)</span></div>
-        <div data-i18n="s146" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Contrastive learning trains dot-product similarity to classify co-occurring positives vs. non-co-occurring negatives.</div>
-      </div>
-
-      <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div data-i18n="s147" id="math-pmi-4"><span class="mono">= log [ P_coor(x_a | x_b) / P_coor(x_a) ] + c_X(x_a)</span></div>
-        <div data-i18n="s148" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">That probability ratio is how much more often two items co-occur together than expected by pure chance.</div>
-      </div>
-
-      <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div data-i18n="s149" id="math-pmi-5"><span class="mono">= K_PMI(x_a, x_b) + c_X(x_a)</span></div>
-        <div data-i18n="s150" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">This ratio is the Pointwise Mutual Information (PMI) kernel, up to an offset term <code>c_X(x_a)</code>.</div>
-      </div>
-
-      <div class="math-box" style="margin: 0; padding: 6px 12px;">
-        <div data-i18n="s151" id="math-pmi-6"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ = K_PMI(x_a, x_b) + c_X</span></div>
-        <div data-i18n="s152" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">By symmetry, <code>c_X</code> is a constant — so <code>f_X</code> recovers the exact PMI kernel, shared across modalities under bijectivity.</div>
-      </div>
-    </div>
-    <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px; width: 100%;">
-      <div class="card" style="padding: 12px 16px;">
-        <p data-i18n="s153" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Assumptions (bijectivity)</b>: Discrete world events <code>Z</code> map to each modality via deterministic, <b>bijective</b> functions — a perfect 1-to-1 match (every element of one set maps to exactly one element of the other), preserving exact probabilities.</p>
-      </div>
-      <div class="card" style="padding: 12px 16px;">
-        <p data-i18n="s154" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Task (contrastive co-occurrence)</b>: Train a contrastive learner (NCE) to pull together <b>positives</b> (two observations that co-occur nearby, e.g. two tiger patches or <code>"car"</code> &amp; <code>"street"</code>) and push apart <b>negatives</b> (two unrelated examples).</p>
-      </div>
-      <div class="card" style="padding: 12px 16px;">
-        <p data-i18n="s155" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Result</b>: Kernel of the embeddings converges to <b>Pointwise Mutual Information (<code>PMI</code>)</b> — simply <i>how much more often two things appear together than by pure chance</i>. Vision (<code>f_X</code>) and text (<code>f_Y</code>) recover the same kernel (<code>"apple"</code> &amp; <code>"orange"</code> close; <code>"elephant"</code> far).</p>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">
-    <h4 data-i18n="s156">From Isola's Simons Institute Talk ("Plato meets Wittgenstein")</h4>
-    <ul>
-      <li data-i18n="s157">Isola emphasizes this is just one toy mathematical formalization of <em>what</em> ideal convergence looks like—and that bijectivity is a huge simplification (which we'll push back on in Slide 13).</li>
-      <li data-i18n="s158"><strong>Co-occurrence setup</strong>: World is a sequence of discrete events <code>Z = [z_1, ..., z_T] ~ P(Z)</code>, with co-occurrence probability <code>P_coor(x_a, x_b) ∝ Σ_{|t - t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</code>.</li>
-      <li data-i18n="s159"><strong>Why PMI pops out</strong>: Under binary NCE / InfoNCE, the optimal classifier distinguishing co-occurring positives from independent marginal negatives sets the dot product <code>⟨f_X(x_a), f_X(x_b)⟩</code> to the log-odds ratio <code>log [P(pos | x_a, x_b) / P(neg | x_a, x_b)] + const = log [P_coor(x_a, x_b) / (P_coor(x_a) P_coor(x_b))] + c_X = K_PMI + c_X</code>.</li>
-      <li data-i18n="s160"><strong>Cross-modal punchline</strong>: Because discrete bijections preserve probabilities (<code>P_coor(x_a, x_b) = P_coor(z_a, z_b) = P_coor(y_a, y_b)</code>), unimodal vision and unimodal text learners converge to the exact same kernel <code>K_PMI(Z)</code>. Roughly: <em>similarity = normalized co-occurrence rate</em> (Wittgenstein: meaning is use).</li>
-    </ul>
-  </aside>
-</section>
-
-<!-- ==================== SLIDE 12: PRH SECTION 5 (IMPLICATIONS / BRIDGES) ==================== -->
+<!-- ==================== SLIDE 11: PRH SECTION 5 (IMPLICATIONS / BRIDGES) ==================== -->
 <section class="slide" data-section="prh">
   <div data-i18n="s161" class="kicker anim">Act I · Section 5 · Implications</div>
   <h2 data-i18n="s162" class="anim d1">If PRH holds, <span class="c-green">what follows</span> for ML systems?</h2>
@@ -1611,7 +1556,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 13: PRH SECTION 6 (LIMITATIONS & 2026 CRITIQUES) ==================== -->
+<!-- ==================== SLIDE 12: PRH SECTION 6 (LIMITATIONS & 2026 CRITIQUES) ==================== -->
 <section class="slide" data-section="prh">
   <div data-i18n="s178" class="kicker red anim">Act I · Section 6 · Limitations &amp; 2026 Pushback</div>
   <h2 data-i18n="s179" class="anim d1">Hold on - <span class="c-red">four reasons</span> not to overbuy the hype yet</h2>
@@ -1655,7 +1600,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 14: ACT II TRANSITION — PRH + JEPAs ==================== -->
+<!-- ==================== SLIDE 13: ACT II TRANSITION — PRH + JEPAs ==================== -->
 <section class="slide" data-section="jepa">
   <div style="max-width: 960px;">
     <div data-i18n="s198" class="kicker blue anim">Act II · Oct 2026 · Two Years Later</div>
@@ -1688,7 +1633,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 15: JEPA FIGURE 1a (GOOD VIEWS VS BAD VIEWS) ==================== -->
+<!-- ==================== SLIDE 14: JEPA FIGURE 1a (GOOD VIEWS VS BAD VIEWS) ==================== -->
 <section class="slide" data-section="jepa">
   <div data-i18n="s207" class="kicker blue anim">Act II · Figure 1a · The Core Insight</div>
   <h2 data-i18n="s208" class="anim d1"><span class="c-blue">Views</span> to prove PRH</h2>
@@ -1719,13 +1664,13 @@ html.pw-locked #pw-gate { display: flex; }
     <ul>
       <li data-i18n="s216">Notice the visual callback to PRH Fig. 1 (blue cone + red sphere). In Act I, we asked why vision and text converge and flagged that real sensors add modality-specific noise (camera angle vs phrasing).</li>
       <li data-i18n="s217">Balestriero &amp; LeCun's core insight: if you train on <strong>good views</strong> (two independent photos or two independent captions of the same scene), the only thing preserved across views is <code>z</code>—so both unimodal encoders must converge up to one orthogonal rotation.</li>
-      <li data-i18n="s218">By contrast, <strong>bad views</strong> (next-token prediction or masking inside one caption) preserve author phrasing/style—which sets up Slide 16's 42× efficiency gap against standard LLMs.</li>
+      <li data-i18n="s218">By contrast, <strong>bad views</strong> (next-token prediction or masking inside one caption) preserve author phrasing/style—which sets up Slide 15's 42× efficiency gap against standard LLMs.</li>
       <li data-i18n="s219">Implementation detail if asked: Text JEPA draws views across multiple captions of the same scene (e.g. Recap-DataComp / Flickr30k) with random span trimming; even DINOv2 is technically a "bad-view" image model (crops of one photo), whereas multi-frame video clips push alignment further.</li>
     </ul>
   </aside>
 </section>
 
-<!-- ==================== SLIDE 16: JEPA FIGURE 1b (42x EFFICIENCY VS LLMs) ==================== -->
+<!-- ==================== SLIDE 15: JEPA FIGURE 1b (42x EFFICIENCY VS LLMs) ==================== -->
 <section class="slide" data-section="jepa">
   <div data-i18n="s220" class="kicker blue anim">Act II · Figure 1b · The Clue of the Paper</div>
   <h2 data-i18n="s221" class="anim d1">JEPA is <span class="c-green">42× more sample-efficient</span> than LLMs in alignment with vision</h2>
@@ -1755,7 +1700,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 17: LIVE ROTATION-CAPTIONING ANIMATION ==================== -->
+<!-- ==================== SLIDE 16: LIVE ROTATION-CAPTIONING ANIMATION ==================== -->
 <section class="slide" data-section="jepa" id="slide-jepa-caption">
   <div class="mknn-stage-wrap">
     <div data-i18n="s231" class="mknn-topbar">
@@ -1779,7 +1724,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 18: ACT III — BRIDGE: WHAT ELSE CAN A ROTATION CARRY? ==================== -->
+<!-- ==================== SLIDE 17: ACT III — BRIDGE: WHAT ELSE CAN A ROTATION CARRY? ==================== -->
 <section class="slide" data-section="keys">
   <div data-i18n="s238" class="kicker green anim">Act III · The Question That Followed (Hazy Research, Nov 2026)</div>
   <h2 data-i18n="s239" class="anim d1">One rotation turned a <span class="c-blue">picture</span> into a <span class="c-blue">caption</span>.<br>What else can a <span class="c-green">rotation</span> carry?</h2>
@@ -1811,7 +1756,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 19: LIVE FIT / SELECT / SWAP ANIMATION ==================== -->
+<!-- ==================== SLIDE 18: LIVE FIT / SELECT / SWAP ANIMATION ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-transfer">
   <div class="mknn-stage-wrap">
     <div data-i18n="s252" class="mknn-topbar">
@@ -1838,7 +1783,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 20: PLATO'S KEY FIGURE 1 (EXTRACT / MAP / SWAP) ==================== -->
+<!-- ==================== SLIDE 19: PLATO'S KEY FIGURE 1 (EXTRACT / MAP / SWAP) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-method">
   <div data-i18n="s263" class="kicker green anim">Act III · Figure 1 · The Pipeline</div>
   <h2 data-i18n="s264" class="anim d1">Extract → Map → Swap: <span class="c-amber">"Germany"</span> answers <span class="c-green">"Paris"</span></h2>
@@ -1855,7 +1800,7 @@ html.pw-locked #pw-gate { display: flex; }
     </div>
     <div class="card">
       <b data-i18n="s268">2. Map</b>
-      <p data-i18n="s269" style="margin: 6px 0 0;">Apply the fitted <b class="c-green">rotation R</b> and <b>scale s</b> from slide 19 to move <code>z_A</code> into the <b class="c-blue">Recipient B</b>'s space.</p>
+      <p data-i18n="s269" style="margin: 6px 0 0;">Apply the fitted <b class="c-green">rotation R</b> and <b>scale s</b> from slide 18 to move <code>z_A</code> into the <b class="c-blue">Recipient B</b>'s space.</p>
     </div>
     <div class="card">
       <b data-i18n="s270">3. Swap</b>
@@ -1871,7 +1816,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 21: PLATO'S KEY FIGURE 2a (TRANSFER ACCURACY) ==================== -->
+<!-- ==================== SLIDE 20: PLATO'S KEY FIGURE 2a (TRANSFER ACCURACY) ==================== -->
 <section class="slide" data-section="keys">
   <div data-i18n="s275" class="kicker green anim">Act III · Figure 2a · Main Result</div>
   <h2 data-i18n="s276" class="anim d1">Rotated donor keys keep <span class="c-green">73% of self-swap accuracy</span> across families</h2>
@@ -1910,7 +1855,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 22: PLATO'S KEY FIGURE 2b (OTHER MAPS) ==================== -->
+<!-- ==================== SLIDE 21: PLATO'S KEY FIGURE 2b (OTHER MAPS) ==================== -->
 <section class="slide" data-section="keys">
   <div data-i18n="s288" class="kicker green anim">Act III · Figure 2b · Why Simple Rotation Wins</div>
   <h2 data-i18n="s289" class="anim d1">Expressive maps (<span class="c-red">MLPs, ridge</span>) rarely beat a rigid rotation</h2>
@@ -1930,12 +1875,12 @@ html.pw-locked #pw-gate { display: flex; }
     </div>
   </div>
   <aside class="notes">
-    <h4 data-i18n="s294">Notice the Echo from JEPA Slide 17!</h4>
+    <h4 data-i18n="s294">Notice the Echo from JEPA Slide 16!</h4>
     <p data-i18n="s295">Both Balestriero &amp; LeCun (vision-to-text captioning) and Hazy Research (LLM-to-LLM fact swapping) independently found the exact same thing: unconstrained linear maps and 2-layer MLPs distort geometry on held-out concepts, whereas rigid orthogonal Procrustes preserves global relational structure.</p>
   </aside>
 </section>
 
-<!-- ==================== SLIDE 23: PLATO'S KEY FIGURE 4b (256 COMPONENTS / SPECTRAL) ==================== -->
+<!-- ==================== SLIDE 22: PLATO'S KEY FIGURE 4b (256 COMPONENTS / SPECTRAL) ==================== -->
 <section class="slide" data-section="keys">
   <div data-i18n="s296" class="kicker green anim">Act III · Figure 4b · Low-Rank Structure</div>
   <h2 data-i18n="s297" class="anim d1"><span class="c-green">256 components</span> keep 74% of transfer - matching LeCun's spectrum</h2>
@@ -1960,7 +1905,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 24: PLATO'S KEY CHAINING (FIG 3a) ==================== -->
+<!-- ==================== SLIDE 23: PLATO'S KEY CHAINING (FIG 3a) ==================== -->
 <section class="slide" data-section="keys">
   <div data-i18n="s304" class="kicker green anim">Act III · Figure 3 · Transitivity</div>
   <h2 data-i18n="s305" class="anim d1">Rotations <span class="c-green">chain across models</span> (<code>99%</code> of direct accuracy)</h2>
@@ -1985,7 +1930,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 25: PLATO'S KEY FIGURE 5 (DARK MEMORIES) ==================== -->
+<!-- ==================== SLIDE 24: PLATO'S KEY FIGURE 5 (DARK MEMORIES) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-darkmemory">
   <div data-i18n="s312" class="kicker green anim">Act III · Figure 5 · Unlocking Hidden Knowledge</div>
   <h2 data-i18n="s313" class="anim d1">Unlocking <span class="c-amber">"dark memories"</span> inside frozen weights (<code>18%</code> rescued)</h2>
@@ -2018,7 +1963,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 26: PLATO'S KEY FIGURE 6 (SHARED SPACE) ==================== -->
+<!-- ==================== SLIDE 25: PLATO'S KEY FIGURE 6 (SHARED SPACE) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-shared">
   <div data-i18n="s326" class="kicker green anim">Act III · Figure 6 · Where This Points</div>
   <h2 data-i18n="s327" class="anim d1">Future: <span class="c-green">one canonical shared space</span> instead of <code>N²</code> adapters</h2>
@@ -2044,7 +1989,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 27: PLATO'S IMPRINT (HINT: WRITE FACTS INTO WEIGHTS) ==================== -->
+<!-- ==================== SLIDE 26: PLATO'S IMPRINT (HINT: WRITE FACTS INTO WEIGHTS) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-imprint">
   <div data-i18n="s335" class="kicker green anim">Act III · And Further (Divergent Labs, Nov 30, 2026) · Plato's Imprint</div>
   <h2 data-i18n="s336" class="anim d1">And further: <span class="c-green">write it into the weights</span>, unplug the donor</h2>
@@ -2070,7 +2015,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 28: ML SYSTEMS IMPLICATIONS (TODO.md SYNTHESIS) ==================== -->
+<!-- ==================== SLIDE 27: ML SYSTEMS IMPLICATIONS (TODO.md SYNTHESIS) ==================== -->
 <section class="slide" data-section="systems">
   <div data-i18n="s349" class="kicker amber anim">04 // ml systems implications</div>
   <h2 data-i18n="s350" class="anim d1">What shared geometry unlocks for <span class="c-amber">ML systems</span></h2>
@@ -2113,7 +2058,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 29: HONEST BOUNDARIES ==================== -->
+<!-- ==================== SLIDE 28: HONEST BOUNDARIES ==================== -->
 <section class="slide" data-section="systems">
   <div data-i18n="s370" class="kicker red anim">04 // reality check</div>
   <h2 data-i18n="s371" class="anim d1">Where the cracks still are (<span class="c-red">what's NOT solved</span>)</h2>
@@ -2157,7 +2102,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 30: THREE-LINE RECAP ==================== -->
+<!-- ==================== SLIDE 29: THREE-LINE RECAP ==================== -->
 <section class="slide" data-section="systems">
   <div data-i18n="s392" class="kicker green anim">04 // summary</div>
   <h2 data-i18n="s393" class="anim d1">From Hypothesis to Keys - <span class="c-green">in three steps</span></h2>
@@ -2187,8 +2132,8 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 31: TMLSG DISCUSSION ==================== -->
-<section class="slide" data-section="systems">
+<!-- ==================== SLIDE 30: TMLSG DISCUSSION ==================== -->
+<section class="slide" data-section="systems" id="slide-discussion">
   <div data-i18n="s405" class="kicker amber anim">TMLSG · Open Floor Discussion</div>
   <h2 data-i18n="s406" class="anim d1">Over to the room - <span class="c-amber">what it unlocks, what's still open</span></h2>
 
@@ -2260,10 +2205,112 @@ html.pw-locked #pw-gate { display: flex; }
   <aside class="notes">
     <h4 data-i18n="s435">Facilitating the TMLSG Discussion (15–20 mins)</h4>
     <ul>
-      <li data-i18n="s436">This slide recaps slides 28 (opportunities) and 29 (boundaries) as questions; pick whichever row the room reacts to.</li>
+      <li data-i18n="s436">This slide recaps slides 27 (opportunities) and 28 (boundaries) as questions; pick whichever row the room reacts to.</li>
       <li data-i18n="s437">Good opener: Neuralese vs plain text. Practitioners usually have strong takes on passing latent states vs keeping text for debugging &amp; versioning.</li>
       <li data-i18n="s438">Second opener: Is 41% a ceiling of linear maps, or will better layer alignment (Plato's Imprint already reaches 86% on 32B recipients) close the gap?</li>
       <li data-i18n="s439">If people ask about AI &lt;-&gt; Human alignment: mention your teaser point—if AI &lt;-&gt; AI alignment already reveals how much depends on shared views vs modality nuisance, that's a concrete lens for Human &lt;-&gt; AI alignment too.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 31: APPENDIX — PRH SECTION 3 (THREE CONVERGENCE THEORIES) ==================== -->
+<section class="slide" data-section="appendix" id="slide-prh-theories">
+  <div data-i18n="s440" class="kicker anim">Appendix · PRH Section 3 · Why Convergence Happens</div>
+  <h2 data-i18n="s441" class="anim d1">Three theories: <span class="c-amber">why would models converge?</span></h2>
+
+  <div class="card-grid cols-3 anim d2" style="align-items: stretch;">
+    <div class="card tagged amber">
+      <span data-i18n="s442" class="tag-label">3.1 · Multitask Scaling</span>
+      <div class="fig-frame" style="padding: 8px; margin: 4px 0 10px;">
+        <img src="assets/prh-fig6.png" alt="PRH Figure 6: intersecting task regions inside the hypothesis space" style="height: min(calc(var(--vh) * 26), 240px); max-height: none;">
+        <div data-i18n="s443" class="fig-cap">PRH Fig. 6</div>
+      </div>
+      <h3 data-i18n="s444">More tasks → fewer solutions</h3>
+      <p data-i18n="s445" style="margin-top: 6px;">Every task and data point is a constraint. Fewer representations solve <code>N</code> tasks than <code>M &lt; N</code> tasks, so general objectives (next-token, contrastive, MAE) squeeze models into one small region.</p>
+    </div>
+
+    <div class="card tagged blue">
+      <span data-i18n="s446" class="tag-label">3.2 · Model Capacity</span>
+      <div class="fig-frame" style="padding: 8px; margin: 4px 0 10px;">
+        <img src="assets/prh-fig5.png" alt="PRH Figure 5: small hypothesis spaces miss the optimum, scaled-up ones cover it" style="height: min(calc(var(--vh) * 26), 240px); max-height: none;">
+        <div data-i18n="s447" class="fig-cap">PRH Fig. 5</div>
+      </div>
+      <h3 data-i18n="s448">Bigger models reach the same optimum</h3>
+      <p data-i18n="s449" style="margin-top: 6px;">If an optimal representation exists, larger hypothesis spaces are more likely to cover it. Small models stop at different sub-optima (☆); scaled-up models, even of different architectures, land on the same one (★).</p>
+    </div>
+
+    <div class="card tagged green">
+      <span data-i18n="s450" class="tag-label">3.3 · Simplicity Bias</span>
+      <div class="fig-frame" style="padding: 8px; margin: 4px 0 10px;">
+        <img src="assets/prh-fig7.png" alt="PRH Figure 7: simplicity bias pushes towards the overlap of simple functions and functions that solve the tasks" style="height: min(calc(var(--vh) * 26), 240px); max-height: none;">
+        <div data-i18n="s451" class="fig-cap">PRH Fig. 7</div>
+      </div>
+      <h3 data-i18n="s452">Among all fits, the simplest wins</h3>
+      <p data-i18n="s453" style="margin-top: 6px;">Big models can fit the data in many ways, but deep nets implicitly prefer simple solutions (Occam's razor, plus weight decay &amp; dropout), and the bias grows with scale.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s454">The three theories, verbatim from PRH (Section 3)</h4>
+    <ul>
+      <li data-i18n="s455"><strong>Multitask Scaling</strong>: "There are fewer representations that are competent for N tasks than there are for M &lt; N tasks. As we train more general models that solve more tasks at once, we should expect fewer possible solutions." (Contravariance principle, Cao &amp; Yamins 2024.)</li>
+      <li data-i18n="s456"><strong>Capacity</strong>: "Bigger models are more likely to converge to a shared representation than smaller models." Assumes a globally optimal representation exists and that different objectives share similar minimizers.</li>
+      <li data-i18n="s457"><strong>Simplicity Bias</strong>: "Deep networks are biased toward finding simple fits to the data, and the bigger the model, the stronger the bias." Capacity alone would let a 1B model learn something exotic; simplicity bias is what keeps it from doing so.</li>
+      <li data-i18n="s458">Together: multitask scaling shrinks the set of valid solutions, capacity lets models reach it, and simplicity bias picks the same point inside it.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 32: PRH SECTION 4 (CONTRASTIVE -> PMI) ==================== -->
+<section class="slide" data-section="appendix" id="slide-prh-pmi">
+  <div data-i18n="s141" class="kicker anim">Appendix · PRH Section 4 · Idealized Model</div>
+  <h2 data-i18n="s142" class="anim d1">What's the ideal convergence: <span class="c-green">Example mathematical model</span></h2>
+
+  <div class="split equal anim d2" style="align-items: stretch;">
+    <div style="display: flex; flex-direction: column; gap: 7px;">
+      <div class="math-box" style="margin: 0; padding: 6px 12px;">
+        <div data-i18n="s143" id="math-pcoor"><span class="mono">P_coor(x_a, x_b) ∝ Σ_{|t − t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</span></div>
+        <div data-i18n="s144" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Co-occurrence probability: how often two observations appear together within a local window.</div>
+      </div>
+
+      <div class="math-box" style="margin: 0; padding: 6px 12px;">
+        <div data-i18n="s145" id="math-pmi-3"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ ≈ log [ P(pos | x_a, x_b) / P(neg | x_a, x_b) ] + c̃_X(x_a)</span></div>
+        <div data-i18n="s146" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">Contrastive learning trains dot-product similarity to classify co-occurring positives vs. non-co-occurring negatives.</div>
+      </div>
+
+      <div class="math-box" style="margin: 0; padding: 6px 12px;">
+        <div data-i18n="s147" id="math-pmi-4"><span class="mono">= log [ P_coor(x_a | x_b) / P_coor(x_a) ] + c_X(x_a)</span></div>
+        <div data-i18n="s148" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">That probability ratio is how much more often two items co-occur together than expected by pure chance.</div>
+      </div>
+
+      <div class="math-box" style="margin: 0; padding: 6px 12px;">
+        <div data-i18n="s149" id="math-pmi-5"><span class="mono">= K_PMI(x_a, x_b) + c_X(x_a)</span></div>
+        <div data-i18n="s150" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">This ratio is the Pointwise Mutual Information (PMI) kernel, up to an offset term <code>c_X(x_a)</code>.</div>
+      </div>
+
+      <div class="math-box" style="margin: 0; padding: 6px 12px;">
+        <div data-i18n="s151" id="math-pmi-6"><span class="mono">⟨f_X(x_a), f_X(x_b)⟩ = K_PMI(x_a, x_b) + c_X</span></div>
+        <div data-i18n="s152" style="font-size: 13px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; text-align: left;">By symmetry, <code>c_X</code> is a constant — so <code>f_X</code> recovers the exact PMI kernel, shared across modalities under bijectivity.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px; width: 100%;">
+      <div class="card" style="padding: 12px 16px;">
+        <p data-i18n="s153" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Assumptions (bijectivity)</b>: Discrete world events <code>Z</code> map to each modality via deterministic, <b>bijective</b> functions — a perfect 1-to-1 match (every element of one set maps to exactly one element of the other), preserving exact probabilities.</p>
+      </div>
+      <div class="card" style="padding: 12px 16px;">
+        <p data-i18n="s154" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Task (contrastive co-occurrence)</b>: Train a contrastive learner (NCE) to pull together <b>positives</b> (two observations that co-occur nearby, e.g. two tiger patches or <code>"car"</code> &amp; <code>"street"</code>) and push apart <b>negatives</b> (two unrelated examples).</p>
+      </div>
+      <div class="card" style="padding: 12px 16px;">
+        <p data-i18n="s155" style="margin: 0; font-size: clamp(13px, 1.08vw, 15.5px); line-height: 1.45; color: var(--text-dim);"><b style="color: var(--text);">Result</b>: Kernel of the embeddings converges to <b>Pointwise Mutual Information (<code>PMI</code>)</b> — simply <i>how much more often two things appear together than by pure chance</i>. Vision (<code>f_X</code>) and text (<code>f_Y</code>) recover the same kernel (<code>"apple"</code> &amp; <code>"orange"</code> close; <code>"elephant"</code> far).</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s156">From Isola's Simons Institute Talk ("Plato meets Wittgenstein")</h4>
+    <ul>
+      <li data-i18n="s157">Isola emphasizes this is just one toy mathematical formalization of <em>what</em> ideal convergence looks like—and that bijectivity is a huge simplification (which we'll push back on in Slide 12).</li>
+      <li data-i18n="s158"><strong>Co-occurrence setup</strong>: World is a sequence of discrete events <code>Z = [z_1, ..., z_T] ~ P(Z)</code>, with co-occurrence probability <code>P_coor(x_a, x_b) ∝ Σ_{|t - t'| ≤ T_window} P(X_t = x_a, X_{t'} = x_b)</code>.</li>
+      <li data-i18n="s159"><strong>Why PMI pops out</strong>: Under binary NCE / InfoNCE, the optimal classifier distinguishing co-occurring positives from independent marginal negatives sets the dot product <code>⟨f_X(x_a), f_X(x_b)⟩</code> to the log-odds ratio <code>log [P(pos | x_a, x_b) / P(neg | x_a, x_b)] + const = log [P_coor(x_a, x_b) / (P_coor(x_a) P_coor(x_b))] + c_X = K_PMI + c_X</code>.</li>
+      <li data-i18n="s160"><strong>Cross-modal punchline</strong>: Because discrete bijections preserve probabilities (<code>P_coor(x_a, x_b) = P_coor(z_a, z_b) = P_coor(y_a, y_b)</code>), unimodal vision and unimodal text learners converge to the exact same kernel <code>K_PMI(Z)</code>. Roughly: <em>similarity = normalized co-occurrence rate</em> (Wittgenstein: meaning is use).</li>
     </ul>
   </aside>
 </section>
@@ -2281,7 +2328,7 @@ const UI = {
     next: 'NEXT →', elapsed: 'Elapsed', clock: 'Clock', loading: 'Loading…', presenterTitle: '🎤 Presenter Notes — Platonic Representation',
     pill: (i, t) => `Step ${i} / ${t} · Press → for next step · Shift+→ skip slide`,
     replay: '↻ Replay', step: 'step', slide: 'Slide',
-    sections: { setup: 'setup & roadmap', prh: 'prh (2024)', jepa: 'prh + jepas', keys: "plato's key", systems: 'ml systems' }
+    sections: { setup: 'setup & roadmap', prh: 'prh (2024)', jepa: 'prh + jepas', keys: "plato's key", systems: 'ml systems', appendix: 'appendix' }
   },
   pl: {
     glossary: '📖 Słowniczek (G)', notes: '🎤 Notatki (N)', dark: '🌙 Ciemny', light: '☀️ Jasny', lang: '🇬🇧 EN',
@@ -2289,7 +2336,7 @@ const UI = {
     next: 'DALEJ →', elapsed: 'Czas', clock: 'Zegar', loading: 'Ładowanie…', presenterTitle: '🎤 Notatki prelegenta — Platonic Representation',
     pill: (i, t) => `Krok ${i} / ${t} · → następny krok · Shift+→ pomiń slajd`,
     replay: '↻ Powtórz', step: 'krok', slide: 'Slajd',
-    sections: { setup: 'start i plan', prh: 'prh (2024)', jepa: 'prh + jepa', keys: "plato's key", systems: 'systemy ml' }
+    sections: { setup: 'start i plan', prh: 'prh (2024)', jepa: 'prh + jepa', keys: "plato's key", systems: 'systemy ml', appendix: 'aneks' }
   }
 };
 let LANG = new URLSearchParams(window.location.search).get('lang')
@@ -2438,7 +2485,7 @@ function getAnimForSlide(slideIdx) {
 
 let current = 0;
 
-const SECTION_NUMS = { setup: '00', prh: '01', jepa: '02', keys: '03', systems: '04' };
+const SECTION_NUMS = { setup: '00', prh: '01', jepa: '02', keys: '03', systems: '04', appendix: '05' };
 function sectionLabel(section) {
   const key = SECTION_NUMS[section] ? section : 'setup';
   return { num: SECTION_NUMS[key], name: UI[LANG].sections[key] };
@@ -2776,9 +2823,9 @@ function qrSvg(text) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + q},${r + q}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges"><path d="${d}" fill="#111"/></svg>`;
 }
-// Only on the title slide, the three live-animation slides and the closing slide
-const QR_SLIDES = new Set([0, totalSlides - 1,
-  ...['slide-mknn', 'slide-jepa-caption', 'slide-pk-transfer'].map(id => slides.findIndex(s => s.id === id))]);
+// Only on the title slide, the three live-animation slides and the closing discussion slide
+const QR_SLIDES = new Set([0,
+  ...['slide-discussion', 'slide-mknn', 'slide-jepa-caption', 'slide-pk-transfer'].map(id => slides.findIndex(s => s.id === id))]);
 let qrFor = -1;
 function updateSlideQr() {
   if (typeof qrcode === 'undefined' || isIframe || isPresenter) return;   // offline: no QR
