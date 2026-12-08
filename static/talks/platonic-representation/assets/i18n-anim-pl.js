@@ -364,6 +364,7 @@ window.ANIM_PL = {
 "accuracy: (": "trafnością: (",
 "Only now are the held-out": "Dopiero teraz wstrzymane",
 "facts used — once — to report transfer accuracy.": "fakty są użyte — raz — do raportu trafności transferu.",
+"Token choice may matter too: transfer uses a single token, PRH averages over the whole sequence.": "Znaczenie może mieć też wybór tokenów: transfer używa jednego tokenu, a PRH uśrednia po całej sekwencji.",
 "Note: mKNN": "Uwaga: mKNN",
 "peaks in the": "szczytuje we",
 "early layers": "wczesnych warstwach",

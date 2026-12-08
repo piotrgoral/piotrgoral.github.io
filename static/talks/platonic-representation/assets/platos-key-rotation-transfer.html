@@ -503,6 +503,9 @@
   .icFormula b.g { color: var(--match-ink); } .icFormula b.w { color: var(--warn-ink); }
   .icFormula b.a { color: var(--donor-ink); } .icFormula b.b { color: var(--recip-ink); }
   .icFormula b.v { color: var(--val-ink); }
+  /* step 9 carries two notes: tighter so the longer Polish text still fits */
+  #card9 { padding-top: 10px; padding-bottom: 10px; row-gap: 5px; }
+  #card9 .icMain { font-size: 22px; max-width: 1000px; }
   .splitRow { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: nowrap; }
   .spLbl { font: 700 14.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; margin: 0 2px 0 8px; }
   .sp { font: 700 15px/1 var(--mono); padding: 5px 8px; border-radius: 6px; border: 1.5px solid; background: #fff; }
@@ -738,7 +741,7 @@
       <div class="icKick">Select · swap layers</div>
       <div class="icMain">Keep the pair with the best <b class="v">validation</b> accuracy: (<b class="a">ℓ<sub>A</sub></b>, <b class="b">ℓ<sub>B</sub></b>) = (<b class="g">Mid</b>, <b class="g">Mid</b>)</div>
       <div class="icSub">Only now are the held-out <b>test</b> facts used — once — to report transfer accuracy.</div>
-      <div class="icSub" style="font-size:16px; max-width:940px; margin-top:-2px;"><b class="mk">Note: mKNN</b> peaks in the <b class="mk">early layers</b> (red), not where transfer works — possibly the metric issues from the <b>Aristotelian view</b> / <b>back to Plato's cave</b>.</div>
+      <div class="icSub" style="font-size:16px; max-width:940px; margin-top:-2px;"><b class="mk">Note: mKNN</b> peaks in the <b class="mk">early layers</b> (red), not where transfer works — possibly the metric issues from the <b>Aristotelian view</b> / <b>back to Plato's cave</b>.<br>Token choice may matter too: transfer uses a single token, PRH averages over the whole sequence.</div>
     </div>
   </div>
 
