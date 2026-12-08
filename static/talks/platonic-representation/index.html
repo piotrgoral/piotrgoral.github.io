@@ -843,6 +843,52 @@ html.in-iframe #nav-hint { display: none !important; }
 html.presenter-mode #glossary, html.presenter-mode #glossary-btn,
 html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !important; }
 
+/* ===== MOBILE MODE (html.mobile set by JS: narrow screens + phones in landscape) =====
+   Desktop is untouched: every rule below is scoped to html.mobile. */
+#mobile-nav { display: none; }
+html.mobile #topbar { padding: 0 10px; }
+html.mobile #topbar .right-tools { gap: 6px; }
+html.mobile #topbar .brand { gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+html.mobile #topbar .brand > span:nth-child(2),
+html.mobile #topbar .brand > .sep { display: none; }
+html.mobile #topbar .section-marker { overflow: hidden; text-overflow: ellipsis; }
+html.mobile #blog-link,
+html.mobile #presenter-btn,
+html.mobile #nav-hint,
+html.mobile .mknn-topbar { display: none !important; }
+html.mobile #theme-toggle, html.mobile #glossary-btn, html.mobile #lang-toggle {
+  font-size: 15px; padding: 2px 7px; line-height: 1.2;
+}
+html.mobile .slide { padding-bottom: calc(64px / var(--z)); }
+html.mobile .slide.active::after { bottom: 62px; }
+html.mobile .mknn-stage-wrap { --box: min(calc(var(--vh) * var(--z) * 100 - 112px), 96vw); }
+html.mobile #mobile-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  padding: 0 10px env(safe-area-inset-bottom, 0px);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+#mobile-nav button {
+  font: 600 14px/1 var(--font-mono);
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-width: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobile-nav button:active { border-color: var(--amber); }
+#mobile-nav .mn-mid { display: flex; align-items: center; gap: 8px; }
+#mobile-nav .mn-pos { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+#mobile-nav #mn-replay[hidden] { display: none; }
+html.in-iframe #mobile-nav, html.presenter-mode #mobile-nav { display: none !important; }
+
 /* =====================================================================
    PASSWORD GATE
 ===================================================================== */
@@ -850,6 +896,7 @@ html.pw-locked .deck,
 html.pw-locked #topbar,
 html.pw-locked #progress,
 html.pw-locked #nav-hint,
+html.pw-locked #mobile-nav,
 html.pw-locked #glossary,
 html.pw-locked #presenter-view {
   visibility: hidden !important;
@@ -1064,6 +1111,14 @@ html.pw-locked #pw-gate { display: flex; }
   </div>
 </header>
 <div id="progress" style="width: 0%;"></div>
+<nav id="mobile-nav" aria-label="Slide navigation">
+  <button id="mn-prev" aria-label="Previous">◀</button>
+  <div class="mn-mid">
+    <button id="mn-replay" aria-label="Replay step" hidden>↻</button>
+    <span class="mn-pos" id="mn-pos"></span>
+  </div>
+  <button id="mn-next" aria-label="Next">▶</button>
+</nav>
 <div data-i18n="s1" id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
 
 <div id="glossary">
@@ -2182,6 +2237,7 @@ const UI = {
     search: 'Search terms…', noNotes: 'No speaker notes for this slide.', end: '— end of deck —',
     next: 'NEXT →', elapsed: 'Elapsed', clock: 'Clock', loading: 'Loading…', presenterTitle: '🎤 Presenter Notes — Platonic Representation',
     pill: (i, t) => `Step ${i} / ${t} · Press → for next step · Shift+→ skip slide`,
+    replay: '↻ Replay', step: 'step',
     sections: { setup: 'setup & roadmap', prh: 'prh (2024)', jepa: 'prh + jepas', keys: "plato's key", systems: 'ml systems' }
   },
   pl: {
@@ -2189,6 +2245,7 @@ const UI = {
     search: 'Szukaj haseł…', noNotes: 'Brak notatek prelegenta dla tego slajdu.', end: '— koniec prezentacji —',
     next: 'DALEJ →', elapsed: 'Czas', clock: 'Zegar', loading: 'Ładowanie…', presenterTitle: '🎤 Notatki prelegenta — Platonic Representation',
     pill: (i, t) => `Krok ${i} / ${t} · → następny krok · Shift+→ pomiń slajd`,
+    replay: '↻ Powtórz', step: 'krok',
     sections: { setup: 'start i plan', prh: 'prh (2024)', jepa: 'prh + jepa', keys: "plato's key", systems: 'systemy ml' }
   }
 };
@@ -2211,9 +2268,16 @@ let currentTheme = new URLSearchParams(window.location.search).get('theme')
   || 'light';
 document.documentElement.setAttribute('data-theme', currentTheme);
 
+// Mobile mode: narrow screens, or touch phones held in landscape. Desktop never matches.
+const MOBILE_MQ = window.matchMedia('(max-width: 820px), (pointer: coarse) and (max-height: 500px)');
+function isMobile() { return MOBILE_MQ.matches; }
+document.documentElement.classList.toggle('mobile', isMobile());
+// On mobile the top-bar buttons show only their leading icon ("📖 Glossary (G)" → "📖")
+function chromeLabel(s) { return isMobile() ? s.split(' ')[0] : s; }
+
 function updateThemeButton() {
   const btn = document.getElementById('theme-toggle');
-  if (btn) btn.textContent = currentTheme === 'dark' ? UI[LANG].light : UI[LANG].dark;
+  if (btn) btn.textContent = chromeLabel(currentTheme === 'dark' ? UI[LANG].light : UI[LANG].dark);
 }
 function toggleTheme() {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -2345,7 +2409,17 @@ function sendAnimCmd(anim, action, index) {
   }
 }
 
+// Mobile bottom bar: replay only on animation slides; position shows the animation step there
+function updateMobileNav() {
+  const anim = getAnimForSlide(current);
+  document.getElementById('mn-replay').hidden = !anim;
+  document.getElementById('mn-pos').textContent = anim
+    ? `${UI[LANG].step} ${anim.idx + 1}/${anim.total}`
+    : `${pad(current + 1)} / ${pad(totalSlides)}`;
+}
+
 function updateAnimPill(anim) {
+  if (anim && anim.slideIdx === current) updateMobileNav();
   if (!anim || !anim.pillId) return;
   const pill = document.getElementById(anim.pillId);
   if (pill) pill.textContent = UI[LANG].pill(anim.idx + 1, anim.total);
@@ -2383,6 +2457,7 @@ function updateChrome() {
     `<span class="cur">${pad(current + 1)}</span> / ${pad(totalSlides)}`;
   document.getElementById('progress').style.width =
     ((current / Math.max(totalSlides - 1, 1)) * 100) + '%';
+  updateMobileNav();
 }
 
 const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('prh-tmlsg-deck') : null;
@@ -2538,6 +2613,19 @@ document.addEventListener('touchend', e => {
   }
 }, { passive: true });
 
+// Mobile bottom bar
+document.getElementById('mn-prev').addEventListener('click', e => { e.stopPropagation(); stepBackward(false); });
+document.getElementById('mn-next').addEventListener('click', e => { e.stopPropagation(); stepForward(false); });
+document.getElementById('mn-replay').addEventListener('click', e => {
+  e.stopPropagation();
+  const anim = getAnimForSlide(current);
+  if (anim) sendAnimCmd(anim, 'goto', anim.idx);
+});
+MOBILE_MQ.addEventListener('change', () => {
+  document.documentElement.classList.toggle('mobile', isMobile());
+  setLang(LANG, true);   // re-render top-bar labels (icon-only on mobile)
+});
+
 function readHash() {
   const h = parseInt(location.hash.replace('#', ''), 10);
   return (!isNaN(h) && h >= 0 && h < totalSlides) ? h : 0;
@@ -2633,9 +2721,10 @@ function setLang(l, fromBroadcast) {
     el.innerHTML = (LANG === 'pl' && PL[k] !== undefined) ? PL[k] : el._en;
   });
   // Chrome
-  document.getElementById('glossary-btn').textContent = UI[LANG].glossary;
+  document.getElementById('glossary-btn').textContent = chromeLabel(UI[LANG].glossary);
   document.getElementById('presenter-btn').textContent = UI[LANG].notes;
-  document.getElementById('lang-toggle').textContent = UI[LANG].lang;
+  document.getElementById('lang-toggle').textContent = chromeLabel(UI[LANG].lang);
+  document.getElementById('mn-replay').textContent = UI[LANG].replay;
   document.getElementById('g-search').placeholder = UI[LANG].search;
   document.querySelector('#presenter-view .pv-next').firstChild.nodeValue = UI[LANG].next + ' ';
   document.querySelector('#presenter-view .pv-clock .lab').textContent = UI[LANG].elapsed;

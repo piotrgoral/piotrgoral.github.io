@@ -565,6 +565,8 @@
   body.embedded .controls { opacity: 0; transition: opacity .25s ease; background: color-mix(in srgb, #fff 92%, transparent); }
   body.embedded:hover .controls { opacity: 1; }
   body.embedded .docTitle { display: none; }
+  /* Touch devices: the deck's own mobile bar (prev / replay / next) replaces these controls */
+  @media (hover: none), (pointer: coarse), (max-width: 560px) { body.embedded .controls { display: none; } }
 </style>
 </head>
 <body>
