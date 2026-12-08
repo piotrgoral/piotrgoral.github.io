@@ -255,7 +255,7 @@ window.PL_DECK = {
 "s264": "Extract → Map → Swap: <span class=\"c-amber\">\"Germany\"</span> odpowiada <span class=\"c-green\">\"Paris\"</span>",
 "s265": "Plato's Key rys. 1 — Podmiana jednego obróconego wektora ukrytego przestawia zamrożony LLM-biorcę z „Berlin” na „Paris”. <span style=\"opacity:.75;\">Animacja na żywo z <a href=\"https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key\" rel=\"noopener\" style=\"color: inherit; text-decoration: underline;\" target=\"_blank\">bloga Hazy Research</a> · → przechodzi po krokach.</span>",
 "s266": "1. Extract (wyciągnij)",
-"s267": "Uruchom <b class=\"c-amber\">Dawcę A</b> na <code>\"The capital of France is\"</code>. Weź jego <b>klucz</b> <code>z_A</code>: stan ukryty na <code>\"France\"</code>, warstwa <code>ℓ_A</code>.",
+"s267": "Uruchom <b class=\"c-amber\">Dawcę A</b> na <code>\"The capital of France is\"</code>. Weź jego <b>klucz</b> <code>z_A</code>: stan ukryty strumienia rezydualnego na <code>\"France\"</code>, warstwa <code>ℓ_A</code> (nie klucz z atencji).",
 "s268": "2. Map (zmapuj)",
 "s269": "Zastosuj dopasowaną <b class=\"c-green\">rotację R</b> i <b>skalę s</b> ze slajdu 18, by przenieść <code>z_A</code> do przestrzeni <b class=\"c-blue\">Biorcy B</b>.",
 "s270": "3. Swap (podmień)",
