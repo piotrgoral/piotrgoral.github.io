@@ -2591,7 +2591,7 @@ document.addEventListener('keydown', e => {
 
 document.addEventListener('click', e => {
   if (document.documentElement.classList.contains('pw-locked')) return;
-  if (isIframe || isPresenter) return;
+  if (isIframe || isPresenter || isMobile()) return;   // mobile: only the bottom-bar arrows navigate
   if (e.target.closest('button, a, input, iframe, .mknn-iframe-box, #glossary')) return;
   const x = e.clientX / window.innerWidth;
   if (x < 0.28) stepBackward(false);
@@ -2605,7 +2605,7 @@ document.addEventListener('touchstart', e => {
 }, { passive: true });
 document.addEventListener('touchend', e => {
   if (document.documentElement.classList.contains('pw-locked')) return;
-  if (isIframe || isPresenter) return;
+  if (isIframe || isPresenter || isMobile()) return;
   const dx = e.changedTouches[0].clientX - touchStartX;
   if (Math.abs(dx) > 50) {
     if (dx < 0) stepForward(false);
