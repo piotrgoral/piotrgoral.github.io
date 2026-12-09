@@ -64,10 +64,12 @@
   .bar:nth-child(2) i { background: var(--img); }
   .bar:nth-child(3) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
   .bar:nth-child(3) i { background: var(--match); }
-  .bar:nth-child(4) { background: color-mix(in srgb, var(--dec) 22%, #E4E4DF); }
-  .bar:nth-child(4) i { background: var(--dec); }
-  .bar:nth-child(5) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
-  .bar:nth-child(5) i { background: var(--match); }
+  .bar:nth-child(4) { background: color-mix(in srgb, var(--miss) 22%, #E4E4DF); }
+  .bar:nth-child(4) i { background: var(--miss); }
+  .bar:nth-child(5) { background: color-mix(in srgb, var(--dec) 22%, #E4E4DF); }
+  .bar:nth-child(5) i { background: var(--dec); }
+  .bar:nth-child(6) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
+  .bar:nth-child(6) i { background: var(--match); }
 
   .header {
     left: 56px; top: 56px; font: 600 18px/1 var(--mono);
@@ -635,7 +637,7 @@
 <div class="stage m-prep" id="stage">
   <div class="docTitle">PRH + JEPAs (2026) <span>· Rotation Captioning Walkthrough</span></div>
   <div class="bars" id="bars"></div>
-  <div class="header" id="header"><b>Step 1 of 5</b></div>
+  <div class="header" id="header"><b>Step 1 of 6</b></div>
   <div class="question" id="question">How do you caption images with <em>zero paired network training</em>?</div>
 
   <!-- Step 1: Data Prep Staging Bar -->
@@ -765,19 +767,19 @@
     </div>
 
     <div class="infoCard" id="cardRot">
-      <div class="icKick">Step 3 · Rotate Image Space (X) onto Text Space (Y)</div>
+      <div class="icKick" id="rotCardKick">Step 3 · Rotate Image Space (X) onto Text Space (Y)</div>
       <div class="icMain" id="rotCardMain">Find one <b class="g">rotation R</b> so <b class="g">R</b><b class="i">X</b> lands as close to <b class="t">Y</b> as possible</div>
-      <div class="icNote"><b>Why the gap?</b> Photos keep visual details captions omit, so alignment isn't exact (c &lt; 1) — Step 4 trains the decoder to tolerate this gap.</div>
+      <div class="icNote" id="rotCardNote"><b>Why the gap?</b> Photos keep visual details captions omit, so alignment isn't exact (c &lt; 1) — Step 5 trains the decoder to tolerate this gap.</div>
     </div>
 
     <div class="infoCard" id="cardNoise">
-      <div class="icKick">Step 4 · Text-Only Decoder Training</div>
-      <div class="icMain">Add <b class="w">noise σ</b> so the <b class="p">Decoder</b> tolerates Step 3's <b class="r">angle gap</b></div>
+      <div class="icKick">Step 5 · Text-Only Decoder Training</div>
+      <div class="icMain">Add <b class="w">noise σ</b> so the <b class="p">Decoder</b> tolerates Step 4's <b class="r">angle gap</b></div>
       <div class="icSub">Trained on captions only (0 images) — noise <b class="w">σ = √(c⁻² − 1)</b> matches the rotation error so off-target image vectors still decode cleanly.</div>
     </div>
 
     <div class="infoCard" id="cardInfer">
-      <div class="icKick">Step 5 · Zero-Shot Image Captioning</div>
+      <div class="icKick">Step 6 · Zero-Shot Image Captioning</div>
       <div class="icMain">Unseen image → <b class="i">DINO</b> → rotated by <b class="g">R</b> → <b class="p">Decoder</b> → caption</div>
       <div class="icSub">The rotated embedding lands near its text concept and is decoded directly into a caption.</div>
     </div>
@@ -950,7 +952,9 @@
   const cardRot   = document.getElementById('cardRot');
   const cardNoise = document.getElementById('cardNoise');
   const cardInfer = document.getElementById('cardInfer');
+  const rotCardKick = document.getElementById('rotCardKick');
   const rotCardMain = document.getElementById('rotCardMain');
+  const rotCardNote = document.getElementById('rotCardNote');
 
   const decTopTitle = document.getElementById('decTopTitle');
   const decPill = document.getElementById('decPill');
@@ -1264,7 +1268,7 @@
       textSpaceTitle.innerHTML = `Text Space<span class="dimTag">384-D</span>`;
       textSvg.innerHTML = '';
       renderStageArrows('none');
-      swapHtml(headerEl, '<b>Step 1 of 5</b>');
+      swapHtml(headerEl, '<b>Step 1 of 6</b>');
       swapHtml(qEl, 'How do you caption images with <em>zero paired network training</em>?');
       setInfoCard(cardPrep);
       setCaption('In PRH + JEPAs (2026): <b>30k Flickr pairs</b> embedded by frozen Text-JEPA &amp; frozen DINOv2/v3');
@@ -1284,7 +1288,7 @@
       textSpaceTitle.innerHTML = `Shared Space<span class="dimTag">Text + Image</span>`;
       textSvg.innerHTML = '';
       renderStageArrows('none');
-      swapHtml(headerEl, '<b>Step 2 of 5</b>');
+      swapHtml(headerEl, '<b>Step 2 of 6</b>');
       swapHtml(qEl, 'Bring both spaces together — <em class="g">the models are aligned</em>');
       setInfoCard(cardMerge);
       setCaption('');
@@ -1303,14 +1307,21 @@
       });
     }
 
-    // -------- STEP 3: FIT & APPLY ROTATION R VIA SVD --------
+    // -------- STEP 3 & 4: FIT & APPLY ROTATION R VIA SVD, THEN ANGLE GAP --------
     else if (name.startsWith('s3_')) {
       stage.className = 'stage m-rot';
       const box = getBox('rot', 'text');
       textSpaceTitle.innerHTML = `Aligned Space<span class="dimTag">Text-JEPA coords</span>`;
       renderStageArrows('none');
-      swapHtml(headerEl, '<b>Step 3 of 5</b>');
-      swapHtml(qEl, 'Fit one closed-form <em class="g">rotation R</em> via SVD');
+      const isGap = name === 's3_gap';
+      swapHtml(headerEl, isGap ? '<b>Step 4 of 6</b>' : '<b>Step 3 of 6</b>');
+      swapHtml(qEl, isGap
+        ? 'Residual <em class="r">angle gap</em> remains after rotation'
+        : 'Fit one closed-form <em class="g">rotation R</em> via SVD');
+      rotCardKick.textContent = isGap
+        ? 'Step 4 · Residual Angle Gap'
+        : 'Step 3 · Rotate Image Space (X) onto Text Space (Y)';
+      rotCardNote.style.display = isGap ? '' : 'none';
       setInfoCard(cardRot);
       setCaption('<b>Rigid rotation wins OOD:</b> unconstrained linear (−22%) &amp; 2-layer MLP (−28%) overfit Flickr pairs and drop on COCO');
 
@@ -1360,7 +1371,7 @@
       const box = getBox('noise', 'text');
       textSpaceTitle.innerHTML = `Text Space<span class="dimTag">Text-JEPA coords</span>`;
       renderStageArrows('noise');
-      swapHtml(headerEl, '<b>Step 4 of 5</b>');
+      swapHtml(headerEl, '<b>Step 5 of 6</b>');
       swapHtml(qEl, 'Fine-tune a <em class="p">text-only decoder</em>');
       setInfoCard(cardNoise);
       setCaption('<b>Zero images in decoder training:</b> trained on captions alone (Flickr + <b>new</b> COCO)');
@@ -1438,7 +1449,7 @@
       stage.className = 'stage m-infer';
       const box = getBox('infer', 'text');
       textSpaceTitle.innerHTML = `Text Space<span class="dimTag">Text-JEPA coords</span>`;
-      swapHtml(headerEl, '<b>Step 5 of 5</b>');
+      swapHtml(headerEl, '<b>Step 6 of 6</b>');
       swapHtml(qEl, 'Inference: <em class="b">DINO</em> + <em class="g">R</em> → <em class="p">Decoder</em> → caption');
       setInfoCard(cardInfer);
       setCaption('<b>COCO OOD result:</b> <b>0.838 CIDEr</b> with rotation fit on Flickr only — even captions <b>MSR-VTT videos</b> zero-shot');
@@ -1514,12 +1525,15 @@
       [0, 's2_merge'],
     ]},
     // Step 3: Fit SVD rotation R & rotate Image Space onto Text Space
-    { dur: 5800, steps: [
-      [0,    's3_ready'],
-      [450,  's3_rotate'],
-      [2000, 's3_gap'],
+    { dur: 3200, steps: [
+      [0,   's3_ready'],
+      [450, 's3_rotate'],
     ]},
-    // Step 4: Embed new COCO caption via Frozen Text-JEPA + add noise σ + fine-tune Decoder
+    // Step 4: Residual angle gap after rotation
+    { dur: 3800, steps: [
+      [0, 's3_gap'],
+    ]},
+    // Step 5: Embed new COCO caption via Frozen Text-JEPA + add noise σ + fine-tune Decoder
     { dur: 7400, steps: [
       [0,    's4_ood_in'],
       [700,  's4_halos'],
