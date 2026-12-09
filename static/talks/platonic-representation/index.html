@@ -2119,6 +2119,7 @@ html.pw-locked #pw-gate { display: flex; }
       <span data-i18n="s375" class="tag-label">Boundary 2 · Layer Selection</span>
       <h3 data-i18n="s376">Picking layers still needs labelled facts</h3>
       <p data-i18n="s377">The swap layers are chosen by sweeping every <code>(ℓ_A, ℓ_B)</code> pair and scoring transfer on <b>labelled validation facts</b>. Every new model pair or task needs ground-truth answers, and taking the best of many pairs can <b>overfit</b> to that validation set.</p>
+      <p data-i18n="s459" style="margin-top: 8px; font-size: .85em; opacity: .8;">→ Still open in <b>Rosetta Stone zero-pair alignment [2026]</b>.</p>
     </div>
 
     <div class="card tagged red">
@@ -2127,6 +2128,7 @@ html.pw-locked #pw-gate { display: flex; }
       <p data-i18n="s380">Swapping single-hop subject nouns (<code>"France"</code>, <code>"Interstellar"</code>) works in <code>1.5B–27B</code> models. Rotating multi-hop reasoning traces, code plans, or full KV caches is still wide open.</p>
     </div>
   </div>
+  <p data-i18n="s460" class="slide-ref anim d3" style="text-align: center;">Ref: <a href="https://dominik-schnaus.github.io/unpaired-rosetta" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Shared Geometry as a Rosetta Stone · dominik-schnaus.github.io/unpaired-rosetta</a></p>
 
   <aside class="notes">
     <h4 data-i18n="s381">Keeping It Grounded</h4>
@@ -2143,6 +2145,7 @@ html.pw-locked #pw-gate { display: flex; }
       <li data-i18n="s389"><strong>Why labels</strong>: scoring a pair means knowing the right answer for each validation fact, for this exact donor/recipient pair.</li>
       <li data-i18n="s390"><strong>Why overfitting</strong>: taking the max over <code>L_A × L_B</code> pairs inflates the winner's score (Gröger et al. show the same <code>O(σ √log M)</code> effect for similarity metrics). The held-out test split keeps the headline number honest, but the chosen layers can still be tuned to this fact set and relation mix.</li>
       <li data-i18n="s391"><strong>The label-free shortcut fails</strong>: <code>mKNN</code> picks layers with <code>4.5%</code> transfer vs <code>41%</code>, so functional tests are still needed.</li>
+      <li data-i18n="s461"><strong>Same wall in zero-pair alignment (Schnaus et al., 2026, "Shared Geometry as a Rosetta Stone")</strong>: GeoWarP (Wasserstein Procrustes) aligns modalities (vision ↔ text, biology, fMRI) with <em>zero</em> paired examples, yet Section 5 flags the exact same gap: <em>"we cannot reliably determine from unpaired data alone whether two spaces are sufficiently similar to be aligned... Developing fully unsupervised alignment prediction scores remains an open problem."</em></li>
     </ul>
   </aside>
 </section>
@@ -2246,6 +2249,8 @@ html.pw-locked #pw-gate { display: flex; }
     <span><a href="https://arxiv.org/abs/2602.14486" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Aristotelian View (2026)</a></span>
     <span>·</span>
     <span><a href="https://arxiv.org/abs/2604.18572" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Back into Plato's Cave (2026)</a></span>
+    <span>·</span>
+    <span><a href="https://dominik-schnaus.github.io/unpaired-rosetta" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Shared Geometry as a Rosetta Stone (2026)</a></span>
   </div>
   <aside class="notes">
     <h4 data-i18n="s435">Facilitating the TMLSG Discussion (15–20 mins)</h4>
