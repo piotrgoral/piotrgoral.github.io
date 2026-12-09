@@ -1502,11 +1502,11 @@ html.pw-locked #pw-gate { display: flex; }
   <p data-i18n="s163" class="lead anim d1 full-only" style="white-space: nowrap; font-size: clamp(12px, 1.55vw, 20px);">Assuming capable models really do converge toward a shared world kernel, three practical consequences jump out:</p>
 
   <div class="card-grid cols-3 anim d2 full-only">
-    <div class="card tagged blue">
-      <span data-i18n="s164" class="tag-label">Bridge -&gt; Act II (JEPA)</span>
-      <h3 data-i18n="s165">1. Scaling works - but may be inefficient</h3>
-      <p data-i18n="s166" style="margin-top: 6px;">Brute-force next-token scaling eventually nudges LLMs toward world geometry, <b>but different objectives converge at wildly different compute &amp; sample costs</b>.</p>
-      <p data-i18n="s167" class="reveal-step lecun-note">LeCun triggered</p>
+    <div class="card tagged green">
+      <span data-i18n="s171" class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
+      <h3 data-i18n="s172">1. Transfer reduced to the rotation</h3>
+      <p data-i18n="s173" style="margin-top: 6px;">If two models learn the same dot-product kernel <code>⟨f(x), f(x')⟩</code>, their spaces differ only by an <b>orthogonal rotation + scale</b> - no retraining needed.</p>
+      <p data-i18n="s174" class="reveal-step lecun-note">Important for next papers</p>
     </div>
 
     <div class="card tagged blue">
@@ -1515,38 +1515,38 @@ html.pw-locked #pw-gate { display: flex; }
       <p data-i18n="s170" style="margin-top: 6px;"><i>"A pixel is worth <code>X</code> words."</i> If vision and text carve out the same representation, cross-view signals help build one common backbone.</p>
     </div>
 
-    <div class="card tagged green">
-      <span data-i18n="s171" class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
-      <h3 data-i18n="s172">3. Transfer reduced to the rotation</h3>
-      <p data-i18n="s173" style="margin-top: 6px;">If two models learn the same dot-product kernel <code>⟨f(x), f(x')⟩</code>, their spaces differ only by an <b>orthogonal rotation + scale</b> - no retraining needed.</p>
-      <p data-i18n="s174" class="reveal-step lecun-note">Important for next papers</p>
+    <div class="card tagged blue">
+      <span data-i18n="s164" class="tag-label">Bridge -&gt; Act II (JEPA)</span>
+      <h3 data-i18n="s165">3. Scaling works - but may be inefficient</h3>
+      <p data-i18n="s166" style="margin-top: 6px;">Brute-force next-token scaling eventually nudges LLMs toward world geometry, <b>but different objectives converge at wildly different compute &amp; sample costs</b>.</p>
+      <p data-i18n="s167" class="reveal-step lecun-note">LeCun triggered</p>
     </div>
   </div>
 
   <div class="card-grid cols-3 anim d2 talk-only">
+    <div class="card tagged green">
+      <span data-i18n="s171" class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
+      <h3 data-i18n="s172">1. Transfer reduced to the rotation</h3>
+      <p data-i18n="s174" class="reveal-step lecun-note" data-reveal-group="1">Important for next papers</p>
+    </div>
+
     <div class="card tagged blue">
       <span data-i18n="s168" class="tag-label">Bridge -&gt; Act II</span>
-      <h3 data-i18n="t6">1. Data can be shared across modalities</h3>
+      <h3 data-i18n="t6">2. Data can be shared across modalities</h3>
     </div>
 
     <div class="card tagged blue">
       <span data-i18n="s164" class="tag-label">Bridge -&gt; Act II (JEPA)</span>
-      <h3 data-i18n="t7">2. Scaling works — but may be inefficient</h3>
+      <h3 data-i18n="t7">3. Scaling works — but may be inefficient</h3>
       <p data-i18n="s167" class="reveal-step lecun-note" data-reveal-group="1">LeCun triggered</p>
-    </div>
-
-    <div class="card tagged green">
-      <span data-i18n="s171" class="tag-label">Bridge -&gt; Act III (Plato's Key)</span>
-      <h3 data-i18n="s172">3. Transfer reduced to the rotation</h3>
-      <p data-i18n="s174" class="reveal-step lecun-note" data-reveal-group="1">Important for next papers</p>
     </div>
   </div>
 
   <aside class="notes">
     <h4 data-i18n="s175">Connecting the Three Acts</h4>
     <ul>
-      <li data-i18n="s176">Cards 1 &amp; 2 hand the baton directly to Balestriero &amp; LeCun's JEPA paper: <em>can we design an objective + data structure that reaches Platonic alignment with 42× fewer samples than next-token LLMs?</em></li>
-      <li data-i18n="s177">Card 3 hands the baton to Hazy Research's Plato's Key: <em>if two models share a kernel, linear algebra says <code>f_B(z) ≈ s R f_A(z)</code>—so let's literally swap activations between frozen LLMs!</em></li>
+      <li data-i18n="s177">Card 1 hands the baton to Hazy Research's Plato's Key: <em>if two models share a kernel, linear algebra says <code>f_B(z) ≈ s R f_A(z)</code>—so let's literally swap activations between frozen LLMs!</em></li>
+      <li data-i18n="s176">Cards 2 &amp; 3 hand the baton directly to Balestriero &amp; LeCun's JEPA paper: <em>can we design an objective + data structure that reaches Platonic alignment with 42× fewer samples than next-token LLMs?</em></li>
     </ul>
   </aside>
 </section>
