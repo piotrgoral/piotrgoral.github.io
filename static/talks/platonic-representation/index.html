@@ -1702,21 +1702,22 @@ html.pw-locked #pw-gate { display: flex; }
   <div class="mknn-stage-wrap">
     <div data-i18n="s231" class="mknn-topbar">
       <span><b class="c-blue">LIVE WALKTHROUGH</b> · Rotation Captioning (0 Paired Network Training)</span>
-      <span id="jepa-caption-step-pill" class="pill green">Step 1 / 6 · Press → for next step · Shift+→ skip slide</span>
+      <span id="jepa-caption-step-pill" class="pill green">Step 1 / 7 · Press → for next step · Shift+→ skip slide</span>
     </div>
     <div class="mknn-iframe-box">
       <iframe id="jepa-caption-iframe" src="assets/jepa-rotation-captioning.html?pause" title="Rotation Captioning Step-by-Step Animation"></iframe>
     </div>
   </div>
   <aside class="notes">
-    <h4 data-i18n="s103">Walking Through the 6 Animation Steps (Use → Arrow Key)</h4>
+    <h4 data-i18n="s464">Walking Through the 7 Animation Steps (Use → Arrow Key)</h4>
     <ul>
       <li data-i18n="s232"><strong>Step 1 (Embed Pairs)</strong>: Paired items go through Frozen Text-JEPA and Frozen DINOv2/v3 into separate embedding spaces.</li>
-      <li data-i18n="s233"><strong>Step 2 (Merge Spaces)</strong>: Text Space slides right and Image Space slides left into one shared space — we can bring them together because the models are aligned (up to one rotation).</li>
-      <li data-i18n="s234"><strong>Step 3 (Fit Rotation <code>R</code>)</strong>: Solve Orthogonal Procrustes in closed form via one SVD (<code>R = UVᵀ</code>, 0 gradients) and rotate Image Space onto Text Space.</li>
-      <li data-i18n="s463"><strong>Step 4 (Residual Angle Gap)</strong>: Rotated images land near their captions but not identically (<code>cos(Rx, y) = c &lt; 1</code>), because photos keep visual details captions omit.</li>
-      <li data-i18n="s235"><strong>Step 5 (Text-Only Decoder + Noise <code>σ</code>)</strong>: Zero images! The decoder trains purely on text captions (e.g. Flickr + COCO, including concepts never in the SVD pairs like <code>strawberry</code>) with matched Gaussian noise <code>σ = √(c⁻² − 1)</code> around each clean Text-JEPA vector.</li>
-      <li data-i18n="s236"><strong>Step 6 (Inference)</strong>: An unseen OOD test image (🍓) passes through DINO + <code>R</code>, lands within <code>σ</code>, and Qwen2.5-1.5B decodes the caption — reaching <strong>0.838 CIDEr</strong> on COCO (and 0.246 zero-shot on MSR-VTT videos).</li>
+      <li data-i18n="s465"><strong>Step 2 (Last-Layer Embeddings)</strong>: Embeddings come from the last layer — JEPA is trained so its final output is the world-state embedding (not predicting next tokens).</li>
+      <li data-i18n="s233"><strong>Step 3 (Merge Spaces)</strong>: Text Space slides right and Image Space slides left into one shared space — we can bring them together because the models are aligned (up to one rotation).</li>
+      <li data-i18n="s234"><strong>Step 4 (Fit Rotation <code>R</code>)</strong>: Solve Orthogonal Procrustes in closed form via one SVD (<code>R = UVᵀ</code>, 0 gradients) and rotate Image Space onto Text Space.</li>
+      <li data-i18n="s463"><strong>Step 5 (Residual Angle Gap)</strong>: Rotated images land near their captions but not identically (<code>cos(Rx, y) = c &lt; 1</code>), because photos keep visual details captions omit.</li>
+      <li data-i18n="s235"><strong>Step 6 (Text-Only Decoder + Noise <code>σ</code>)</strong>: Zero images! The decoder trains purely on text captions (e.g. Flickr + COCO, including concepts never in the SVD pairs like <code>strawberry</code>) with matched Gaussian noise <code>σ = √(c⁻² − 1)</code> around each clean Text-JEPA vector.</li>
+      <li data-i18n="s236"><strong>Step 7 (Inference)</strong>: An unseen OOD test image (🍓) passes through DINO + <code>R</code>, lands within <code>σ</code>, and Qwen2.5-1.5B decodes the caption — reaching <strong>0.838 CIDEr</strong> on COCO (and 0.246 zero-shot on MSR-VTT videos).</li>
       <li data-i18n="s237"><strong>Bridge -&gt; Plato's Key</strong>: Rigid rotation <code>R</code> beats unconstrained linear (<code>-22%</code> OOD on COCO) and 2-layer MLP (<code>-28%</code>) because extra degrees of freedom overfit pairs. And imperfect rotation leaves a distribution gap: JEPA bridges the angular gap at <em>training</em> with noise <code>σ = √(c⁻² − 1)</code>; Plato's Key can't retrain the recipient LLM, so it bridges norm shrinkage at <em>inference</em> with Frobenius scale <code>s</code>.</li>
     </ul>
   </aside>
@@ -2504,7 +2505,7 @@ const EMBEDDED_ANIMS = [
     keyType: 'anim-key',
     id: 'jepa-caption',
     idx: 0,
-    total: 6
+    total: 7
   },
   {
     slideIdx: slides.findIndex(s => s.id === 'slide-pk-transfer'),
