@@ -121,6 +121,7 @@ window.ANIM_PL = {
 "embedding new COCO caption…": "embedding nowego podpisu z COCO…",
 "Fine-tune a": "Dostrój",
 "text-only decoder": "dekoder tylko na tekście",
+"(including data outside rotation fit)": "(w tym dane spoza dopasowania rotacji)",
 "Zero images in decoder training:": "Zero obrazów w treningu dekodera:",
 "trained on captions alone (Flickr +": "trenowany wyłącznie na podpisach (Flickr +",
 "new": "nowe",

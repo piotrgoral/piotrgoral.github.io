@@ -1372,7 +1372,7 @@
       textSpaceTitle.innerHTML = `Text Space<span class="dimTag">Text-JEPA coords</span>`;
       renderStageArrows('noise');
       swapHtml(headerEl, '<b>Step 5 of 6</b>');
-      swapHtml(qEl, 'Fine-tune a <em class="p">text-only decoder</em>');
+      swapHtml(qEl, 'Fine-tune a <em class="p">text-only decoder</em> <span style="font-size:.62em;font-weight:500;color:var(--muted);">(including data outside rotation fit)</span>');
       setInfoCard(cardNoise);
       setCaption('<b>Zero images in decoder training:</b> trained on captions alone (Flickr + <b>new</b> COCO)');
 
