@@ -1907,33 +1907,7 @@ html.pw-locked #pw-gate { display: flex; }
   </aside>
 </section>
 
-<!-- ==================== SLIDE 23: PLATO'S KEY CHAINING (FIG 3a) ==================== -->
-<section class="slide" data-section="keys">
-  <div data-i18n="s304" class="kicker green anim">Act III · Figure 3 · Transitivity</div>
-  <h2 data-i18n="s305" class="anim d1">Rotations <span class="c-green">chain across models</span> (<code>99%</code> of direct accuracy)</h2>
-
-  <div class="anim d2" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px;">
-    <div class="fig-frame" style="max-width: 760px; width: 100%;">
-      <img src="assets/platos-key-fig3a.png" alt="Plato's Key Figure 3: chaining rotations Gemma (A) to Llama (B) to Qwen (C) matches the direct A to C rotation, median 99%">
-      <div data-i18n="s306" class="fig-cap">Plato's Key Fig. 3 — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
-    </div>
-
-    <div class="card" style="max-width: 760px; width: 100%;">
-      <p data-i18n="s307" class="full-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
-      <p data-i18n="t15" class="talk-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> <b>training pairs</b>, and <b>model B never runs</b>.</p>
-      <ul class="clean green" style="margin: 0;">
-        <li data-i18n="s308"><b>Median 99%</b> of direct transfer; <code>40/47</code> chains keep ≥ 95%, none below 92%.</li>
-        <li data-i18n="s309">Pairwise fits aren't local accidents — consistent with LLMs being <b>rotated views of one shared space</b>.</li>
-      </ul>
-    </div>
-  </div>
-  <aside class="notes">
-    <h4 data-i18n="s310">Why Chaining Matters</h4>
-    <p data-i18n="s311">Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—the rotations compose consistently!</p>
-  </aside>
-</section>
-
-<!-- ==================== SLIDE 24: PLATO'S KEY FIGURE 5 (DARK MEMORIES) ==================== -->
+<!-- ==================== SLIDE 23: PLATO'S KEY FIGURE 5 (DARK MEMORIES) ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-darkmemory">
   <div data-i18n="s312" class="kicker green anim">Act III · Figure 5 · Unlocking Hidden Knowledge</div>
   <h2 data-i18n="s313" class="anim d1">Unlocking <span class="c-amber">"dark memories"</span> inside frozen weights (<code>18%</code> rescued)</h2>
@@ -1964,6 +1938,32 @@ html.pw-locked #pw-gate { display: flex; }
   <aside class="notes">
     <h4 data-i18n="s324">How They Verified Recipient Isn't Just Copying Donor</h4>
     <p data-i18n="s325">Remember: Donor only gives the representation of the <em>movie title</em> <code>"Interstellar"</code> (early-mid layer)—not <code>"Christopher Nolan"</code>. Recipient's own frozen MLP layers do the key-value lookup to produce <code>"Christopher Nolan"</code>. That suggests a huge chunk of factual failures are <strong>query/addressing bugs</strong>, not storage bugs.</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 24: PLATO'S KEY CHAINING (FIG 3a) ==================== -->
+<section class="slide" data-section="keys">
+  <div data-i18n="s304" class="kicker green anim">Act III · Figure 3 · Transitivity</div>
+  <h2 data-i18n="s305" class="anim d1">Rotations <span class="c-green">chain across models</span> (<code>99%</code> of direct accuracy)</h2>
+
+  <div class="anim d2" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+    <div class="fig-frame" style="max-width: 760px; width: 100%;">
+      <img src="assets/platos-key-fig3a.png" alt="Plato's Key Figure 3: chaining rotations Gemma (A) to Llama (B) to Qwen (C) matches the direct A to C rotation, median 99%">
+      <div data-i18n="s306" class="fig-cap">Plato's Key Fig. 3 — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
+    </div>
+
+    <div class="card" style="max-width: 760px; width: 100%;">
+      <p data-i18n="s307" class="full-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
+      <p data-i18n="t15" class="talk-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> <b>training pairs</b>, and <b>model B never runs</b>.</p>
+      <ul class="clean green" style="margin: 0;">
+        <li data-i18n="s308"><b>Median 99%</b> of direct transfer; <code>40/47</code> chains keep ≥ 95%, none below 92%.</li>
+        <li data-i18n="s309">Pairwise fits aren't local accidents — consistent with LLMs being <b>rotated views of one shared space</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s310">Why Chaining Matters</h4>
+    <p data-i18n="s311">Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—the rotations compose consistently!</p>
   </aside>
 </section>
 
