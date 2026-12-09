@@ -1181,18 +1181,18 @@ html.pw-locked #pw-gate { display: flex; }
     <dl class="g-list">
     <div class="g-item"><dt data-i18n="s3">Alignment (measured by mKNN)</dt><dd data-i18n="s4">How similar two models' representations are, here scored with mutual k-NN: the fraction of nearest neighbours that two models agree on for the same inputs. 0 = unrelated neighbourhoods, 1 = identical.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s6">CIDEr</dt><dd data-i18n="s7">Caption metric: compares a generated caption to human reference captions using TF-IDF-weighted n-gram overlap. Higher is better (0.838 on COCO for the decoder on slide 16).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s8">CKA</dt><dd data-i18n="s9">Centered Kernel Alignment: a global similarity score between two sets of embeddings, invariant to rotation and scale. Uncalibrated, it is biased upward in high dimensions with few samples.</dd><button data-i18n="s5" class="g-goto" data-goto="13">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s8">CKA</dt><dd data-i18n="s9">Centered Kernel Alignment: a global similarity score between two sets of embeddings, invariant to rotation and scale. Uncalibrated, it is biased upward in high dimensions with few samples.</dd><button data-i18n="s5" class="g-goto" data-goto="12">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s10">COCO</dt><dd data-i18n="s11">Common Objects in Context: standard image-captioning benchmark with ~5 human captions per image. Used to train and evaluate the caption decoder.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s12">Dark memory</dt><dd data-i18n="s13">A fact the Recipient model misses on a direct prompt, yet recalls under 3-shot prompting, paraphrasing or candidate ranking. Knowledge is stored but not reachable by the plain query (56% of misses in Plato's Key).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-darkmemory">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s14">DINO / DINOv2</dt><dd data-i18n="s15">Self-supervised vision transformer trained without labels or text (self-distillation). Used as a vision-only model that still aligns with language models.</dd><button data-i18n="s5" class="g-goto" data-goto="9">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s14">DINO / DINOv2</dt><dd data-i18n="s15">Self-supervised vision transformer trained without labels or text (self-distillation). Used as a vision-only model that still aligns with language models.</dd><button data-i18n="s5" class="g-goto" data-goto="8">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s16">Flickr (Flickr30k)</dt><dd data-i18n="s17">Image-caption dataset of photos from Flickr with human-written captions; used alongside COCO for caption text.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s18">JEPA</dt><dd data-i18n="s19">Joint-Embedding Predictive Architecture: learns by predicting the embedding of one view of the data from another view, in latent space rather than in pixels or tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="14">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s18">JEPA</dt><dd data-i18n="s19">Joint-Embedding Predictive Architecture: learns by predicting the embedding of one view of the data from another view, in latent space rather than in pixels or tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="13">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s20">mKNN (mutual k-NN)</dt><dd data-i18n="s21">For each input, take its k nearest neighbours in model A and in model B; mKNN is the average overlap |S_A ∩ S_B| / k. It needs no mapping between spaces and is rotation-invariant.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-mknn">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s22">Neuralese</dt><dd data-i18n="s23">Latent AI↔AI communication: models exchange hidden states (via a small adapter) instead of English tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="28">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s22">Neuralese</dt><dd data-i18n="s23">Latent AI↔AI communication: models exchange hidden states (via a small adapter) instead of English tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="27">→ see slide</button></div>
     <div class="g-item"><dt data-i18n="s24">OOD (out-of-distribution)</dt><dd data-i18n="s25">Test data unlike the training data, e.g. an unseen image such as the strawberry emoji. Measures whether the mapping generalises.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-jepa-caption">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s26">Orthogonal Procrustes</dt><dd data-i18n="s27">Finds the best orthogonal matrix R (a rotation, possibly with reflection) mapping one embedding space onto another. Closed form via one SVD: R = UVᵀ, no gradient descent.</dd><button data-i18n="s5" class="g-goto" data-goto="19">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s28">Rotation</dt><dd data-i18n="s29">An orthogonal transformation that preserves distances and angles. Two models can have the same geometry yet different coordinates, differing by one rotation.</dd><button data-i18n="s5" class="g-goto" data-goto="15">→ see slide</button></div>
-    <div class="g-item"><dt data-i18n="s30">SVD</dt><dd data-i18n="s31">Singular Value Decomposition, M = UΣVᵀ. Applied to the cross-covariance of paired embeddings, it yields the Procrustes rotation R = UVᵀ.</dd><button data-i18n="s5" class="g-goto" data-goto="19">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s26">Orthogonal Procrustes</dt><dd data-i18n="s27">Finds the best orthogonal matrix R (a rotation, possibly with reflection) mapping one embedding space onto another. Closed form via one SVD: R = UVᵀ, no gradient descent.</dd><button data-i18n="s5" class="g-goto" data-goto="18">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s28">Rotation</dt><dd data-i18n="s29">An orthogonal transformation that preserves distances and angles. Two models can have the same geometry yet different coordinates, differing by one rotation.</dd><button data-i18n="s5" class="g-goto" data-goto="14">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s30">SVD</dt><dd data-i18n="s31">Singular Value Decomposition, M = UΣVᵀ. Applied to the cross-covariance of paired embeddings, it yields the Procrustes rotation R = UVᵀ.</dd><button data-i18n="s5" class="g-goto" data-goto="18">→ see slide</button></div>
     <div data-i18n="s32" class="g-empty">No matching terms.</div>
     </dl>
   </div>
@@ -1286,47 +1286,6 @@ html.pw-locked #pw-gate { display: flex; }
       <li data-i18n="s61"><strong>PRH (May 2024)</strong> introduced the core claim and the <code>mKNN</code> metric, showing blind LLMs align with vision-only DINOv2.</li>
       <li data-i18n="s62"><strong>PRH + JEPAs (Oct 30, 2026)</strong> proved mathematically when two encoders converge up to one orthogonal rotation—and showed LLMs are actually a terribly inefficient way to get there.</li>
       <li data-i18n="s63"><strong>Plato's Key (Nov 25, 2026)</strong> took that exact rotation idea inside 1.5B–27B LLMs to swap factual states at inference. Its follow-up, Plato's Imprint (Nov 30), only gets a closing hint: writing those facts straight into weights.</li>
-    </ul>
-  </aside>
-</section>
-
-<!-- ==================== SLIDE 3: MAY 2024 CONTEXT ==================== -->
-<section class="slide" data-section="prh">
-  <div data-i18n="s64" class="kicker anim">Act I · Background</div>
-  <h2 data-i18n="s65" class="anim d1">Back in time (May 2024)</h2>
-
-  <div class="card-grid cols-2 anim d2">
-    <div class="card tagged">
-      <span data-i18n="s66" class="tag-label">Open-Weights Ecosystem</span>
-      <h3 data-i18n="s67">Model Merging Freestyle</h3>
-      <ul class="clean" style="margin-top: 8px;">
-        <li data-i18n="s68"><b>Text backbones</b>: <code>BLOOM</code>, <code>LLaMA 1/2</code> -&gt; brand-new <b>Llama 3</b> (Apr 2024) and <b>Mixtral 8x7B</b>.</li>
-        <li data-i18n="s70">Available models weren&rsquo;t good enough yet, so people went <b>full Frankenstein</b>: <b>merging</b> &amp; <b>swapping</b> parts of different models just to see what survives.</li>
-        <li data-i18n="s69"><b>LLaVA</b> (first in class): grafted a frozen CLIP ViT onto LLaMA using just a <b>tiny 2-layer MLP projection</b>.</li>
-      </ul>
-    </div>
-
-    <div class="card tagged blue">
-      <span data-i18n="s71" class="tag-label">Closed Frontier Labs</span>
-      <h3 data-i18n="s72">One Architecture, Multiple Modalities</h3>
-      <ul class="clean blue" style="margin-top: 8px;">
-        <li data-i18n="s73">Shift away from bespoke per-modality pipelines toward <b>single unified Transformers</b>.</li>
-        <li data-i18n="s74">OpenAI reported that training jointly on images + text even <b>improved pure text performance</b>.</li>
-        <li data-i18n="s75"><b>GPT-4V</b> &amp; Gemini -> followed in April 2024 by vision natively inside <code>gpt-4-turbo-2024-04-09</code>.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div data-i18n="s76" class="fine-print anim d3">
-    <span class="fp-tag">Timeline check</span>
-    May 2024 was pre-o1 reasoning models, and <b>Claude Code was still ~1 year in the future</b>.
-  </div>
-  <aside class="notes">
-    <h4 data-i18n="s77">Setting the May 2024 Scene</h4>
-    <ul>
-      <li data-i18n="s78">In open source, LLaVA shocked people: you take a frozen vision encoder and a frozen LLM, stick a tiny linear/2-layer MLP adapter in between, tune briefly, and suddenly the LLM "sees".</li>
-      <li data-i18n="s79">Meanwhile in closed labs, GPT-4V and <code>gpt-4-turbo-2024-04-09</code> consolidated vision and text into one backbone.</li>
-      <li data-i18n="s80">And just to calibrate AI time: Claude Code wouldn't exist for another year!</li>
     </ul>
   </aside>
 </section>
