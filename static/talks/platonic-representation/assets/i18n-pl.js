@@ -95,13 +95,13 @@ window.PL_DECK = {
 "s99": "Czy te reprezentacje są <span class=\"c-amber\">zgodne (aligned)</span>?",
 "s100": "Ustawienie metryki",
 "s101": "Mamy tezę: różne modele zbiegają się do wspólnego modelu rzeczywistości Z. Naturalne pytanie, jak to przetestować — czy reprezentacje modelu obrazowego i tekstowego faktycznie są zgodne? To motywuje metrykę alignmentu na następnym slajdzie.",
-"s102": "<span><b class=\"c-amber\">PRZEBIEG NA ŻYWO</b> · Alignment mutual <i>k</i>-NN</span> <span class=\"pill green\" id=\"mknn-step-pill\">Krok 1 / 5 · → następny krok · Shift+→ pomiń slajd</span>",
-"s103": "5 kroków animacji (klawisz →)",
+"s102": "<span><b class=\"c-amber\">PRZEBIEG NA ŻYWO</b> · Alignment mutual <i>k</i>-NN</span> <span class=\"pill green\" id=\"mknn-step-pill\">Krok 1 / 6 · → następny krok · Shift+→ pomiń slajd</span>",
+"s103": "6 kroków animacji (klawisz →)",
 "s104": "<strong>Krok 1 (dane)</strong>: Sparowane punkty (<code>\"apple\"</code> + 🍎 itd.) trafiają do osobnych modeli o zupełnie różnych wymiarach (<code>4096-D</code> vs <code>1024-D</code>).",
-"s105": "<strong>Krok 2 (lokalne k-NN)</strong>: Kotwiczymy w <code>\"apple\"</code> / 🍎, bierzemy top-k sąsiadów w kosinusie w każdej przestrzeni i liczymy zielone wspólne trafienia (<code>|S_text ∩ S_img| / k</code>). Zauważcie niezmienniczość względem rotacji: obrót którejkolwiek chmury nie zmienia sąsiadów!",
-"s106": "<strong>Krok 3 (średnia po zbiorze)</strong>: Powtarzamy dla każdego elementu <code>WIT-1024</code> i uśredniamy.",
-"s107": "<strong>Krok 4 (wszystkie pary warstw)</strong>: Liczymy pełną mapę ciepła <code>L_text × L_img</code> dla wczesnych, środkowych i późnych warstw.",
-"s108": "<strong>Krok 5 (bierzemy max)</strong>: Raportujemy TYLKO <code>max_(i,j) mKNN</code> — co znaczy, że dziesiątki innych par warstw wyglądają znacznie gorzej!",
+"s105": "<strong>Krok 2 (podobieństwo kosinusowe)</strong>: Kotwiczymy w <code>\"apple\"</code> / 🍎 i bierzemy top-k najbliższych sąsiadów wg podobieństwa kosinusowego niezależnie w każdej przestrzeni.",
+"s106": "<strong>Krok 4 (średnia po zbiorze)</strong>: Powtarzamy dla każdego elementu <code>WIT-1024</code> i uśredniamy.",
+"s107": "<strong>Krok 5 (wszystkie pary warstw)</strong>: Liczymy pełną mapę ciepła <code>L_text × L_img</code> dla wczesnych, środkowych i późnych warstw.",
+"s108": "<strong>Krok 6 (bierzemy max)</strong>: Raportujemy TYLKO <code>max_(i,j) mKNN</code> — co znaczy, że dziesiątki innych par warstw wyglądają znacznie gorzej!",
 "s109": "Akt I · Sekcja 2.2 · Alignment wizyjny",
 "s110": "Pierwszy test hipotezy - <span class=\"c-amber\">w obrębie jednej modalności (obrazy)</span>",
 "s111": "PRH rys. 2 — 78 modeli wizyjnych (ViT-y i ResNet-y; nadzorowane, DINO, CLIP, MAE) oceniono na 19 zadaniach VTAB.",
@@ -463,5 +463,6 @@ window.PL_DECK = {
 "t16": "Podmiana obróconego klucza Dawcy przestawia Biorcę na poprawną odpowiedź (<code>≤ 1,1%</code> dla kontroli).",
 "s459": "→ Wciąż otwarte w <b>Rosetta Stone zero-pair alignment [2026]</b>.",
 "s460": "Ref: <a href=\"https://dominik-schnaus.github.io/unpaired-rosetta\" rel=\"noopener\" style=\"color: inherit; text-decoration: underline;\" target=\"_blank\">Shared Geometry as a Rosetta Stone · dominik-schnaus.github.io/unpaired-rosetta</a>",
-"s461": "<strong>Ta sama ściana w alignmentcie bez par (Schnaus i in., 2026, „Shared Geometry as a Rosetta Stone”)</strong>: GeoWarP (Wasserstein Procrustes) wyrównuje modalności (wizja ↔ tekst, biologia, fMRI) przy <em>zerze</em> sparowanych przykładów, ale sekcja 5 wskazuje dokładnie tę samą lukę: <em>„nie potrafimy wiarygodnie ocenić z samych niesparowanych danych, czy dwie przestrzenie są wystarczająco podobne, by je wyrównać… Opracowanie w pełni nienadzorowanych metryk predykcji alignmentu pozostaje otwartym problemem”</em>."
+"s461": "<strong>Ta sama ściana w alignmentcie bez par (Schnaus i in., 2026, „Shared Geometry as a Rosetta Stone”)</strong>: GeoWarP (Wasserstein Procrustes) wyrównuje modalności (wizja ↔ tekst, biologia, fMRI) przy <em>zerze</em> sparowanych przykładów, ale sekcja 5 wskazuje dokładnie tę samą lukę: <em>„nie potrafimy wiarygodnie ocenić z samych niesparowanych danych, czy dwie przestrzenie są wystarczająco podobne, by je wyrównać… Opracowanie w pełni nienadzorowanych metryk predykcji alignmentu pozostaje otwartym problemem”</em>.",
+"s462": "<strong>Krok 3 (trafienia i pudła)</strong>: Liczymy zielone wspólne trafienia vs czerwone pudła (<code>|S_text ∩ S_img| / k</code>). Zauważcie niezmienniczość względem rotacji: obrót którejkolwiek chmury nie zmienia sąsiadów!"
 };

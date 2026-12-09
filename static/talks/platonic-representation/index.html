@@ -1376,20 +1376,21 @@ html.pw-locked #pw-gate { display: flex; }
   <div class="mknn-stage-wrap">
     <div data-i18n="s102" class="mknn-topbar">
       <span><b class="c-amber">LIVE WALKTHROUGH</b> · Mutual <i>k</i>-NN Alignment</span>
-      <span id="mknn-step-pill" class="pill green">Step 1 / 5 · Press → for next step · Shift+→ skip slide</span>
+      <span id="mknn-step-pill" class="pill green">Step 1 / 6 · Press → for next step · Shift+→ skip slide</span>
     </div>
     <div class="mknn-iframe-box">
       <iframe id="mknn-iframe" src="assets/mknn-alignment-v2.html?pause" title="Mutual k-NN Alignment Step-by-Step Animation"></iframe>
     </div>
   </div>
   <aside class="notes">
-    <h4 data-i18n="s103">Walking Through the 5 Animation Steps (Use → Arrow Key)</h4>
+    <h4 data-i18n="s103">Walking Through the 6 Animation Steps (Use → Arrow Key)</h4>
     <ul>
       <li data-i18n="s104"><strong>Step 1 (Data Prep)</strong>: Paired data points (<code>"apple"</code> + 🍎, etc.) go into separate models with completely different dimensions (<code>4096-D</code> vs <code>1024-D</code>).</li>
-      <li data-i18n="s105"><strong>Step 2 (Local k-NN)</strong>: Anchor on <code>"apple"</code> / 🍎, grab top-k cosine neighbors in each space, and count green mutual matches (<code>|S_text ∩ S_img| / k</code>). Notice rotation invariance: rotating either cloud doesn't change neighbors!</li>
-      <li data-i18n="s106"><strong>Step 3 (Dataset Mean)</strong>: Repeat across every item in <code>WIT-1024</code> and average.</li>
-      <li data-i18n="s107"><strong>Step 4 (All Layer Pairs)</strong>: Compute the full <code>L_text × L_img</code> heatmap across early, mid, and late layers.</li>
-      <li data-i18n="s108"><strong>Step 5 (Take Max)</strong>: Report ONLY <code>max_(i,j) mKNN</code>—which means dozens of other layer pairs look much worse!</li>
+      <li data-i18n="s105"><strong>Step 2 (Cosine Similarity)</strong>: Anchor on <code>"apple"</code> / 🍎 and grab the top-k nearest neighbors by cosine similarity inside each space independently.</li>
+      <li data-i18n="s462"><strong>Step 3 (Match &amp; Miss)</strong>: Count green mutual matches vs red misses (<code>|S_text ∩ S_img| / k</code>). Notice rotation invariance: rotating either cloud doesn't change neighbors!</li>
+      <li data-i18n="s106"><strong>Step 4 (Dataset Mean)</strong>: Repeat across every item in <code>WIT-1024</code> and average.</li>
+      <li data-i18n="s107"><strong>Step 5 (All Layer Pairs)</strong>: Compute the full <code>L_text × L_img</code> heatmap across early, mid, and late layers.</li>
+      <li data-i18n="s108"><strong>Step 6 (Take Max)</strong>: Report ONLY <code>max_(i,j) mKNN</code>—which means dozens of other layer pairs look much worse!</li>
     </ul>
   </aside>
 </section>
@@ -2491,7 +2492,7 @@ const EMBEDDED_ANIMS = [
     keyType: 'mknn-key',
     id: 'mknn',
     idx: 0,
-    total: 5
+    total: 6
   },
   {
     slideIdx: slides.findIndex(s => s.id === 'slide-jepa-caption'),

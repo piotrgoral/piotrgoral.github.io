@@ -59,10 +59,10 @@
   .bar.live i { animation: fill linear forwards; }
   .bar.full i { width: 100%; animation: none; }
   @keyframes fill { from { width: 0 } to { width: 100% } }
-  .bar:nth-child(2), .bar:nth-child(3) { background: color-mix(in srgb, var(--text) 20%, #E4E4DF); }
-  .bar:nth-child(2) i, .bar:nth-child(3) i { background: var(--text); }
-  .bar:nth-child(4), .bar:nth-child(5) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
-  .bar:nth-child(4) i, .bar:nth-child(5) i { background: var(--match); }
+  .bar:nth-child(2), .bar:nth-child(3), .bar:nth-child(4) { background: color-mix(in srgb, var(--text) 20%, #E4E4DF); }
+  .bar:nth-child(2) i, .bar:nth-child(3) i, .bar:nth-child(4) i { background: var(--text); }
+  .bar:nth-child(5), .bar:nth-child(6) { background: color-mix(in srgb, var(--match) 22%, #E4E4DF); }
+  .bar:nth-child(5) i, .bar:nth-child(6) i { background: var(--match); }
 
   .header {
     left: 56px; top: 56px; font: 600 18px/1 var(--mono);
@@ -605,7 +605,7 @@
 <div class="stage m-prep" id="stage">
   <div class="docTitle">The Platonic Representation Hypothesis <span>· Mutual k-NN Alignment</span></div>
   <div class="bars" id="bars"></div>
-  <div class="header" id="header"><b>Step 1 of 5</b></div>
+  <div class="header" id="header"><b>Step 1 of 6</b></div>
   <div class="question" id="question">How to check if two models are <em>aligned</em>?</div>
 
   <!-- Step 1: Data Prep chrome (staging bar) -->
@@ -1238,7 +1238,7 @@
     }
   }
 
-  // ---------------- State Machine & Slides (5 Steps) ----------------
+  // ---------------- State Machine & Slides (6 Steps) ----------------
   const infoBand = document.getElementById('infoBand');
 
   function applyState(name) {
@@ -1248,7 +1248,7 @@
     if (name.startsWith('s1_')) {
       stage.className = 'stage m-prep';
       clearLayerBlockStates();
-      swapHtml(headerEl, '<b>Step 1 of 5</b>');
+      swapHtml(headerEl, '<b>Step 1 of 6</b>');
       swapHtml(qEl, 'How to check if two models are <em>aligned</em>?');
       infoBand.classList.add('show-prep');
       setCaption(
@@ -1265,11 +1265,11 @@
       }
     }
 
-    // Step 2a: Find closest k neighbors via cosine similarity
+    // Step 2: Find closest k neighbors via cosine similarity
     else if (name === 's2_kernel') {
       stage.className = 'stage m-embed show-pool';
       clearLayerBlockStates();
-      swapHtml(headerEl, '<b>Step 2 of 5</b>');
+      swapHtml(headerEl, '<b>Step 2 of 6</b>');
       swapHtml(qEl, 'How to check if two models are <em>aligned</em>?');
       infoBand.classList.add('show-kernel');
       setCaption('', '', 'In PRH (2024): <b>k = 10</b> nearest neighbors');
@@ -1277,11 +1277,11 @@
       renderOverlays(2, 2, 0, 'kernel');
     }
 
-    // Step 2b: Green (✓) / Red (✗) mutual neighbor overlap for apple
+    // Step 3: Green (✓) / Red (✗) mutual neighbor overlap for apple
     else if (name === 's2_match') {
       stage.className = 'stage m-embed show-pool';
       clearLayerBlockStates();
-      swapHtml(headerEl, '<b>Step 2 of 5</b>');
+      swapHtml(headerEl, '<b>Step 3 of 6</b>');
       swapHtml(qEl, 'How to check if two models are <em>aligned</em>?');
       infoBand.classList.add('show-overlap');
       setCaption('', '', 'In PRH (2024): <b>k = 10</b> nearest neighbors');
@@ -1289,12 +1289,12 @@
       renderOverlays(2, 2, 0, 'overlap');
     }
 
-    // Step 3: Loop over all items (fast from the beginning)
+    // Step 4: Loop over all items (fast from the beginning)
     else if (name.startsWith('s3_i')) {
       const itemIdx = parseInt(name.slice(4), 10);
       stage.className = 'stage m-embed is-ff';
       clearLayerBlockStates();
-      swapHtml(headerEl, '<b>Step 3 of 5</b>');
+      swapHtml(headerEl, '<b>Step 4 of 6</b>');
       swapHtml(qEl, 'Repeat for <em>every item</em> and average the overlap');
       infoBand.classList.add('show-loop');
       setCaption('', '', '');
@@ -1306,7 +1306,7 @@
     else if (name === 's3_avg') {
       stage.className = 'stage m-embed';
       clearLayerBlockStates();
-      swapHtml(headerEl, '<b>Step 3 of 5</b>');
+      swapHtml(headerEl, '<b>Step 4 of 6</b>');
       swapHtml(qEl, 'Repeat for <em>every item</em> and average the overlap');
       infoBand.classList.add('show-loop');
       setCaption('', '', '');
@@ -1315,20 +1315,20 @@
       updateLoopChips(6, true);
     }
 
-    // Step 4: Find per layer (fast from the beginning)
+    // Step 5: Find per layer (fast from the beginning)
     else if (name.startsWith('s4_')) {
       const step = parseInt(name.slice(3), 10);
       stage.className = 'stage m-layers is-ff';
-      swapHtml(headerEl, '<b>Step 4 of 5</b>');
+      swapHtml(headerEl, '<b>Step 5 of 6</b>');
       swapHtml(qEl, 'Compute mKNN for <em class="g">every pair of layers</em>');
       setCaption('', '', '');
       setLayerSweepStep(step, false);
     }
 
-    // Step 5: Reported alignment
+    // Step 6: Reported alignment
     else if (name === 's5') {
       stage.className = 'stage m-final';
-      swapHtml(headerEl, '<b>Step 5 of 5</b>');
+      swapHtml(headerEl, '<b>Step 6 of 6</b>');
       swapHtml(qEl, 'Take the <em class="g">maximum</em> across all layer pairs');
       setCaption(
         '',
@@ -1364,11 +1364,10 @@
   const slides = [
     // Step 1: Data Prep
     { dur: 6700, steps: s1Steps },
-    // Step 2: Local Neighborhood (mKNN) -> Green/Red mutual overlap
-    { dur: 7400, steps: [
-      [0,    's2_kernel'],
-      [3400, 's2_match'],
-    ]},
+    // Step 2: Cosine Similarity (closest k neighbors)
+    { dur: 4200, steps: [[0, 's2_kernel']] },
+    // Step 3: Match & Miss (Green/Red mutual overlap)
+    { dur: 4200, steps: [[0, 's2_match']] },
     // Step 3: Loop Over All Items (fast from the beginning)
     { dur: 4800, steps: [
       [0,    's3_i0'],
