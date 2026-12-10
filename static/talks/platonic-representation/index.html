@@ -419,6 +419,7 @@ ul.clean.green li::before { color: var(--green); }
 .card.candidate { background: transparent; border-style: dashed; box-shadow: none; opacity: .75; }
 
 .fig-frame {
+  position: relative;
   background: #FFFFFF;
   border: 1.5px solid var(--border);
   border-radius: 14px;
@@ -429,6 +430,32 @@ ul.clean.green li::before { color: var(--green); }
   align-items: center;
   justify-content: center;
 }
+.fig-src {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3f3f3a;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d4d4cc;
+  border-radius: 999px;
+  padding: 3px 9px;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.15s, color 0.15s;
+}
+.fig-src:hover { color: #111; border-color: #888; }
+.fig-src.dark {
+  color: #e4e4e7;
+  background: rgba(24, 24, 27, 0.86);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.fig-src.dark:hover { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
 .fig-frame img {
   width: 100%;
   height: auto;
@@ -467,6 +494,7 @@ ul.clean.green li::before { color: var(--green); }
   text-align: center;
   line-height: 1.35;
 }
+.fig-cap a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .fine-print {
   margin-top: 12px;
@@ -1113,8 +1141,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">From Huh et al. (2024) ↗</a>
       <img src="assets/prh-fig1.png" alt="PRH Figure 1: 3D world Z projecting to image X and text Y">
-      <div data-i18n="s94" class="fig-cap">PRH Fig. 1 — Image X and caption Y are two projections of one underlying state Z.</div>
+      <div data-i18n="s94" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 1 ↗</a> — Image X and caption Y are two projections of one underlying state Z.</div>
     </div>
 
     <div data-i18n="s95">
@@ -1137,7 +1166,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Adapted from Huh et al. (2024) ↗</a>
       <img src="assets/prh-fig1-b-draft.png" alt="PRH Figure 1 (draft): image and text models as projections of shared reality Z">
+      <div data-i18n="s466" class="fig-cap"><b>Adapted from:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 1 ↗</a> — Image and text models as projections of shared reality Z.</div>
     </div>
 
     <div style="display: flex; align-items: center;">
@@ -1154,7 +1185,7 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 <section class="slide" data-section="prh" id="slide-mknn">
   <div class="mknn-stage-wrap">
     <div data-i18n="s102" class="mknn-topbar">
-      <span><b class="c-amber">LIVE WALKTHROUGH</b> · Mutual <i>k</i>-NN Alignment</span>
+      <span><b class="c-amber">LIVE WALKTHROUGH</b> · Mutual <i>k</i>-NN Alignment <span style="opacity:.7; font-size:.9em;">· Custom animation illustrating Huh et al. (2024)</span></span>
       <span id="mknn-step-pill" class="pill green">Step 1 / 6 · Press → for next step · Shift+→ skip slide</span>
     </div>
     <div class="mknn-iframe-box">
@@ -1181,8 +1212,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">From Huh et al. (2024) ↗</a>
       <img src="assets/prh-fig2.png" alt="PRH Figure 2: 78 vision models VTAB tasks solved vs alignment and UMAP">
-      <div data-i18n="s111" class="fig-cap">PRH Fig. 2 — 78 vision models (ViTs &amp; ResNets; supervised, DINO, CLIP, MAE) evaluated on 19 VTAB tasks.</div>
+      <div data-i18n="s111" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 2 ↗</a> — 78 vision models (ViTs &amp; ResNets; supervised, DINO, CLIP, MAE) evaluated on 19 VTAB tasks.</div>
     </div>
 
     <div>
@@ -1212,10 +1244,11 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">From Huh et al. (2024) ↗</a>
       <img class="full-only" src="assets/prh-fig3.png" alt="PRH Figure 3: Language performance (1-bpb) vs alignment to DINOv2, MAE, IN21K, CLIP">
       <img class="talk-only" src="assets/prh-fig3-dino.png" alt="PRH Figure 3: Language performance vs alignment to DINOv2">
-      <div data-i18n="s121" class="fig-cap full-only">PRH Fig. 3 — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
-      <div data-i18n="t3" class="fig-cap talk-only">PRH Fig. 3 — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs pure-vision <b>DINOv2</b> on WIT-1024 (<code>mKNN</code>, k=10).</div>
+      <div data-i18n="s121" class="fig-cap full-only"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 3 ↗</a> — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs vision encoders on WIT-1024 (<code>mKNN</code>, k=10).</div>
+      <div data-i18n="t3" class="fig-cap talk-only"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 3 ↗</a> — 11 text-only LLMs (<code>bloom-0.56b</code> -&gt; <code>llama-65b</code>) vs pure-vision <b>DINOv2</b> on WIT-1024 (<code>mKNN</code>, k=10).</div>
     </div>
 
     <div>
@@ -1246,8 +1279,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame" style="max-width: 470px; margin: 0 auto;">
+      <a class="fig-src" href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">From Huh et al. (2024) ↗</a>
       <img src="assets/prh-fig6.png" alt="PRH Figure 6: Intersecting task ellipses inside Hypothesis Space">
-      <div data-i18n="s130" class="fig-cap">PRH Fig. 6 — Solving Task 1 ∩ Task 2 restricts representations to a much smaller region.</div>
+      <div data-i18n="s130" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 6 ↗</a> — Solving Task 1 ∩ Task 2 restricts representations to a much smaller region.</div>
     </div>
 
     <div>
@@ -1416,8 +1450,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame tall">
+      <a class="fig-src" href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">From Balestriero &amp; LeCun (2026) ↗</a>
       <img src="assets/jepa-fig1a.png" alt="JEPA Figure 1a: Good views (two photos / two captions) vs Bad views (corruptions of one observation)">
-      <div data-i18n="s209" class="fig-cap">PRH-JEPA Fig. 1a — Same world z as PRH, now paired with independent views instead of raw scale.</div>
+      <div data-i18n="s209" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">Balestriero &amp; LeCun (2026), Fig. 1a ↗</a> — Same world z as PRH, now paired with independent views instead of raw scale.</div>
     </div>
 
     <div>
@@ -1453,8 +1488,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame tall">
+      <a class="fig-src" href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">From Balestriero &amp; LeCun (2026) ↗</a>
       <img src="assets/jepa-fig1b.png" alt="JEPA Figure 1b: WIT alignment with DINOv2 vs training samples seen (log scale)">
-      <div data-i18n="s222" class="fig-cap">PRH-JEPA Fig. 1b — Same BERT backbone (33M / 109M) trained on identical web captions with Good-view JEPA, Next-Token, and Bad-view JEPA.</div>
+      <div data-i18n="s222" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2610.39302" target="_blank" rel="noopener">Balestriero &amp; LeCun (2026), Fig. 1b ↗</a> — Same BERT backbone (33M / 109M) trained on identical web captions with Good-view JEPA, Next-Token, and Bad-view JEPA.</div>
     </div>
 
     <div>
@@ -1480,7 +1516,7 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 <section class="slide" data-section="jepa" id="slide-jepa-caption">
   <div class="mknn-stage-wrap">
     <div data-i18n="s231" class="mknn-topbar">
-      <span><b class="c-blue">LIVE WALKTHROUGH</b> · Rotation Captioning (0 Paired Network Training)</span>
+      <span><b class="c-blue">LIVE WALKTHROUGH</b> · Rotation Captioning <span style="opacity:.7; font-size:.9em;">· Custom animation illustrating Balestriero &amp; LeCun (2026)</span></span>
       <span id="jepa-caption-step-pill" class="pill green">Step 1 / 7 · Press → for next step · Shift+→ skip slide</span>
     </div>
     <div class="mknn-iframe-box">
@@ -1541,7 +1577,7 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 <section class="slide" data-section="keys" id="slide-pk-transfer">
   <div class="mknn-stage-wrap">
     <div data-i18n="s252" class="mknn-topbar">
-      <span><b class="c-green">LIVE WALKTHROUGH</b> · Fit the map → Select the layers</span>
+      <span><b class="c-green">LIVE WALKTHROUGH</b> · Fit the map → Select the layers <span style="opacity:.7; font-size:.9em;">· Custom animation illustrating Hazy Research (2026)</span></span>
       <span id="pk-transfer-step-pill" class="pill green">Step 1 / 9 · Press → for next step · Shift+→ skip slide</span>
     </div>
     <div class="mknn-iframe-box">
@@ -1570,8 +1606,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
   <h2 data-i18n="s264" class="anim d1">Extract → Map → Swap: <span class="c-amber">"Germany"</span> answers <span class="c-green">"Paris"</span></h2>
 
   <div class="fig-frame wide anim d1" style="margin-bottom: 12px;">
+    <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
     <iframe class="pk-anim" id="pk-method-iframe" src="assets/platos-key-anim-method.html?pause" title="Plato's Key Figure 1 animation: Extract, Map, Swap"></iframe>
-    <div data-i18n="s265" class="fig-cap">Plato's Key Fig. 1 — Swapping a single rotated hidden vector flips a frozen Recipient LLM from "Berlin" to "Paris". <span style="opacity:.75;">Live animation from the <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Hazy Research blog</a> · → steps through it.</span></div>
+    <div data-i18n="s265" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 1 (embedded blog animation) ↗</a> — Swapping a single rotated hidden vector flips a frozen Recipient LLM from "Berlin" to "Paris". <span style="opacity:.75;">→ steps through it.</span></div>
   </div>
 
   <div class="card-grid cols-3 anim d2">
@@ -1605,8 +1642,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
       <img src="assets/platos-key-fig2a.png" alt="Plato's Key Figure 2a: 41% rotated donor key accuracy vs 55% self-swap and <=2.2% controls">
-      <div data-i18n="s277" class="fig-cap">Plato's Key Fig. 2a — Test fact transfer across 20 LLM pairs (12 models, 8 families). <b>Key</b> = the subject token's residual-stream vector at one layer, not the attention key.</div>
+      <div data-i18n="s277" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 2a ↗</a> — Test fact transfer across 20 LLM pairs (12 models, 8 families). <b>Key</b> = the subject token's residual-stream vector at one layer, not the attention key.</div>
     </div>
 
     <div>
@@ -1644,8 +1682,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
       <img src="assets/platos-key-fig2b.png" alt="Plato's Key Figure 2b: Comparison of ridge, whitened rotation, trained MLP, least-squares scale, Wasserstein Procrustes">
-      <div data-i18n="s290" class="fig-cap">Plato's Key Fig. 2b — Significant wins (blue) vs losses (red) against centered Procrustes + Frobenius scale across 20 pairs.</div>
+      <div data-i18n="s290" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 2b ↗</a> — Significant wins (blue) vs losses (red) against centered Procrustes + Frobenius scale across 20 pairs.</div>
     </div>
 
     <div>
@@ -1669,8 +1708,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
       <img src="assets/platos-key-fig4b.png" alt="Plato's Key Figure 4b: Relative transfer accuracy vs top PCA components kept per model">
-      <div data-i18n="s298" class="fig-cap">Plato's Key Fig. 4b — Fitting <b class="c-green">R</b> inside each LLM's top PCA subspace (full hidden widths: 1,536–5,120).</div>
+      <div data-i18n="s298" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 4b ↗</a> — Fitting <b class="c-green">R</b> inside each LLM's top PCA subspace (full hidden widths: 1,536–5,120).</div>
     </div>
 
     <div>
@@ -1695,8 +1735,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
   <h2 data-i18n="s313" class="anim d1">Unlocking <span class="c-amber">"dark memories"</span> inside frozen weights (<code>18%</code> rescued)</h2>
 
   <div class="fig-frame wide anim d1" style="margin-bottom: 14px;">
+    <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
     <iframe class="pk-anim" id="pk-darkmemory-iframe" src="assets/platos-key-anim-darkmemory.html?pause" title="Plato's Key Figure 5 animation: Own key, Rotate, Unlock"></iframe>
-    <div data-i18n="s314" class="fig-cap">Plato's Key Fig. 5 — Recipient says "Denis Villeneuve" on its own, yet Donor's rotated key unlocks "Christopher Nolan" from Recipient's weights! <span style="opacity:.75;">Live animation from the Hazy Research blog · → steps through it.</span></div>
+    <div data-i18n="s314" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 5 (embedded blog animation) ↗</a> — Recipient says "Denis Villeneuve" on its own, yet Donor's rotated key unlocks "Christopher Nolan" from Recipient's weights! <span style="opacity:.75;">→ steps through it.</span></div>
   </div>
 
   <div class="card-grid cols-3 anim d2">
@@ -1730,8 +1771,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="anim d2" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px;">
     <div class="fig-frame" style="max-width: 760px; width: 100%;">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
       <img src="assets/platos-key-fig3a.png" alt="Plato's Key Figure 3: chaining rotations Gemma (A) to Llama (B) to Qwen (C) matches the direct A to C rotation, median 99%">
-      <div data-i18n="s306" class="fig-cap">Plato's Key Fig. 3 — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
+      <div data-i18n="s306" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 3 ↗</a> — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
     </div>
 
     <div class="card" style="max-width: 760px; width: 100%;">
@@ -1756,8 +1798,9 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 
   <div class="split image-left anim d2">
     <div class="fig-frame tall">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
       <iframe class="pk-anim" id="pk-shared-iframe" src="assets/platos-key-anim-shared.html?pause" title="Plato's Key Figure 6 animation: Twelve views, Rotate, Shared space"></iframe>
-      <div data-i18n="s328" class="fig-cap">Plato's Key Fig. 6 — 12 models (Granite 2B to Gemma 27B) aligned via one rotation each into a common hub. <span style="opacity:.75;">Live animation from the Hazy Research blog · → steps through it.</span></div>
+      <div data-i18n="s328" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 6 (embedded blog animation) ↗</a> — 12 models (Granite 2B to Gemma 27B) aligned via one rotation each into a common hub. <span style="opacity:.75;">→ steps through it.</span></div>
     </div>
 
     <div>
@@ -1781,9 +1824,10 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
   <h2 data-i18n="s336" class="anim d1">And further: <span class="c-green">write it into the weights</span>, unplug the donor</h2>
 
   <div class="fig-frame wide anim d2" style="background: #0f1014;">
+    <a class="fig-src dark" href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener">From Divergent Labs blog ↗</a>
     <iframe class="pk-anim imprint" id="pk-imprint-iframe" src="assets/platos-imprint-anim-workbench.html?pause" title="Plato's Imprint animation: Recipient alone, Donor plugged in, Imprint and unplug, Shuffled control"></iframe>
   </div>
-  <div data-i18n="s337" class="fig-cap anim d2">100 facts the donor knows and the recipient misses, edited at once in closed form with no gradients. Each square is one fact; counts are measured, the arrangement of squares is illustrative. <span style="opacity:.75;">Live animation from the Divergent Labs blog · → steps through it.</span></div>
+  <div data-i18n="s337" class="fig-cap anim d2"><b>Source:</b> <a href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener">Divergent Labs (2026), Plato's Imprint (embedded blog animation) ↗</a> — 100 facts the donor knows and the recipient misses, edited at once in closed form with no gradients. <span style="opacity:.75;">→ steps through it.</span></div>
   <p data-i18n="s338" class="anim d3" style="margin-top: 10px; text-align: center;">Closed form, no gradients: the donor's rotated trajectory is written into the recipient's own <code>W_down</code>, and then the donor can be switched off.</p>
   <p data-i18n="s339" class="slide-ref anim d3" style="text-align: center;">Ref: <a href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Plato's Imprint · divergentlabs.xyz/blog/platos-imprint</a></p>
   <aside class="notes">
@@ -2014,7 +2058,7 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
       <span data-i18n="s442" class="tag-label">3.1 · Multitask Scaling</span>
       <div class="fig-frame" style="padding: 8px; margin: 4px 0 10px;">
         <img src="assets/prh-fig6.png" alt="PRH Figure 6: intersecting task regions inside the hypothesis space" style="height: min(calc(var(--vh) * 26), 240px); max-height: none;">
-        <div data-i18n="s443" class="fig-cap">PRH Fig. 6</div>
+        <div data-i18n="s443" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 6 ↗</a></div>
       </div>
       <h3 data-i18n="s444">More tasks → fewer solutions</h3>
       <p data-i18n="s445" style="margin-top: 6px;">Every task and data point is a constraint. Fewer representations solve <code>N</code> tasks than <code>M &lt; N</code> tasks, so general objectives (next-token, contrastive, MAE) squeeze models into one small region.</p>
@@ -2024,7 +2068,7 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
       <span data-i18n="s446" class="tag-label">3.2 · Model Capacity</span>
       <div class="fig-frame" style="padding: 8px; margin: 4px 0 10px;">
         <img src="assets/prh-fig5.png" alt="PRH Figure 5: small hypothesis spaces miss the optimum, scaled-up ones cover it" style="height: min(calc(var(--vh) * 26), 240px); max-height: none;">
-        <div data-i18n="s447" class="fig-cap">PRH Fig. 5</div>
+        <div data-i18n="s447" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 5 ↗</a></div>
       </div>
       <h3 data-i18n="s448">Bigger models reach the same optimum</h3>
       <p data-i18n="s449" style="margin-top: 6px;">If an optimal representation exists, larger hypothesis spaces are more likely to cover it. Small models stop at different sub-optima (☆); scaled-up models, even of different architectures, land on the same one (★).</p>
@@ -2034,7 +2078,7 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
       <span data-i18n="s450" class="tag-label">3.3 · Simplicity Bias</span>
       <div class="fig-frame" style="padding: 8px; margin: 4px 0 10px;">
         <img src="assets/prh-fig7.png" alt="PRH Figure 7: simplicity bias pushes towards the overlap of simple functions and functions that solve the tasks" style="height: min(calc(var(--vh) * 26), 240px); max-height: none;">
-        <div data-i18n="s451" class="fig-cap">PRH Fig. 7</div>
+        <div data-i18n="s451" class="fig-cap"><b>Source:</b> <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), PRH Fig. 7 ↗</a></div>
       </div>
       <h3 data-i18n="s452">Among all fits, the simplest wins</h3>
       <p data-i18n="s453" style="margin-top: 6px;">Big models can fit the data in many ways, but deep nets implicitly prefer simple solutions (Occam's razor, plus weight decay &amp; dropout), and the bias grows with scale.</p>
