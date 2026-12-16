@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plato's Key — Latent Space LLM Paper Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+  (function(){
+    var params = new URLSearchParams(window.location.search);
+    var t = params.get('theme') || localStorage.getItem('prh-theme') || 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    var lg = params.get('lang') || localStorage.getItem('prh-lang') || 'en';
+    document.documentElement.setAttribute('lang', lg === 'pl' ? 'pl' : 'en');
+    var md = params.get('mode') || localStorage.getItem('prh-mode') || 'full';
+    document.documentElement.setAttribute('data-mode', md === 'talk' ? 'talk' : 'full');
+    // Uniform deck zoom: slides are designed on a 1440x810 canvas and scaled up on bigger screens.
+    function deckZoom() {
+      var W = window.innerWidth, H = window.innerHeight;
+      var z = Math.max(0.75, Math.min(2, Math.min(W / 1440, H / 810)));
+      var r = document.documentElement.style;
+      r.setProperty('--z', z.toFixed(4));
+      r.setProperty('--vh', (H / 100 / z).toFixed(3) + 'px');
+      r.setProperty('--vw', (W / 100 / z).toFixed(3) + 'px');
+    }
+    deckZoom();
+    window.addEventListener('resize', deckZoom);
+  })();
+</script>
+<script src="assets/i18n-pl.js"></script>
+<script src="assets/i18n-pl-platos-key.js"></script>
+<style>
+/* =====================================================================
+   DESIGN SYSTEM — Warm Paper Light (mknn-alignment-v2) + Slate Dark
+   Typography: Inter (headings/body) + JetBrains Mono (chrome/math/tags)
+===================================================================== */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-theme="light"] {
+  --bg:            #FAFAF7;
+  --bg-deep:       #F0F0EA;
+  --bg-card:       #F2F2EE;
+  --bg-card-alt:   #E9E9E2;
+  --frame:         #FFFFFF;
+  --text:          #222220;
+  --text-dim:      #4D4D48;
+  --text-muted:    #66665F;
+  --amber:         #A85B22;
+  --amber-soft:    rgba(200, 120, 58, 0.11);
+  --blue:          #3B6896;
+  --blue-soft:     rgba(74, 120, 168, 0.11);
+  --green:         #1F7F3A;
+  --green-soft:    rgba(46, 154, 77, 0.11);
+  --green-glow:    rgba(46, 154, 77, 0.06);
+  --red:           #BF3B3B;
+  --red-soft:      rgba(212, 80, 80, 0.10);
+  --purple:        #6B50B8;
+  --purple-soft:   rgba(107, 80, 184, 0.10);
+  --border:        #DEDED8;
+  --border-bright: #C5C5BC;
+  --grid:          #E6E6DF;
+  --rule:          #D6D6CE;
+  --katex-color:   #222220;
+  --shadow-card:   0 2px 6px rgba(0,0,0,0.035), 0 10px 26px rgba(0,0,0,0.04);
+}
+
+[data-theme="dark"] {
+  --bg:            #0C0F14;
+  --bg-deep:       #080A0E;
+  --bg-card:       #141922;
+  --bg-card-alt:   #1B222E;
+  --frame:         #FFFFFF;
+  --text:          #E8ECF2;
+  --text-dim:      #9EA7B6;
+  --text-muted:    #677080;
+  --amber:         #F09A48;
+  --amber-soft:    rgba(240, 154, 72, 0.13);
+  --blue:          #5EA3EC;
+  --blue-soft:     rgba(94, 163, 236, 0.13);
+  --green:         #3CD070;
+  --green-soft:    rgba(60, 208, 112, 0.13);
+  --green-glow:    rgba(60, 208, 112, 0.07);
+  --red:           #F26D6D;
+  --red-soft:      rgba(242, 109, 109, 0.12);
+  --purple:        #A78BFA;
+  --purple-soft:   rgba(167, 139, 250, 0.12);
+  --border:        #242C38;
+  --border-bright: #354052;
+  --grid:          #171D26;
+  --rule:          #202834;
+  --katex-color:   #E8ECF2;
+  --shadow-card:   0 4px 18px rgba(0,0,0,0.28);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 0.28s ease, color 0.28s ease;
+}
+
+.katex { color: var(--katex-color); font-size: 1.06em; }
+
+/* =====================================================================
+   SLIDE ENGINE & TOP CHROME
+===================================================================== */
+:root { --z: 1; --vh: 1vh; --vw: 1vw; }
+.deck {
+  width: 100vw; height: 100vh;
+  position: relative;
+}
+@supports (height: 100dvh) {
+  .deck { height: 100dvh; }
+}
+
+.slide {
+  position: absolute; inset: 0;
+  padding: 42px calc(var(--vw) * 5.6) 28px;
+  zoom: var(--z);
+  background: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0);
+  background-size: 28px 28px;
+  display: flex; flex-direction: column; justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(26px);
+  transition: opacity 0.32s ease, transform 0.32s ease, background-color 0.28s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+.slide.exiting {
+  opacity: 0;
+  transform: translateX(-26px);
+}
+
+/* Subtle architectural corner ticks */
+.slide::before, .slide::after {
+  content: '';
+  position: fixed;
+  width: 12px; height: 12px;
+  pointer-events: none;
+  z-index: 40;
+}
+.slide.active::before {
+  top: 44px; left: 16px;
+  border-top: 1.5px solid var(--border-bright);
+  border-left: 1.5px solid var(--border-bright);
+}
+.slide.active::after {
+  bottom: 14px; right: 16px;
+  border-bottom: 1.5px solid var(--border-bright);
+  border-right: 1.5px solid var(--border-bright);
+}
+
+#topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  z-index: 100;
+}
+#topbar .brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 600; color: var(--text-dim);
+}
+#topbar .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+}
+#topbar .sep { color: var(--border-bright); margin: 0 4px; }
+#topbar .section-marker .num {
+  color: var(--amber); font-weight: 700; margin-right: 4px;
+}
+#topbar .right-tools {
+  display: flex; align-items: center; gap: 14px;
+}
+#topbar .counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+#topbar .counter .cur { color: var(--text); font-weight: 700; }
+
+#blog-link { text-decoration: none; display: inline-block; }
+#blog-link, #theme-toggle, #presenter-btn, #glossary-btn, #lang-toggle, #mode-toggle {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+#blog-link:hover, #theme-toggle:hover, #presenter-btn:hover, #glossary-btn:hover, #lang-toggle:hover, #mode-toggle:hover {
+  border-color: var(--amber);
+  color: var(--text);
+}
+[data-mode="talk"] #mode-toggle {
+  border-color: var(--green);
+  color: var(--green);
+}
+[data-mode="full"] .talk-only { display: none !important; }
+[data-mode="talk"] .full-only { display: none !important; }
+
+#progress {
+  position: fixed;
+  top: 35px; left: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--amber), var(--blue) 52%, var(--green));
+  z-index: 101;
+  transition: width 0.3s ease;
+}
+
+#nav-hint {
+  position: fixed;
+  bottom: 11px; right: 34px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  z-index: 90;
+  opacity: 0.72;
+  pointer-events: none;
+}
+#nav-hint kbd {
+  font-family: var(--font-mono);
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-card);
+  font-size: 10px;
+}
+
+/* =====================================================================
+   TYPOGRAPHY & SEMANTIC ACCENTS
+===================================================================== */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.kicker::before {
+  content: '//';
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.kicker.blue { color: var(--blue); }
+.kicker.green { color: var(--green); }
+.kicker.red { color: var(--red); }
+
+h1 {
+  font-size: clamp(34px, 4.7vw, 68px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+h2 {
+  font-size: clamp(23px, 2.55vw, 39px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+h3 {
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.lead {
+  font-size: clamp(15px, 1.35vw, 20px);
+  line-height: 1.5;
+  color: var(--text-dim);
+  max-width: 880px;
+  margin-bottom: 18px;
+}
+p, li {
+  font-size: clamp(13.5px, 1.16vw, 17px);
+  line-height: 1.52;
+  color: var(--text-dim);
+}
+strong, b { color: var(--text); font-weight: 700; }
+.c-amber  { color: var(--amber) !important; }
+.c-blue   { color: var(--blue) !important; }
+.c-green  { color: var(--green) !important; }
+.c-red    { color: var(--red) !important; }
+.c-purple { color: var(--purple) !important; }
+.mono     { font-family: var(--font-mono); font-size: 0.91em; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  color: var(--text);
+}
+
+ul.clean {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+ul.clean li {
+  position: relative;
+  padding-left: 18px;
+}
+ul.clean li::before {
+  content: '›';
+  position: absolute;
+  left: 0; top: -1px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--amber);
+}
+ul.clean.blue li::before  { color: var(--blue); }
+ul.clean.green li::before { color: var(--green); }
+
+/* =====================================================================
+   LAYOUT PRIMITIVES — Grids, Splits, Cards, Figure Frames, Callouts
+===================================================================== */
+.split {
+  display: grid;
+  gap: 26px;
+  align-items: center;
+  width: 100%;
+}
+.split.equal      { grid-template-columns: 1fr 1fr; }
+.split.left-wide  { grid-template-columns: 1.18fr 1fr; }
+.split.right-wide { grid-template-columns: 1fr 1.18fr; }
+.split.image-left {
+  grid-template-columns: 1.14fr 1fr;
+  align-items: center;
+}
+
+.card-grid {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+.card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  position: relative;
+  box-shadow: var(--shadow-card);
+}
+.card.white {
+  background: var(--frame);
+  color: #222220;
+}
+.card.tagged {
+  border-top: 3px solid var(--amber);
+}
+.card.tagged.blue   { border-top-color: var(--blue); }
+.card.tagged.green  { border-top-color: var(--green); }
+.card.tagged.red    { border-top-color: var(--red); }
+.card.tagged.purple { border-top-color: var(--purple); }
+
+.card .tag-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--amber);
+  margin-bottom: 6px;
+  display: block;
+}
+.card.blue .tag-label   { color: var(--blue); }
+.card.green .tag-label  { color: var(--green); }
+.card.red .tag-label    { color: var(--red); }
+.card.purple .tag-label { color: var(--purple); }
+.big-tags .card .tag-label { font-size: 13.5px; margin-bottom: 8px; }
+.card-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.disc-label { font-family: var(--font-mono); font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.card.candidate { background: transparent; border-style: dashed; box-shadow: none; opacity: .75; }
+
+.fig-frame {
+  position: relative;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.fig-src {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3f3f3a;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d4d4cc;
+  border-radius: 999px;
+  padding: 3px 9px;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.15s, color 0.15s;
+}
+.fig-src:hover { color: #111; border-color: #888; }
+.fig-src.dark {
+  color: #e4e4e7;
+  background: rgba(24, 24, 27, 0.86);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.fig-src.dark:hover { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.fig-frame img {
+  width: 100%;
+  height: auto;
+  max-height: min(calc(var(--vh) * 58), 520px);
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+}
+.fig-frame.tall img {
+  max-height: min(calc(var(--vh) * 64), 580px);
+}
+.fig-frame.wide img {
+  max-height: min(calc(var(--vh) * 41), 370px);
+}
+.fig-frame iframe.pk-anim {
+  width: 100%;
+  height: min(calc(var(--vh) * 48), 440px);
+  border: 0;
+  display: block;
+  border-radius: 6px;
+}
+.fig-frame.tall iframe.pk-anim {
+  height: min(calc(var(--vh) * 64), 580px);
+}
+.fig-frame.wide iframe.pk-anim {
+  height: min(calc(var(--vh) * 42), 400px);
+}
+.fig-frame iframe.pk-anim.imprint,
+.fig-frame iframe.pk-anim.solo {
+  height: min(calc(var(--vh) * 58), 520px);
+}
+.fig-cap {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #666660;
+  text-align: center;
+  line-height: 1.35;
+}
+.fig-cap a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+.fine-print {
+  margin-top: 12px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--border));
+  border-left: 3.5px solid var(--amber);
+  font-size: clamp(12.5px, 1.06vw, 15.5px);
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.fine-print.red {
+  background: var(--red-soft);
+  border-color: color-mix(in srgb, var(--red) 35%, var(--border));
+  border-left-color: var(--red);
+}
+.fine-print.green {
+  background: var(--green-soft);
+  border-color: color-mix(in srgb, var(--green) 35%, var(--border));
+  border-left-color: var(--green);
+}
+.fine-print.blue {
+  background: var(--blue-soft);
+  border-color: color-mix(in srgb, var(--blue) 35%, var(--border));
+  border-left-color: var(--blue);
+}
+.fine-print .fp-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  margin-right: 6px;
+}
+.fine-print.red .fp-tag   { color: var(--red); }
+.fine-print.green .fp-tag { color: var(--green); }
+.fine-print.blue .fp-tag  { color: var(--blue); }
+
+.math-box {
+  margin: 10px 0;
+  padding: 12px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  border-radius: 10px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 10px 0;
+}
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: left;
+}
+.stat-box .big {
+  font-family: var(--font-mono);
+  font-size: clamp(20px, 2.1vw, 31px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--green);
+}
+.stat-box.amber .big { color: var(--amber); }
+.stat-box.blue .big  { color: var(--blue); }
+.stat-box.red .big   { color: var(--red); }
+.stat-box .lbl {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.32;
+  color: var(--text-muted);
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pill {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.pill.amber { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 38%, var(--border)); color: var(--amber); }
+.pill.blue  { background: var(--blue-soft);  border-color: color-mix(in srgb, var(--blue) 38%, var(--border));  color: var(--blue); }
+.pill.green { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 38%, var(--border)); color: var(--green); }
+.pill.red   { background: var(--red-soft);   border-color: color-mix(in srgb, var(--red) 38%, var(--border));   color: var(--red); }
+
+blockquote {
+  border-left: 3px solid var(--amber);
+  padding: 10px 16px;
+  margin: 10px 0;
+  background: var(--amber-soft);
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+  color: var(--text);
+  font-size: clamp(14px, 1.2vw, 17.5px);
+}
+blockquote cite {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.slide-ref {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Title & Act Header Slides */
+.title-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 32px;
+  align-items: center;
+}
+.meta-bar {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.meta-bar b { color: var(--text); }
+
+/* Slide 7 embedded mKNN stage */
+.slide:has(> .mknn-stage-wrap) {
+  padding: calc(40px / var(--z)) 0 calc(10px / var(--z));
+}
+.mknn-stage-wrap {
+  zoom: calc(1 / var(--z));
+  --box: min(calc(var(--vh) * var(--z) * 100 - 60px), 96vw);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 8px;
+}
+.mknn-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute; top: 10px; left: 40px; z-index: 2;
+  width: calc((100% - var(--box)) / 2 - 56px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 14px; line-height: 1.5;
+  color: var(--text-muted);
+  pointer-events: none;
+  opacity: 0.85;
+}
+.mknn-iframe-box {
+  width: var(--box);
+  height: var(--box);
+  overflow: hidden;
+  background: #FAFAF7;
+}
+.mknn-iframe-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Compact table */
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12px, 1.02vw, 14.5px);
+  margin-top: 8px;
+}
+.mini-table th, .mini-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.mini-table th {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.mini-table tr.highlight td {
+  background: var(--green-soft);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Entrance animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide.active .anim { animation: fadeUp 0.36s ease both; }
+.slide.active .d1   { animation-delay: 0.06s; }
+.slide.active .d2   { animation-delay: 0.13s; }
+.slide.active .d3   { animation-delay: 0.20s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.active .anim { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 960px) {
+  .split, .split.equal, .split.left-wide, .split.right-wide, .split.image-left, .title-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .card-grid.cols-3, .card-grid.cols-4, .card-grid.cols-5 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .card-grid.cols-2, .card-grid.cols-3, .card-grid.cols-4, .card-grid.cols-5, .stat-strip {
+    grid-template-columns: 1fr;
+  }
+  #nav-hint { display: none; }
+}
+
+/* =====================================================================
+   SPEAKER NOTES & BROADCASTCHANNEL PRESENTER VIEW (?presenter=1 via N)
+===================================================================== */
+aside.notes { display: none; }
+
+#presenter-view {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  flex-direction: column;
+}
+html.presenter-mode #presenter-view { display: flex; }
+html.presenter-mode .deck,
+html.presenter-mode #topbar,
+html.presenter-mode #progress,
+html.presenter-mode #nav-hint { display: none !important; }
+
+.pv-header {
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 26px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+.pv-counter {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+}
+.pv-counter .cur { font-size: 22px; }
+.pv-title { font-size: 20px; font-weight: 700; color: var(--text); }
+.pv-section {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+.pv-section .num { color: var(--amber); font-weight: 700; }
+
+.pv-notes {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 34px;
+  max-width: 980px;
+}
+.pv-notes h4 {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+  margin: 18px 0 6px;
+}
+.pv-notes h4:first-child { margin-top: 0; }
+.pv-notes p, .pv-notes li {
+  font-size: 16.5px;
+  line-height: 1.62;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.pv-notes ul { padding-left: 20px; margin-bottom: 12px; }
+
+.pv-footer {
+  background: var(--bg-deep);
+  border-top: 1px solid var(--border);
+  padding: 13px 26px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 24px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.pv-next { color: var(--text-muted); }
+.pv-next b { color: var(--text); margin-left: 8px; font-family: var(--font-sans); font-size: 14px; }
+.pv-clock .lab { color: var(--text-muted); font-size: 10.5px; margin-right: 6px; text-transform: uppercase; }
+.pv-clock .val { font-weight: 700; font-size: 16px; }
+.pv-clock .val.elapsed { color: var(--green); }
+.pv-clock .val.time    { color: var(--amber); }
+
+html.in-iframe #topbar,
+html.in-iframe #progress,
+html.in-iframe #nav-hint { display: none !important; }
+.reveal-step { opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; pointer-events: none; }
+.reveal-step.shown { opacity: 1; transform: none; }
+.lecun-note { margin-top: 10px; font-weight: 700; font-size: 1.1em; color: #F28C28 !important; }
+.card { transition: box-shadow .35s, border-color .35s, background .35s; }
+.card:has(.reveal-step.shown) { border-color: #F28C28; box-shadow: 0 0 0 3px rgba(242,140,40,0.55), 0 0 22px rgba(242,140,40,0.35); background: var(--amber-soft); }
+
+/* ===== GLOSSARY DRAWER ===== */
+#glossary { position: fixed; inset: 0; z-index: 200; display: none; }
+#glossary.open { display: block; }
+#glossary .g-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.35); }
+#glossary .g-panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(440px, 92vw);
+  background: var(--bg); border-left: 1px solid var(--border-bright);
+  box-shadow: -8px 0 30px rgba(0,0,0,0.18);
+  display: flex; flex-direction: column;
+  font-family: var(--font-sans); color: var(--text);
+}
+#glossary .g-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px 8px; font-family: var(--font-mono);
+}
+#glossary .g-head h2 { font-size: 14px; font-weight: 700; color: var(--amber); margin: 0; letter-spacing: .04em; text-transform: uppercase; }
+#glossary .g-close {
+  background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text-dim);
+  font-size: 14px; line-height: 1; padding: 3px 8px; cursor: pointer;
+}
+#glossary .g-close:hover { border-color: var(--amber); color: var(--text); }
+#glossary #g-search {
+  margin: 0 18px 10px; padding: 8px 10px; font: 13px var(--font-sans);
+  background: var(--bg-card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; outline: none;
+}
+#glossary #g-search:focus { border-color: var(--amber); }
+#glossary .g-list { overflow-y: auto; padding: 0 18px 24px; margin: 0; }
+#glossary .g-item { padding: 11px 0; border-top: 1px solid var(--rule); }
+#glossary dt { font-weight: 700; font-size: 14px; color: var(--text); }
+#glossary dd { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-dim); }
+#glossary .g-goto {
+  display: inline-block; margin-top: 5px; font: 11px var(--font-mono); color: var(--blue);
+  background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;
+}
+#glossary .g-empty { display: none; padding: 16px 0; color: var(--text-muted); font-size: 13px; }
+html.presenter-mode #glossary, html.presenter-mode #glossary-btn,
+html.in-iframe #glossary, html.in-iframe #glossary-btn { display: none !important; }
+
+/* ===== MOBILE MODE (html.mobile set by JS: narrow screens + phones in landscape) =====
+   Desktop is untouched: every rule below is scoped to html.mobile. */
+#mobile-nav { display: none; }
+html.mobile #topbar { padding: 0 10px; }
+html.mobile #topbar .right-tools { gap: 6px; }
+html.mobile #topbar .brand { gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+html.mobile #topbar .brand > span:nth-child(2),
+html.mobile #topbar .brand > .sep { display: none; }
+html.mobile #topbar .section-marker { overflow: hidden; text-overflow: ellipsis; }
+html.mobile #blog-link,
+html.mobile #presenter-btn,
+html.mobile #nav-hint,
+html.mobile .mknn-topbar { display: none !important; }
+html.mobile #theme-toggle, html.mobile #glossary-btn, html.mobile #lang-toggle, html.mobile #mode-toggle {
+  font-size: 15px; padding: 2px 7px; line-height: 1.2;
+}
+html.mobile .slide { padding-bottom: calc(64px / var(--z)); }
+html.mobile .slide.active::after { bottom: 62px; }
+html.mobile .mknn-stage-wrap { --box: min(calc(var(--vh) * var(--z) * 100 - 112px), 96vw); }
+html.mobile #mobile-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  padding: 0 10px env(safe-area-inset-bottom, 0px);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+#mobile-nav button {
+  font: 600 14px/1 var(--font-mono);
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-width: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobile-nav button:active { border-color: var(--amber); }
+#mobile-nav .mn-mid { display: flex; align-items: center; gap: 8px; }
+#mobile-nav .mn-pos { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+#mobile-nav #mn-replay[hidden] { display: none; }
+html.in-iframe #mobile-nav, html.presenter-mode #mobile-nav { display: none !important; }
+
+/* ===== PER-SLIDE QR CODE (desktop): links to the current slide on the blog ===== */
+#slide-qr {
+  display: none;
+  position: fixed; top: 46px; right: 14px; z-index: 95;
+  width: calc(150px * var(--z)); height: calc(150px * var(--z)); padding: 4px;
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  cursor: zoom-in;
+}
+#slide-qr.ready { display: block; }
+#slide-qr svg, #qr-overlay .qr-big svg { width: 100%; height: 100%; display: block; }
+#qr-overlay {
+  position: fixed; inset: 0; z-index: 210;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.45);
+  cursor: zoom-out;
+}
+#qr-overlay.open { display: flex; }
+#qr-overlay .qr-card {
+  background: #fff; border-radius: 16px;
+  padding: 22px 22px 14px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+#qr-overlay .qr-big { width: min(62vh, 80vw); height: min(62vh, 80vw); }
+#qr-overlay .qr-cap { margin-top: 10px; font: 600 14px var(--font-mono); color: #222220; }
+html.mobile #slide-qr, html.mobile #qr-overlay,
+html.in-iframe #slide-qr, html.in-iframe #qr-overlay,
+html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Fixed Top Chrome -->
+<header id="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <span>Latent Space LLM Paper Club</span>
+    <span class="sep">·</span>
+    <span class="section-marker"><span class="num">00</span> setup</span>
+  </div>
+  <div class="right-tools">
+    <a id="blog-link" href="https://piotrgoral.github.io/talks/" title="Back to piotrgoral.github.io">← Blog</a>
+    <button id="glossary-btn" title="Open glossary (G)">📖 Glossary (G)</button>
+    <button id="presenter-btn" title="Open synced Presenter Notes window (N)">🎤 Notes (N)</button>
+    <button id="mode-toggle" title="Switch Talk / Full mode (M)">🎯 Talk (M)</button>
+    <button id="lang-toggle" title="Switch language EN / PL (L)">🇵🇱 PL</button>
+    <button id="theme-toggle" title="Toggle Light / Dark theme (T)">🌙 Dark</button>
+    <span class="counter"><span class="cur">01</span> / 13</span>
+  </div>
+</header>
+<div id="progress" style="width: 0%;"></div>
+<nav id="mobile-nav" aria-label="Slide navigation">
+  <button id="mn-prev" aria-label="Previous">◀</button>
+  <div class="mn-mid">
+    <button id="mn-replay" aria-label="Replay step" hidden>↻</button>
+    <span class="mn-pos" id="mn-pos"></span>
+  </div>
+  <button id="mn-next" aria-label="Next">▶</button>
+</nav>
+<button id="slide-qr" title="Scan to open this slide on your phone (Q to enlarge)" aria-label="QR code linking to this slide"></button>
+<div id="qr-overlay" role="dialog" aria-label="QR code for this slide"><div class="qr-card"><div class="qr-big"></div><div class="qr-cap"></div></div></div>
+<div data-i18n="s1" id="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>M</kbd> mode · <kbd>T</kbd> theme · <kbd>N</kbd> speaker notes · <kbd>G</kbd> glossary</div>
+
+<div id="glossary">
+  <div class="g-backdrop"></div>
+  <div class="g-panel" role="dialog" aria-label="Glossary">
+    <div class="g-head"><h2 data-i18n="s2">Glossary</h2><button class="g-close" title="Close (Esc)">✕</button></div>
+    <input id="g-search" type="search" placeholder="Search terms…" autocomplete="off">
+    <dl class="g-list">
+    <div class="g-item"><dt data-i18n="s8">CKA</dt><dd data-i18n="s9">Centered Kernel Alignment: a global similarity score between two sets of embeddings, invariant to rotation and scale. Uncalibrated, it is biased upward in high dimensions with few samples.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-imprint">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s12">Dark memory</dt><dd data-i18n="s13">A fact the Recipient model misses on a direct prompt, yet recalls under 3-shot prompting, paraphrasing or candidate ranking. Knowledge is stored but not reachable by the plain query (56% of misses in Plato's Key).</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-darkmemory">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s18">JEPA</dt><dd data-i18n="s19">Joint-Embedding Predictive Architecture: learns by predicting the embedding of one view of the data from another view, in latent space rather than in pixels or tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="7">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s20">mKNN (mutual k-NN)</dt><dd data-i18n="s21">For each input, take its k nearest neighbours in model A and in model B; mKNN is the average overlap |S_A ∩ S_B| / k. It needs no mapping between spaces and is rotation-invariant.</dd><button data-i18n="s5" class="g-goto" data-goto="13">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s22">Neuralese</dt><dd data-i18n="s23">Latent AI↔AI communication: models exchange hidden states (via a small adapter) instead of English tokens.</dd><button data-i18n="s5" class="g-goto" data-goto="12">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s26">Orthogonal Procrustes</dt><dd data-i18n="s27">Finds the best orthogonal matrix R (a rotation, possibly with reflection) mapping one embedding space onto another. Closed form via one SVD: R = UVᵀ, no gradient descent.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-transfer">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s28">Rotation</dt><dd data-i18n="s29">An orthogonal transformation that preserves distances and angles. Two models can have the same geometry yet different coordinates, differing by one rotation.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-transfer">→ see slide</button></div>
+    <div class="g-item"><dt data-i18n="s30">SVD</dt><dd data-i18n="s31">Singular Value Decomposition, M = UΣVᵀ. Applied to the cross-covariance of paired embeddings, it yields the Procrustes rotation R = UVᵀ.</dd><button data-i18n="s5" class="g-goto" data-goto="slide-pk-transfer">→ see slide</button></div>
+    <div data-i18n="s32" class="g-empty">No matching terms.</div>
+    </dl>
+  </div>
+</div>
+
+<!-- Presenter View (activated with ?presenter=1 or N key) -->
+<div id="presenter-view">
+  <div class="pv-header">
+    <div class="pv-counter"><span class="cur">01</span> / 13</div>
+    <div class="pv-title">Loading…</div>
+    <div class="pv-section"><span class="num">00</span> setup</div>
+  </div>
+  <div class="pv-notes"></div>
+  <div class="pv-footer">
+    <div class="pv-next">NEXT → <b>—</b></div>
+    <div class="pv-clock"><span class="lab">Elapsed</span><span class="val elapsed">00:00</span></div>
+    <div class="pv-clock"><span class="lab">Clock</span><span class="val time">--:--</span></div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     SLIDE DECK (13 SLIDES)
+===================================================================== -->
+<main class="deck">
+
+<!-- ==================== SLIDE 1: TITLE ==================== -->
+<section class="slide active" data-section="setup">
+  <div class="title-grid solo">
+    <div>
+      <h1 data-i18n="s33" class="anim d1">Plato's <span class="c-green">Key</span></h1>
+      <div data-i18n="s34" class="pill-row anim d3">
+        <span class="pill green">Hazy Research, Stanford (Nov 2026)</span>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s36">Opening Hook</h4>
+    <p data-i18n="s37">Welcome everyone! The central question is simple: AI labs spend billions training frontier models from scratch on different architectures, tokenizers, and data. Are they all quietly learning the <strong>exact same internal map of concepts</strong>—just rotated?</p>
+    <h4 data-i18n="s38">Format &amp; Pacing</h4>
+    <p data-i18n="s39">One paper in depth: Plato's Key (Stanford Hazy Research, Nov 2026). How the swap works, what transfers, then what it could unlock and what is still open. Feel free to push back on metrics and assumptions as we go.</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 2: OVERVIEW (EXTRACT / MAP / SWAP / ZOOM INTO THE ROTATION) ==================== -->
+<section class="slide" data-section="keys" id="slide-pk-overview">
+  <div data-i18n="s263" class="kicker green anim">Figure 1 · The Pipeline</div>
+  <h2 data-i18n="s264" class="anim d1">Extract → Map → Swap: <span class="c-amber">"Germany"</span> answers <span class="c-green">"Paris"</span></h2>
+
+  <div class="fig-frame wide anim d1">
+    <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+    <iframe class="pk-anim solo" id="pk-overview-iframe" src="assets/platos-key-anim-method.html?pause&amp;zoom&amp;amber" title="Plato's Key Figure 1 animation: Extract, Map, Swap, then zoom into the rotation"></iframe>
+    <div data-i18n="pko4" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 1 (embedded blog animation) ↗</a><br>Factual recall as <b>key–value lookup</b> (<a href="https://arxiv.org/pdf/2012.14913" target="_blank" rel="noopener" title="Transformer Feed-Forward Layers Are Key-Value Memories">Geva et al., 2021 ↗</a>): early-to-middle layers build a <b>key</b> at the last subject token ("France") (<a href="https://arxiv.org/abs/2202.05262" target="_blank" rel="noopener" title="Locating and Editing Factual Associations in GPT">Meng et al., 2022 ↗</a>) that later layers use to retrieve the <b>value</b> ("Paris") from the weights (<a href="https://arxiv.org/abs/2304.14767" target="_blank" rel="noopener" title="Dissecting Recall of Factual Associations in Auto-Regressive Language Models">Geva et al., 2023 ↗</a>).<br><b>Note:</b> the swapped <b>key</b> is the <b>residual-stream</b> hidden state (key–value memory lookup — <i>not</i> the attention key).</div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="pko1">The Whole Idea in Three Steps, Then the Question</h4>
+    <ul>
+      <li data-i18n="pko2"><strong>Extract</strong> the donor's hidden state at <code>"France"</code>, <strong>map</strong> it with one rotation and scale, <strong>swap</strong> it in at the recipient's <code>"Germany"</code>. The frozen recipient now answers <code>"Paris"</code>.</li>
+      <li data-i18n="pko3"><strong>Zoom (step 4)</strong>: Extract and swap are just a read and a write. The work is in the middle: <em>how do we get the rotation?</em> The next slide builds it step by step.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 3: LIVE FIT / SELECT / SWAP ANIMATION ==================== -->
+<section class="slide" data-section="keys" id="slide-pk-transfer">
+  <div class="mknn-stage-wrap">
+    <div data-i18n="s252" class="mknn-topbar">
+      <span><b class="c-green">LIVE WALKTHROUGH</b> · Build the dataset → Fit the map → Select the layers <span style="opacity:.7; font-size:.9em;">· Custom animation illustrating Hazy Research (2026)</span></span>
+      <span id="pk-transfer-step-pill" class="pill green">Step 1 / 13 · Press → for next step · Shift+→ skip slide</span>
+    </div>
+    <div class="mknn-iframe-box">
+      <iframe id="pk-transfer-iframe" src="assets/platos-key-rotation-transfer.html?pause&amp;dataset" title="Plato's Key: build the dataset, fit the rotation map on training facts, then select swap layers by validation transfer accuracy"></iframe>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s253">Walking Through the 13 Animation Steps (Use → Arrow Key)</h4>
+    <ul>
+      <li data-i18n="pkd1"><strong>Step 1 (Recall check)</strong>: Ask both frozen LLMs the same question and compare each answer with the correct capital. A fact enters the pool only if <em>both</em> are right. Toy misses: the donor says <code>"Sydney"</code> for Australia, the recipient says <code>"Istanbul"</code> for Turkey, so both countries are left out.</li>
+      <li data-i18n="pkd2"><strong>Step 2 (Split)</strong>: Split the pool <strong>by subject</strong> into train (fit the map), validation (select the layers) and test (report once). Paper: 8,800 facts, 16 relations.</li>
+      <li data-i18n="s254"><strong>Step 3 (Collect keys)</strong>: Each training prompt (<code>"The capital of Japan is"</code>) goes through the whole frozen Donor and Recipient; the key is the hidden state at the <strong>last subject token</strong>. Training facts only. Which layer the key comes from we leave open until step 9.</li>
+      <li data-i18n="s255"><strong>Step 4 (Center)</strong>: Each cloud has its own mean key <code>μ</code>; subtract it so both clouds sit around the origin.</li>
+      <li data-i18n="pkm1"><strong>Step 5 (Shared space)</strong>: Following the Platonic Representation Hypothesis — that neural networks converge toward a shared representation of reality — we place both centered clouds in one shared space.</li>
+      <li data-i18n="s256"><strong>Step 6 (Pair up)</strong>: Now compare matching facts across the two clouds. The same fact sits in different places — the donor cloud is turned and smaller. We want one map <code>sR</code> so every donor key lands on its recipient partner.</li>
+      <li data-i18n="s257"><strong>Step 7 (Rotation)</strong>: One thin SVD <code>Z̃_B Z̃_Aᵀ = UΣVᵀ</code> gives <code>R = UVᵀ</code> (orthogonal Procrustes). No gradients.</li>
+      <li data-i18n="s258"><strong>Step 8 (Scale)</strong>: One global scale <code>s = ‖Z̃_B‖_F / ‖Z̃_A‖_F</code> matches the recipient's spread. Final map <code>ẑ_B = μ_B + sR(z_A − μ_A)</code>, fit on fewer than 5,000 training facts. A small residual remains — the map is not exact.</li>
+      <li data-i18n="s259"><strong>Step 9 (One validation swap)</strong>: Keys are read at one layer pair, here (Mid, Mid). Map the donor's <code>"Norway"</code> key and overwrite the recipient's <code>"Greece"</code> key; the recipient answers <code>"Oslo"</code> instead of <code>"Athens"</code>. France and Germany are test facts: we save them for slide 4. That counts as one transfer.</li>
+      <li data-i18n="s260"><strong>Step 10 (Validation transfer accuracy)</strong>: Repeat for all validation facts; the share that flip to the donor's answer is the validation transfer accuracy for this layer pair (toy: 4 / 10 = 40%).</li>
+      <li data-i18n="s261"><strong>Step 11 (Every layer pair)</strong>: For each pair <code>(ℓ_A, ℓ_B)</code>: refit <code>R, s</code> on train keys from those layers, swap validation facts, count flips → heatmap.</li>
+      <li data-i18n="s262"><strong>Step 12 (Select)</strong>: Keep the pair with the highest validation accuracy. Only then are test facts used, once. Paper: transfer peaks at <strong>22–38%</strong> of depth; median test transfer <strong>41%</strong> over 20 model pairs.</li>
+      <li data-i18n="pkd3"><strong>Step 13 (mKNN note)</strong>: Could a label-free similarity score pick the layers? Not here: <code>mKNN</code> usually peaks within the first 5% of the recipient's depth, and layers chosen by it give a median transfer of only <strong>4.5%</strong>.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 4: FIGURE 1 (EXTRACT / MAP / SWAP) ==================== -->
+<section class="slide" data-section="keys" id="slide-pk-method">
+  <div data-i18n="pkt1" class="kicker green anim">Test time · A held-out fact</div>
+  <h2 data-i18n="s264" class="anim d1">Extract → Map → Swap: <span class="c-amber">"Germany"</span> answers <span class="c-green">"Paris"</span></h2>
+
+  <div class="fig-frame wide anim d1" style="margin-bottom: 12px;">
+    <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+    <iframe class="pk-anim" id="pk-method-iframe" src="assets/platos-key-anim-method.html?pause&amp;amber" title="Plato's Key Figure 1 animation: Extract, Map, Swap"></iframe>
+    <div data-i18n="s265" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 1 (embedded blog animation) ↗</a> — Swapping a single rotated hidden vector flips a frozen Recipient LLM from "Berlin" to "Paris". <span style="opacity:.75;">→ steps through it.</span></div>
+  </div>
+
+  <div class="card-grid cols-3 anim d2">
+    <div class="card">
+      <b data-i18n="s266">1. Extract</b>
+      <p data-i18n="s267" class="full-only" style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the residual-stream hidden state at <code>"France"</code>, layer <code>ℓ_A</code> (not the attention key).</p>
+      <p data-i18n="t12" class="talk-only" style="margin: 6px 0 0;">Run the <b class="c-amber">Donor A</b> on <code>"The capital of France is"</code>. Take its <b>key</b> <code>z_A</code>: the residual-stream hidden state (not the attention key) at <code>"France"</code>, layer <code>ℓ_A</code>.</p>
+    </div>
+    <div class="card">
+      <b data-i18n="s268">2. Map</b>
+      <p data-i18n="s269" style="margin: 6px 0 0;">Apply the fitted <b class="c-green">rotation R</b> and <b>scale s</b> from slide 3, unchanged, to move <code>z_A</code> into the <b class="c-blue">Recipient B</b>'s space.</p>
+    </div>
+    <div class="card">
+      <b data-i18n="s270">3. Swap</b>
+      <p data-i18n="s271" style="margin: 6px 0 0;">Write the mapped key over B's <code>"Germany"</code> key at layer <code>ℓ_B</code>. The frozen <b class="c-blue">Recipient B</b> now answers <b><code>"Paris"</code></b>.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s272">Exact Mechanics</h4>
+    <ul>
+      <li data-i18n="pkt2"><strong>This is test time</strong>: on slide 3 (step 2) France and Germany went into the <strong>test</strong> set. The map was fit without them and the layers were chosen without them. Now we use both, unchanged, on this fact.</li>
+      <li data-i18n="s273">No neural adapter, no gradient descent, no fine-tuning! Given <code>&lt; 5,000</code> facts recalled by both models, subtract mean vectors <code>μ_A, μ_B</code>, take one SVD of <code>Z̃_B Z̃_A^T = U Σ V^T</code>, set <code>R = U V^T</code>, and rescale by global Frobenius norm ratio <code>s = ||Z̃_B||_F / ||Z̃_A||_F</code>.</li>
+      <li data-i18n="s274">At inference time, you literally replace <strong>one single token's residual stream vector at one layer</strong>.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 5: FIGURE 2a (TRANSFER ACCURACY) ==================== -->
+<section class="slide" data-section="keys">
+  <div data-i18n="s275" class="kicker green anim">Figure 2a · Main Result</div>
+  <h2 data-i18n="s276" class="anim d1">Rotated donor keys keep <span class="c-green">73% of self-swap accuracy</span> across families</h2>
+
+  <div class="split image-left anim d2">
+    <div class="fig-frame">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+      <img src="assets/platos-key-fig2a.png" alt="Plato's Key Figure 2a: 41% rotated donor key accuracy vs 55% self-swap and <=2.2% controls">
+      <div data-i18n="s277" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 2a ↗</a> — Test fact transfer across 20 LLM pairs (12 models, 8 families). <b>Key</b> = the subject token's residual-stream vector at one layer, not the attention key.</div>
+    </div>
+
+    <div>
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div data-i18n="s278" class="big">41%</div>
+          <div data-i18n="s279" class="lbl">median donor swap (<code>34%–46%</code> range)</div>
+        </div>
+        <div class="stat-box blue">
+          <div data-i18n="s280" class="big">73%</div>
+          <div data-i18n="s281" class="lbl">retained vs <code>55%</code> own-key self-swap</div>
+        </div>
+        <div class="stat-box red">
+          <div data-i18n="s282" class="big">≤2.2%</div>
+          <div data-i18n="s283" class="lbl">random &amp; shuffled rotation controls</div>
+        </div>
+      </div>
+
+      <ul class="clean green" style="margin-top: 12px;">
+        <li data-i18n="s284"><b>Why is self-swap <code>55%</code> instead of <code>100%</code>?</b> Because patching 1 vector at 1 layer leaves <code>"Germany"</code> leaking through earlier layers and other token positions (we'll fix that on Slide 11!).</li>
+        <li data-i18n="s285"><b>Cross-family = within-family</b>: Transfers <b>75%</b> of self-swap across completely different model families (e.g. <code>Gemma -&gt; Llama</code>, <code>DeepSeek -&gt; Qwen</code>) vs <code>69%</code> within-family.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s286">Key Numbers for Q&amp;A</h4>
+    <p data-i18n="s287">Notice how tight the cluster of 20 red dots is: every single one of the 20 pairs across 8 independent lab families (Meta, Google, Alibaba, Mistral, IBM, DeepSeek, TII, Zhipu) lands between <strong>34% and 46%</strong> raw transfer (<strong>60%–93%</strong> of self-swap)!</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 6: FIGURE 2b (OTHER MAPS) ==================== -->
+<section class="slide" data-section="keys">
+  <div data-i18n="s288" class="kicker green anim">Figure 2b · Why Simple Rotation Wins</div>
+  <h2 data-i18n="s289" class="anim d1">Expressive maps (<span class="c-red">MLPs, ridge</span>) rarely beat a rigid rotation</h2>
+
+  <div class="split image-left anim d2">
+    <div class="fig-frame">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+      <img src="assets/platos-key-fig2b.png" alt="Plato's Key Figure 2b: Comparison of ridge, whitened rotation, trained MLP, least-squares scale, Wasserstein Procrustes">
+      <div data-i18n="s290" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 2b ↗</a> — Significant wins (blue) vs losses (red) against centered Procrustes + Frobenius scale across 20 pairs.</div>
+    </div>
+
+    <div>
+      <ul class="clean">
+        <li data-i18n="s291"><b>Overfitting hurts (<code>4/60</code> wins, <code>27/60</code> losses)</b>: Across trained MLPs, unrescaled ridge, and whitened rotations, extra parameters beat <b class="c-green">Rotation</b> only <b>7% of the time</b> - and do significantly <i>worse</i> <b>45% of the time</b>!</li>
+        <li data-i18n="s292" class="full-only"><b>Norm radius matters (<code>0</code> wins for least-squares scale)</b>: MSE scaling shrinks noisy predictions toward zero, missing the hypersphere radius Recipient MLPs expect.</li>
+        <li data-i18n="s293" class="full-only"><b>Zero-dictionary surprise</b>: Unpaired <b>Wasserstein Procrustes</b> (matching point clouds with <i>zero</i> paired facts!) still retains <b>87%</b> of paired accuracy.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s294">Notice the Echo from the JEPA Paper!</h4>
+    <p data-i18n="s295">Both Balestriero &amp; LeCun (vision-to-text captioning) and Hazy Research (LLM-to-LLM fact swapping) independently found the exact same thing: unconstrained linear maps and 2-layer MLPs distort geometry on held-out concepts, whereas rigid orthogonal Procrustes preserves global relational structure.</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 7: FIGURE 4b (256 COMPONENTS) ==================== -->
+<section class="slide" data-section="keys">
+  <div data-i18n="s296" class="kicker green anim">Figure 4b · Low-Rank Structure</div>
+  <h2 data-i18n="s297" class="anim d1"><span class="c-green">256 components</span> keep 74% of transfer - matching LeCun's spectrum</h2>
+
+  <div class="split image-left anim d2">
+    <div class="fig-frame">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+      <img src="assets/platos-key-fig4b.png" alt="Plato's Key Figure 4b: Relative transfer accuracy vs top PCA components kept per model">
+      <div data-i18n="s298" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 4b ↗</a> — Fitting <b class="c-green">R</b> inside each LLM's top PCA subspace (full hidden widths: 1,536–5,120).</div>
+    </div>
+
+    <div>
+      <ul class="clean green">
+        <li data-i18n="s299" class="full-only"><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer (<code>512</code> keeps <b>87%</b>; <code>16</code> drops to <code>4%</code>).</li>
+        <li data-i18n="t13" class="talk-only"><b>10–20× compression</b>: Even though LLM residual streams are <code>1,536</code> to <code>5,120</code> wide, rotating inside the <b>top 256 PCA components keeps 74%</b> of full transfer.</li>
+        <li data-i18n="s300" class="full-only"><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>: high-eigengap principal directions carry the shared entity map, while the remaining ~3,000+ tail dims carry model-specific quirks.</li>
+        <li data-i18n="t14" class="talk-only"><b>Matches PRH + JEPAs' spectral theory:</b> This is the exact empirical footprint of <b>spectral concentration</b>.</li>
+        <li data-i18n="s301"><b>Systems bonus</b>: Passing a key between two models only needs <code>256</code> floats, not <code>5,120</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s302">Connecting to the JEPA Theory</h4>
+    <p data-i18n="s303">In JEPA (Prop. 1 &amp; Thm. 2), alignment error is bounded by 1/ the spectral eigengap <code>δ = μ_k - μ_{k+1}</code>, so only the top principal modes align reliably across trainings. Plato's Key Fig. 4b shows a similar pattern inside real 1.5B–27B pretrained LLMs!</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 8: FIGURE 5 (DARK MEMORIES) ==================== -->
+<section class="slide" data-section="keys" id="slide-pk-darkmemory">
+  <div data-i18n="s312" class="kicker green anim">Figure 5 · Unlocking Hidden Knowledge</div>
+  <h2 data-i18n="s313" class="anim d1">Unlocking <span class="c-amber">"dark memories"</span> inside frozen weights (<code>18%</code> rescued)</h2>
+
+  <div class="fig-frame wide anim d1" style="margin-bottom: 14px;">
+    <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+    <iframe class="pk-anim" id="pk-darkmemory-iframe" src="assets/platos-key-anim-darkmemory.html?pause" title="Plato's Key Figure 5 animation: Own key, Rotate, Unlock"></iframe>
+    <div data-i18n="s314" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 5 (embedded blog animation) ↗</a> — Recipient says "Denis Villeneuve" on its own, yet Donor's rotated key unlocks "Christopher Nolan" from Recipient's weights! <span style="opacity:.75;">→ steps through it.</span></div>
+  </div>
+
+  <div class="card-grid cols-3 anim d2">
+    <div class="card tagged amber">
+      <span data-i18n="s315" class="tag-label">1 · What's a Dark Memory?</span>
+      <h3 data-i18n="s316">56% of misses (<code>1,463 / 2,600</code>)</h3>
+      <p data-i18n="s317">Facts the Recipient misses on a direct prompt, <b>yet recalls under 3-shot prompting, paraphrasing, or #1 candidate ranking</b>.</p>
+    </div>
+    <div class="card tagged green">
+      <span data-i18n="s318" class="tag-label">2 · Donor Key Rescue</span>
+      <h3 data-i18n="s319">18% unlocked (<code>267 / 1,463</code>)</h3>
+      <p data-i18n="s320" class="full-only">Swapping in Donor's rotated key flips Recipient to the right answer with <b>100% frozen weights</b> (<code>≤ 1.1%</code> for controls).</p>
+      <p data-i18n="t16" class="talk-only">Swapping in Donor's rotated key flips Recipient to the right answer (<code>≤ 1.1%</code> for controls).</p>
+    </div>
+    <div class="card tagged blue">
+      <span data-i18n="s321" class="tag-label">3 · Mechanistic Insight</span>
+      <h3 data-i18n="s322">Some misses = bad key</h3>
+      <p data-i18n="s323">Many "missing" facts aren't missing from the weights - the key is just off!</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s324">How They Verified Recipient Isn't Just Copying Donor</h4>
+    <p data-i18n="s325">Remember: Donor only gives the representation of the <em>movie title</em> <code>"Interstellar"</code> (early-mid layer)—not <code>"Christopher Nolan"</code>. Recipient's own frozen MLP layers do the key-value lookup to produce <code>"Christopher Nolan"</code>. That suggests a huge chunk of factual failures are <strong>query/addressing bugs</strong>, not storage bugs.</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 9: FIGURE 3 (CHAINING) ==================== -->
+<section class="slide" data-section="keys">
+  <div data-i18n="s304" class="kicker green anim">Figure 3 · Transitivity</div>
+  <h2 data-i18n="s305" class="anim d1">Rotations <span class="c-green">chain across models</span> (<code>99%</code> of direct accuracy)</h2>
+
+  <div class="anim d2" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+    <div class="fig-frame" style="max-width: 760px; width: 100%;">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+      <img src="assets/platos-key-fig3a.png" alt="Plato's Key Figure 3: chaining rotations Gemma (A) to Llama (B) to Qwen (C) matches the direct A to C rotation, median 99%">
+      <div data-i18n="s306" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 3 ↗</a> — Each disc is one LLM's representation space; chained rotations R₂·R₁ vs the direct A → C map.</div>
+    </div>
+
+    <div class="card" style="max-width: 760px; width: 100%;">
+      <p data-i18n="s307" class="full-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> training pairs, and <b>model B never runs</b>.</p>
+      <p data-i18n="t15" class="talk-only" style="margin: 0 0 8px;"><b>Setup:</b> compose the fitted <code>A → B</code> and <code>B → C</code> rotations — no <code>(A, C)</code> <b>training pairs</b>, and <b>model B never runs</b>.</p>
+      <ul class="clean green" style="margin: 0;">
+        <li data-i18n="s308"><b>Median 99%</b> of direct transfer; <code>40/47</code> chains keep ≥ 95%, none below 92%.</li>
+        <li data-i18n="s309">Pairwise fits aren't local accidents — consistent with LLMs being <b>rotated views of one shared space</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s310">Why Chaining Matters</h4>
+    <p data-i18n="s311">Note a small numbering detail: in the blog, Figure 3 is the conceptual schematic and Figure 4a is the 47-chain quantitative plot. Notice that <code>ℓ_B</code> is fixed as both recipient layer of <code>A -&gt; B</code> and donor layer of <code>B -&gt; C</code>. Getting <strong>99%</strong> median accuracy means <code>R_BC R_AB ≈ R_AC</code>—the rotations compose consistently!</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 10: FIGURE 6 (SHARED SPACE) ==================== -->
+<section class="slide" data-section="keys" id="slide-pk-shared">
+  <div data-i18n="s326" class="kicker green anim">Figure 6 · Where This Points</div>
+  <h2 data-i18n="s327" class="anim d1">Future: <span class="c-green">one canonical shared space</span> instead of <code>N²</code> adapters</h2>
+
+  <div class="split image-left anim d2">
+    <div class="fig-frame tall">
+      <a class="fig-src" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">From Hazy Research blog ↗</a>
+      <iframe class="pk-anim" id="pk-shared-iframe" src="assets/platos-key-anim-shared.html?pause" title="Plato's Key Figure 6 animation: Twelve views, Rotate, Shared space"></iframe>
+      <div data-i18n="s328" class="fig-cap"><b>Source:</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">Hazy Research (2026), Plato's Key Fig. 6 (embedded blog animation) ↗</a> — 12 models (Granite 2B to Gemma 27B) aligned via one rotation each into a common hub. <span style="opacity:.75;">→ steps through it.</span></div>
+    </div>
+
+    <div>
+      <ul class="clean green">
+        <li data-i18n="s329"><b>From <code>O(M²)</code> pairs to <code>O(M)</code> keys</b>: Because rotations chain (<code>99%</code>) and compress (<code>256–512D</code>), we don't need pairwise bridges between every model pair.</li>
+        <li data-i18n="s330"><b>Universal concept bus</b>: Every model only needs <b>one "Plato's Key" <code>(R_i, s_i)</code></b> mapping its internal activations to and from a canonical coordinate frame.</li>
+        <li data-i18n="s331" class="full-only"><b>Back to our opening question</b>: Eight labs trained twelve models from scratch - and all twelve carved out rotated copies of the same polygon.</li>
+        <li data-i18n="s332" class="full-only"><b>And if the frame is shared</b>, a fact read from one model's frame could be <b>written into another's</b>. That's the next hint.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s333">Visual Payoff</h4>
+    <p data-i18n="s334">Look around the circle: Qwen 1.5B/7B/14B, Gemma 9B/27B, Llama 3B/8B, Mistral 7B, Falcon 7B, Granite 2B, DeepSeek 7B, GLM 9B. Different tokenizers, different training mixtures, different widths—aligned into one shared coordinate frame.</p>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 11: PLATO'S IMPRINT ==================== -->
+<section class="slide" data-section="keys" id="slide-pk-imprint">
+  <div data-i18n="s335" class="kicker green anim">And Further (Divergent Labs, Nov 30, 2026) · Plato's Imprint</div>
+  <h2 data-i18n="s336" class="anim d1">And further: <span class="c-green">write it into the weights</span>, unplug the donor</h2>
+
+  <div class="fig-frame wide anim d2" style="background: #0f1014;">
+    <a class="fig-src dark" href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener">From Divergent Labs blog ↗</a>
+    <iframe class="pk-anim imprint" id="pk-imprint-iframe" src="assets/platos-imprint-anim-workbench.html?pause" title="Plato's Imprint animation: Recipient alone, Donor plugged in, Imprint and unplug, Shuffled control"></iframe>
+  </div>
+  <div data-i18n="s337" class="fig-cap anim d2"><b>Source:</b> <a href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener">Divergent Labs (2026), Plato's Imprint (embedded blog animation) ↗</a> — 100 facts the donor knows and the recipient misses, edited at once in closed form with no gradients. <span style="opacity:.75;">→ steps through it.</span></div>
+  <p data-i18n="s338" class="anim d3" style="margin-top: 10px; text-align: center;">Closed form, no gradients: the donor's rotated trajectory is written into the recipient's own <code>W_down</code>, and then the donor can be switched off.</p>
+  <p data-i18n="s339" class="slide-ref anim d3" style="text-align: center;">Ref: <a href="https://divergentlabs.xyz/blog/platos-imprint" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Plato's Imprint · divergentlabs.xyz/blog/platos-imprint</a></p>
+  <aside class="notes">
+    <h4 data-i18n="s340">Just a hint: details if asked (Plato's Imprint, Vernij / Divergent Labs, Nov 30)</h4>
+    <ul>
+      <li data-i18n="s341">Walk the 4 chapters: <strong>Recipient alone</strong> (misses all 100) → <strong>Donor plugged in</strong> (online patching, donor must stay live) → <strong>Imprint, unplug</strong> (weights edited, donor off, still answers) → <strong>Shuffled control</strong> (same algorithm, random targets, recovers little).</li>
+      <li data-i18n="s342"><strong>Why it was needed</strong>: Plato's Key still needed the Donor alive at runtime. Imprint makes the transfer permanent in weights.</li>
+      <li data-i18n="s343"><strong>Facts are a multi-layer relay, not 1 layer</strong>: aligning a 24-layer trajectory (+ fixing Qwen's <code>no-BOS</code> attention-sink rank collapse) jumps unseen-relation transfer 8×, reaching 86% on 32B recipients.</li>
+      <li data-i18n="s344"><strong>Closed-form MLP imprinting (<code>&lt; 1 ms/layer</code>)</strong>: Woodbury least-squares update on SwiGLU <code>W_down</code>, layers 20–80% depth, regularized into the null space of 600 background keys. Zero backprop. Objective: <code>min_ΔW ‖ΔW K_edit − R‖_F² + λ‖ΔW B_bg‖_F² + μ‖ΔW‖_F²</code>.</li>
+      <li data-i18n="s345"><strong>Result</strong>: 25–40% of missed facts written permanently, 95–97% of unrelated knowledge kept. Unplugged even beats online patching. Shuffled control recovers only 10–15%.</li>
+      <li data-i18n="s346"><strong>The Qwen BOS sink bug</strong>: models without a <code>&lt;bos&gt;</code> token (like Qwen2.5) dump a 100×-norm attention-sink spike onto token 0 (the subject!), crushing effective rank to <code>1.01</code> and CKA with Mistral to <code>0.037</code>. Prepending <code>"\n"</code> jumps CKA to <code>0.844</code> (or whitened Procrustes rescues transfer by +72 pts).</li>
+      <li data-i18n="s347"><strong>Scaling asymmetry</strong>: even a tiny <code>0.5B</code> donor transfers cleanly into a <code>7B–32B</code> recipient (<code>49% → 86%</code> as the recipient scales up, since larger models have cleaner, less superposed entity basins).</li>
+      <li data-i18n="s348">Boundaries: single-token CounterFact facts only, modest paraphrase generalization, rotation still fit on a few hundred anchor facts.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 12: ML SYSTEMS IMPLICATIONS ==================== -->
+<section class="slide" data-section="systems">
+  <div data-i18n="s349" class="kicker amber anim">02 // ml systems implications</div>
+  <h2 data-i18n="s350" class="anim d1">What shared geometry unlocks for <span class="c-amber">ML systems</span></h2>
+
+  <div class="card-grid cols-2 anim d2 big-tags">
+    <div class="card tagged green">
+      <span data-i18n="s351" class="tag-label">1 · Neuralese (Latent AI &lt;-&gt; AI)</span>
+      <h3 data-i18n="s352">Stop serializing thoughts into English tokens</h3>
+      <p data-i18n="s353"><b class="c-green">Neuralese (latent AI ↔ AI communication)</b>: multi-agent pipelines currently decode <code>4,096-D</code> states into slow text tokens just for another LLM to re-parse them. A <code>256-D</code> <b class="c-green">Rotation</b> adapter passes state across model families at memory speed.</p>
+    </div>
+
+    <div class="card tagged blue">
+      <span data-i18n="s354" class="tag-label">2 · Speculation · Speculative Decoding for Knowledge Swap</span>
+      <h3 data-i18n="s355">Small model drafts the facts, big model reasons</h3>
+      <p data-i18n="s356">Speculative decoding already pairs a small draft model with a large one. With shared geometry, the small <code>0.5B–1.5B</code> model could hand over rotated entity keys instead of draft tokens - swapping in fresh knowledge and rescuing <b>18% of dark-memory hallucinations</b> without fine-tuning.</p>
+    </div>
+
+    <div class="card tagged amber">
+      <span data-i18n="s357" class="tag-label">3 · Hint · Zero-Gradient Knowledge Updates</span>
+      <h3 data-i18n="s358">Weight patches instead of retraining?</h3>
+      <p data-i18n="s359">Follow-up work (<i>Plato's Imprint</i>) hints that facts from a small, fresher model could be written into a frozen LLM's weights in closed form, without continual pretraining. Early, but worth watching.</p>
+      <p data-i18n="s360" style="margin-top: 8px; font-size: .85em; opacity: .8;">→ Hint: <b class="c-amber">weight-space programming</b>? Editing what a model knows directly, the way we edit code.</p>
+    </div>
+
+    <div class="card tagged purple">
+      <span data-i18n="s361" class="tag-label">4 · Speculation · Interpretability &amp; Safety</span>
+      <h3 data-i18n="s362">Find a circuit once, rotate it everywhere</h3>
+      <p data-i18n="s363">If concepts are learned in the same arrangement across models, finding a concept once tells you where it is in other models too. A steering vector, hallucination probe or unlearning edit built for one model could be <b class="c-green">rotated</b> into others instead of being found again in every release, and dangerous capabilities could be isolated and removed.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <h4 data-i18n="s364">Card 4 source (Andrew Trask, "The Platonic Representation Hypothesis has been Validated", Nov 27; 6th implication)</h4>
+    <ul>
+      <li data-i18n="s365"><strong>The black-box problem</strong>: much of the safety and governance difficulty comes from AI being <i>general</i> (dual-use capabilities intertwined) and a <i>black box</i> (we don't know where each capability lives), so we can't isolate dangerous capabilities with confidence.</li>
+      <li data-i18n="s366"><strong>Why PRH opens it</strong>: transplanting a concept from one network to another means we know <i>where</i> it is, and that concepts are stable and legible enough to move. Trask: "an argument that mechanistic interpretability is solvable".</li>
+      <li data-i18n="s367"><strong>Practical version</strong>: steering vectors, hallucination probes, or unlearning edits found in one open-weight model could be rotated across model families instead of rediscovering circuits from scratch every release (also raised by Hazy Research).</li>
+      <li data-i18n="s368"><strong>Policy angle</strong>: "AIs which are really capable in good things and really not capable in bad things."</li>
+      <li data-i18n="s369">Frame it as speculation: today's evidence is single-hop entity keys (see the next slide), not whole capabilities or circuits.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ==================== SLIDE 13: HONEST BOUNDARIES ==================== -->
+<section class="slide" data-section="systems">
+  <div data-i18n="s370" class="kicker red anim">02 // reality check</div>
+  <h2 data-i18n="s371" class="anim d1">Where the cracks still are (<span class="c-red">what's NOT solved</span>)</h2>
+
+  <div class="card-grid cols-3 anim d2 big-tags">
+    <div class="card tagged blue">
+      <span data-i18n="s372" class="tag-label">Boundary 1 · Transfer Rate</span>
+      <h3 data-i18n="s373">41% is a start, not a solution</h3>
+      <p data-i18n="s374">Across 20 model pairs, the median test transfer is <b>41%</b>: most swapped facts still don't flip to the donor's answer. Shared geometry is real, but a rotation captures only part of it - there is plenty of room for improvement.</p>
+    </div>
+
+    <div class="card tagged amber">
+      <span data-i18n="s375" class="tag-label">Boundary 2 · Layer Selection</span>
+      <h3 data-i18n="s376">Picking layers still needs labelled facts</h3>
+      <p data-i18n="s377">The swap layers are chosen by sweeping every <code>(ℓ_A, ℓ_B)</code> pair and scoring transfer on <b>labelled validation facts</b>. Every new model pair or task needs ground-truth answers, and taking the best of many pairs can <b>overfit</b> to that validation set.</p>
+      <p data-i18n="s459" style="margin-top: 8px; font-size: .85em; opacity: .8;">→ Still open in <b>Rosetta Stone zero-pair alignment [2026]</b>.</p>
+    </div>
+
+    <div class="card tagged red">
+      <span data-i18n="s378" class="tag-label">Boundary 3 · Scope</span>
+      <h3 data-i18n="s379">Entity keys ≠ multi-step reasoning</h3>
+      <p data-i18n="s380">Swapping single-hop subject nouns (<code>"France"</code>, <code>"Interstellar"</code>) works in <code>1.5B–27B</code> models. Rotating multi-hop reasoning traces, code plans, or full KV caches is still wide open.</p>
+    </div>
+  </div>
+  <p data-i18n="s460" class="slide-ref anim d3" style="text-align: center;">Ref: <a href="https://dominik-schnaus.github.io/unpaired-rosetta" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Shared Geometry as a Rosetta Stone · dominik-schnaus.github.io/unpaired-rosetta</a></p>
+
+  <aside class="notes">
+    <h4 data-i18n="s381">Keeping It Grounded</h4>
+    <p data-i18n="s382">This keeps expectations calibrated for the discussion: PRH + Plato's Key prove shared structure is real and actionable for factual entity representations, while leaving reasoning state, KV-cache translation, and 100B+ frontier reasoning models wide open for systems research.</p>
+    <h4 data-i18n="s383">Boundary 1 details (transfer rate)</h4>
+    <ul>
+      <li data-i18n="s384">Plato's Key: median test transfer <strong>41%</strong> over 20 donor/recipient pairs, with the best layers at 22–38% of depth.</li>
+      <li data-i18n="s385">Follow-ups already push it up: aligning the full 24-layer trajectory (plus the Qwen BOS-sink fix) reaches <strong>86%</strong> on 32B recipients (<i>Plato's Imprint</i>).</li>
+      <li data-i18n="s386">Weight imprinting still writes only <strong>25–40%</strong> of missed facts permanently.</li>
+    </ul>
+    <h4 data-i18n="s387">Boundary 2 details (layer selection)</h4>
+    <ul>
+      <li data-i18n="s388">Plato's Key steps 10–11: refit <code>R, s</code> for every layer pair, count validation flips, keep the best pair; test facts are used once at the end. Median test transfer <strong>41%</strong>, peaking at <strong>22–38%</strong> of depth.</li>
+      <li data-i18n="s389"><strong>Why labels</strong>: scoring a pair means knowing the right answer for each validation fact, for this exact donor/recipient pair.</li>
+      <li data-i18n="s390"><strong>Why overfitting</strong>: taking the max over <code>L_A × L_B</code> pairs inflates the winner's score (Gröger et al. show the same <code>O(σ √log M)</code> effect for similarity metrics). The held-out test split keeps the headline number honest, but the chosen layers can still be tuned to this fact set and relation mix.</li>
+      <li data-i18n="s391"><strong>The label-free shortcut fails</strong>: <code>mKNN</code> picks layers with <code>4.5%</code> transfer vs <code>41%</code>, so functional tests are still needed.</li>
+      <li data-i18n="s461"><strong>Same wall in zero-pair alignment (Schnaus et al., 2026, "Shared Geometry as a Rosetta Stone")</strong>: GeoWarP (Wasserstein Procrustes) aligns modalities (vision ↔ text, biology, fMRI) with <em>zero</em> paired examples, yet Section 5 flags the exact same gap: <em>"we cannot reliably determine from unpaired data alone whether two spaces are sufficiently similar to be aligned... Developing fully unsupervised alignment prediction scores remains an open problem."</em></li>
+    </ul>
+  </aside>
+</section>
+
+</main>
+
+<script>
+// ===========================================================================
+// 0. LANGUAGE ENGINE (EN default, PL via assets/i18n-pl.js; toggle with L or the button)
+// ===========================================================================
+const UI = {
+  en: {
+    glossary: '📖 Glossary (G)', notes: '🎤 Notes (N)', dark: '🌙 Dark', light: '☀️ Light', lang: '🇵🇱 PL',
+    modeTalk: '🎯 Talk (M)', modeFull: '📄 Full (M)',
+    search: 'Search terms…', noNotes: 'No speaker notes for this slide.', end: '— end of deck —',
+    next: 'NEXT →', elapsed: 'Elapsed', clock: 'Clock', loading: 'Loading…', presenterTitle: '🎤 Presenter Notes — Plato\'s Key',
+    pill: (i, t) => `Step ${i} / ${t} · Press → for next step · Shift+→ skip slide`,
+    replay: '↻ Replay', step: 'step', slide: 'Slide',
+    sections: { setup: 'intro', keys: "plato's key", systems: 'ml systems' }
+  },
+  pl: {
+    glossary: '📖 Słowniczek (G)', notes: '🎤 Notatki (N)', dark: '🌙 Ciemny', light: '☀️ Jasny', lang: '🇬🇧 EN',
+    modeTalk: '🎯 Prezentacja (M)', modeFull: '📄 Pełny (M)',
+    search: 'Szukaj haseł…', noNotes: 'Brak notatek prelegenta dla tego slajdu.', end: '— koniec prezentacji —',
+    next: 'DALEJ →', elapsed: 'Czas', clock: 'Zegar', loading: 'Ładowanie…', presenterTitle: '🎤 Notatki prelegenta — Plato\'s Key',
+    pill: (i, t) => `Krok ${i} / ${t} · → następny krok · Shift+→ pomiń slajd`,
+    replay: '↻ Powtórz', step: 'krok', slide: 'Slajd',
+    sections: { setup: 'start', keys: "plato's key", systems: 'systemy ml' }
+  }
+};
+let LANG = new URLSearchParams(window.location.search).get('lang')
+  || localStorage.getItem('prh-lang')
+  || 'en';
+if (LANG !== 'pl') LANG = 'en';
+const PL = window.PL_DECK || {};
+const i18nEls = Array.from(document.querySelectorAll('[data-i18n]'));
+i18nEls.forEach(el => { el._en = el.innerHTML; });
+
+const ANIM_SRC = {};   // iframe id -> base src (e.g. assets/foo.html?pause)
+document.querySelectorAll('iframe[id]').forEach(f => { ANIM_SRC[f.id] = f.getAttribute('src'); });
+
+// ===========================================================================
+// 1. THEME ENGINE (Warm Light default + Dark toggle via T key or button)
+// ===========================================================================
+let currentTheme = new URLSearchParams(window.location.search).get('theme')
+  || localStorage.getItem('prh-theme')
+  || 'light';
+document.documentElement.setAttribute('data-theme', currentTheme);
+
+// Mobile mode: narrow screens, or touch phones held in landscape. Desktop never matches.
+const MOBILE_MQ = window.matchMedia('(max-width: 820px), (pointer: coarse) and (max-height: 500px)');
+function isMobile() { return MOBILE_MQ.matches; }
+document.documentElement.classList.toggle('mobile', isMobile());
+// On mobile the top-bar buttons show only their leading icon ("📖 Glossary (G)" → "📖")
+function chromeLabel(s) { return isMobile() ? s.split(' ')[0] : s; }
+
+function updateThemeButton() {
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = chromeLabel(currentTheme === 'dark' ? UI[LANG].light : UI[LANG].dark);
+}
+function toggleTheme() {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  localStorage.setItem('prh-theme', currentTheme);
+  updateThemeButton();
+  updateModeButton();
+}
+document.getElementById('theme-toggle').addEventListener('click', e => {
+  e.stopPropagation();
+  toggleTheme();
+});
+updateThemeButton();
+
+// ===========================================================================
+// 1b. VIEW MODE ENGINE (Full offline default vs Talk live presentation; M key)
+// ===========================================================================
+let currentMode = new URLSearchParams(window.location.search).get('mode')
+  || localStorage.getItem('prh-mode')
+  || 'full';
+if (currentMode !== 'talk') currentMode = 'full';
+document.documentElement.setAttribute('data-mode', currentMode);
+
+function updateModeButton() {
+  const btn = document.getElementById('mode-toggle');
+  if (btn) btn.textContent = chromeLabel(currentMode === 'talk' ? UI[LANG].modeFull : UI[LANG].modeTalk);
+}
+function setMode(m, fromBroadcast) {
+  currentMode = m === 'talk' ? 'talk' : 'full';
+  document.documentElement.setAttribute('data-mode', currentMode);
+  localStorage.setItem('prh-mode', currentMode);
+  updateModeButton();
+  if (typeof slides !== 'undefined' && typeof current !== 'undefined') setReveal(current, false);
+  if (typeof channel !== 'undefined' && channel && !fromBroadcast) {
+    channel.postMessage({ type: 'mode', mode: currentMode });
+  }
+}
+function toggleMode() { setMode(currentMode === 'talk' ? 'full' : 'talk'); }
+document.getElementById('mode-toggle').addEventListener('click', e => {
+  e.stopPropagation();
+  toggleMode();
+});
+updateModeButton();
+
+// ===========================================================================
+// 3. SLIDE NAVIGATION + EMBEDDED ANIMATION SUB-STEP SYNC + PRESENTER MODE
+// ===========================================================================
+const isIframe = window.self !== window.top;
+const isPresenter = new URLSearchParams(window.location.search).get('presenter') === '1';
+const slides = Array.from(document.querySelectorAll('.slide'));
+const totalSlides = slides.length;
+
+// Generic reveal steps: elements with .reveal-step appear one per forward press
+// (elements sharing the same data-reveal-group reveal/hide together in one click)
+function revealEls(i) {
+  const inactive = currentMode === 'talk' ? '.full-only' : '.talk-only';
+  return Array.from(slides[i].querySelectorAll('.reveal-step')).filter(el => !el.closest(inactive));
+}
+function setReveal(i, all) {
+  Array.from(slides[i].querySelectorAll('.reveal-step')).forEach(el => el.classList.toggle('shown', all));
+}
+slides.forEach((_, i) => setReveal(i, false));
+
+const EMBEDDED_ANIMS = [
+  {
+    slideIdx: slides.findIndex(s => s.id === 'slide-pk-transfer'),
+    iframe: document.getElementById('pk-transfer-iframe'),
+    pillId: 'pk-transfer-step-pill',
+    cmdType: 'anim-cmd',
+    stateType: 'anim-state',
+    keyType: 'anim-key',
+    id: 'pk-transfer',
+    idx: 0,
+    total: 12
+  },
+  ...[['overview', 'mxz', 4], ['method', 'mx', 3], ['darkmemory', 'fig6', 3], ['shared', 'ss', 3], ['imprint', 'imp', 4]].map(([name, figId, total]) => ({
+    slideIdx: slides.findIndex(s => s.id === `slide-pk-${name}`),
+    iframe: document.getElementById(`pk-${name}-iframe`),
+    pillId: null,
+    cmdType: 'anim-cmd',
+    stateType: 'anim-state',
+    keyType: 'anim-key',
+    id: `pk-${figId}`,
+    idx: 0,
+    total
+  }))
+];
+function getAnimForSlide(slideIdx) {
+  return EMBEDDED_ANIMS.find(a => a.slideIdx === slideIdx) || null;
+}
+
+let current = 0;
+
+const SECTION_NUMS = { setup: '00', keys: '01', systems: '02' };
+function sectionLabel(section) {
+  const key = SECTION_NUMS[section] ? section : 'setup';
+  return { num: SECTION_NUMS[key], name: UI[LANG].sections[key] };
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function sendAnimCmd(anim, action, index) {
+  if (anim && anim.iframe && anim.iframe.contentWindow) {
+    anim.iframe.contentWindow.postMessage({ type: anim.cmdType, action, index }, '*');
+  }
+}
+
+// Mobile bottom bar: replay only on animation slides; position shows the animation step there
+function updateMobileNav() {
+  const anim = getAnimForSlide(current);
+  document.getElementById('mn-replay').hidden = !anim;
+  document.getElementById('mn-pos').textContent = anim
+    ? `${UI[LANG].step} ${anim.idx + 1}/${anim.total}`
+    : `${pad(current + 1)} / ${pad(totalSlides)}`;
+}
+
+function updateAnimPill(anim) {
+  if (anim && anim.slideIdx === current) updateMobileNav();
+  if (!anim || !anim.pillId) return;
+  const pill = document.getElementById(anim.pillId);
+  if (pill) pill.textContent = UI[LANG].pill(anim.idx + 1, anim.total);
+}
+
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d) return;
+  for (const anim of EMBEDDED_ANIMS) {
+    if (d.type === anim.stateType && (!d.id || d.id === anim.id)) {
+      anim.idx = d.index;
+      anim.total = d.total || anim.total;
+      updateAnimPill(anim);
+      return;
+    }
+    if (d.type === anim.keyType && (!d.id || d.id === anim.id)) {
+      if (d.key === 'ArrowRight') stepForward(Boolean(d.shiftKey));
+      else if (d.key === 'ArrowLeft') stepBackward(Boolean(d.shiftKey));
+      else if (d.key === 't' || d.key === 'T') toggleTheme();
+      else if (d.key === 'n' || d.key === 'N') openPresenter();
+      else if (d.key === 'l' || d.key === 'L') toggleLang();
+      else if (d.key === 'm' || d.key === 'M') toggleMode();
+      else if (d.key === 'g' || d.key === 'G') toggleGlossary();
+      return;
+    }
+  }
+});
+
+function updateChrome() {
+  const slide = slides[current];
+  const section = slide.dataset.section || 'setup';
+  const lbl = sectionLabel(section);
+  document.querySelector('#topbar .section-marker').innerHTML =
+    `<span class="num">${lbl.num}</span> ${lbl.name}`;
+  document.querySelector('#topbar .counter').innerHTML =
+    `<span class="cur">${pad(current + 1)}</span> / ${pad(totalSlides)}`;
+  document.getElementById('progress').style.width =
+    ((current / Math.max(totalSlides - 1, 1)) * 100) + '%';
+  updateMobileNav();
+  updateSlideQr();
+}
+
+const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('platos-key-deck') : null;
+let suppressBroadcast = false;
+let presenterStart = null;
+
+function goTo(n) {
+  if (n < 0 || n >= totalSlides || n === current) return;
+  const prev = current;
+  slides[prev].classList.remove('active');
+  slides[prev].classList.add('exiting');
+  current = n;
+  slides[current].classList.add('active');
+  setTimeout(() => slides[prev].classList.remove('exiting'), 360);
+  slides[current].scrollTop = 0;
+
+  setReveal(current, prev > current);
+
+  const activeAnim = getAnimForSlide(current);
+  if (activeAnim && !isPresenter) {
+    const startStep = prev < current ? 0 : (activeAnim.total - 1);
+    activeAnim.idx = startStep;
+    updateAnimPill(activeAnim);
+    sendAnimCmd(activeAnim, 'goto', startStep);
+  }
+
+  updateChrome();
+  if (history.replaceState) history.replaceState(null, '', '#' + current);
+  if (channel && !suppressBroadcast) channel.postMessage({ type: 'goto', slide: current });
+  renderPresenter();
+}
+
+function stepForward(skipSubsteps = false) {
+  if (!isPresenter && !skipSubsteps) {
+    const els = revealEls(current);
+    const hidden = els.find(el => !el.classList.contains('shown'));
+    if (hidden) {
+      const grp = hidden.dataset.revealGroup;
+      if (grp) els.filter(el => el.dataset.revealGroup === grp).forEach(el => el.classList.add('shown'));
+      else hidden.classList.add('shown');
+      return;
+    }
+  }
+  const activeAnim = getAnimForSlide(current);
+  if (!isPresenter && !skipSubsteps && activeAnim && activeAnim.idx < activeAnim.total - 1) {
+    activeAnim.idx += 1;
+    updateAnimPill(activeAnim);
+    sendAnimCmd(activeAnim, 'goto', activeAnim.idx);
+    return;
+  }
+  goTo(current + 1);
+}
+
+function stepBackward(skipSubsteps = false) {
+  if (!isPresenter && !skipSubsteps) {
+    const els = revealEls(current);
+    const shown = els.filter(el => el.classList.contains('shown')).pop();
+    if (shown) {
+      const grp = shown.dataset.revealGroup;
+      if (grp) els.filter(el => el.dataset.revealGroup === grp).forEach(el => el.classList.remove('shown'));
+      else shown.classList.remove('shown');
+      return;
+    }
+  }
+  const activeAnim = getAnimForSlide(current);
+  if (!isPresenter && !skipSubsteps && activeAnim && activeAnim.idx > 0) {
+    activeAnim.idx -= 1;
+    updateAnimPill(activeAnim);
+    sendAnimCmd(activeAnim, 'goto', activeAnim.idx);
+    return;
+  }
+  goTo(current - 1);
+}
+
+
+// ---- Glossary ----
+const glossaryEl = document.getElementById('glossary');
+function glossaryOpen() { return glossaryEl.classList.contains('open'); }
+function toggleGlossary(force) {
+  const open = force === undefined ? !glossaryOpen() : force;
+  glossaryEl.classList.toggle('open', open);
+  if (open) { const q = document.getElementById('g-search'); q.focus(); q.select(); }
+  else document.activeElement && document.activeElement.blur();
+}
+document.getElementById('glossary-btn').addEventListener('click', () => toggleGlossary());
+glossaryEl.querySelector('.g-backdrop').addEventListener('click', () => toggleGlossary(false));
+glossaryEl.querySelector('.g-close').addEventListener('click', () => toggleGlossary(false));
+document.getElementById('g-search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  let shown = 0;
+  glossaryEl.querySelectorAll('.g-item').forEach(it => {
+    const hit = !q || it.textContent.toLowerCase().includes(q);
+    it.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  });
+  glossaryEl.querySelector('.g-empty').style.display = shown ? 'none' : 'block';
+});
+glossaryEl.querySelectorAll('.g-goto').forEach(b => b.addEventListener('click', () => {
+  const g = b.dataset.goto;
+  const idx = /^\d+$/.test(g) ? parseInt(g, 10) - 1 : slides.findIndex(s => s.id === g);
+  toggleGlossary(false);
+  if (idx >= 0) goTo(idx);
+}));
+
+document.addEventListener('keydown', e => {
+  if (isIframe || isPresenter) return;
+  if (glossaryOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); toggleGlossary(false); }
+    e.stopImmediatePropagation();   // block slide navigation while open
+    return;
+  }
+  if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    e.preventDefault();
+    toggleGlossary(true);
+  }
+}, true);
+
+document.addEventListener('keydown', e => {
+  if (isIframe) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault();
+    stepForward(e.shiftKey);
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault();
+    stepBackward(e.shiftKey);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    goTo(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    goTo(totalSlides - 1);
+  } else if (e.key === 't' || e.key === 'T') {
+    toggleTheme();
+  } else if (e.key === 'l' || e.key === 'L') {
+    toggleLang();
+  } else if (e.key === 'm' || e.key === 'M') {
+    toggleMode();
+  } else if (e.key === 'n' || e.key === 'N') {
+    e.preventDefault();
+    openPresenter();
+  } else if (e.key === 'q' || e.key === 'Q') {
+    toggleQr();
+  } else if (e.key === 'Escape') {
+    toggleQr(false);
+  }
+});
+
+document.addEventListener('click', e => {
+  if (isIframe || isPresenter || isMobile()) return;   // mobile: only the bottom-bar arrows navigate
+  if (e.target.closest('button, a, input, iframe, .mknn-iframe-box, #glossary, #qr-overlay')) return;
+  const x = e.clientX / window.innerWidth;
+  if (x < 0.28) stepBackward(false);
+  else stepForward(false);
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => {
+  if (!isIframe && !isPresenter) touchStartX = e.touches[0].clientX;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (isIframe || isPresenter || isMobile()) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) {
+    if (dx < 0) stepForward(false);
+    else stepBackward(false);
+  }
+}, { passive: true });
+
+// Mobile bottom bar
+document.getElementById('mn-prev').addEventListener('click', e => { e.stopPropagation(); stepBackward(false); });
+document.getElementById('mn-next').addEventListener('click', e => { e.stopPropagation(); stepForward(false); });
+document.getElementById('mn-replay').addEventListener('click', e => {
+  e.stopPropagation();
+  const anim = getAnimForSlide(current);
+  if (anim) sendAnimCmd(anim, 'goto', anim.idx);
+});
+MOBILE_MQ.addEventListener('change', () => {
+  document.documentElement.classList.toggle('mobile', isMobile());
+  setLang(LANG, true);   // re-render top-bar labels (icon-only on mobile)
+});
+
+function readHash() {
+  const h = parseInt(location.hash.replace('#', ''), 10);
+  return (!isNaN(h) && h >= 0 && h < totalSlides) ? h : 0;
+}
+window.addEventListener('hashchange', () => goTo(readHash()));
+
+// Presenter View helpers
+function openPresenter() {
+  if (isPresenter) return;
+  const w = window.open(
+    location.pathname + '?presenter=1' + location.hash,
+    'platos-key-presenter',
+    'width=1140,height=800,scrollbars=yes,resizable=yes'
+  );
+  if (w) w.focus();
+}
+document.getElementById('presenter-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  openPresenter();
+});
+
+function getSlideTitle(slide) {
+  if (!slide) return UI[LANG].end;
+  const h = slide.querySelector('h2, h1, h3');
+  if (h) return h.textContent.trim().replace(/\s+/g, ' ');
+  return slide.dataset.section || 'Slide';
+}
+
+function renderPresenter() {
+  if (!isPresenter) return;
+  const slide = slides[current];
+  const next = slides[current + 1];
+  const lbl = sectionLabel(slide.dataset.section || 'setup');
+  document.querySelector('#presenter-view .pv-counter').innerHTML =
+    `<span class="cur">${pad(current + 1)}</span> / ${pad(totalSlides)}`;
+  document.querySelector('#presenter-view .pv-title').textContent = getSlideTitle(slide);
+  document.querySelector('#presenter-view .pv-section').innerHTML =
+    `<span class="num">${lbl.num}</span> ${lbl.name}`;
+  const aside = slide.querySelector('aside.notes');
+  const notesEl = document.querySelector('#presenter-view .pv-notes');
+  notesEl.innerHTML = aside ? aside.innerHTML : `<p><em>${UI[LANG].noNotes}</em></p>`;
+  notesEl.scrollTop = 0;
+  document.querySelector('#presenter-view .pv-next b').textContent =
+    next ? getSlideTitle(next) : UI[LANG].end;
+}
+
+if (channel) {
+  channel.onmessage = e => {
+    if (!e.data) return;
+    if (e.data.type === 'goto' && e.data.slide !== current) {
+      suppressBroadcast = true;
+      goTo(e.data.slide);
+      suppressBroadcast = false;
+    } else if (e.data.type === 'lang' && e.data.lang !== LANG) {
+      setLang(e.data.lang, true);
+    } else if (e.data.type === 'mode' && e.data.mode !== currentMode) {
+      setMode(e.data.mode, true);
+    } else if (e.data.type === 'request-state' && !isPresenter) {
+      channel.postMessage({ type: 'goto', slide: current });
+    }
+  };
+}
+
+function updateClocks() {
+  if (!isPresenter) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  document.querySelector('.pv-clock .val.time').textContent = `${hh}:${mm}`;
+  if (presenterStart === null) presenterStart = Date.now();
+  const sec = Math.floor((Date.now() - presenterStart) / 1000);
+  const em = String(Math.floor(sec / 60)).padStart(2, '0');
+  const es = String(sec % 60).padStart(2, '0');
+  document.querySelector('.pv-clock .val.elapsed').textContent = `${em}:${es}`;
+}
+
+EMBEDDED_ANIMS.forEach(anim => {
+  if (anim.iframe) {
+    anim.iframe.addEventListener('load', () => {
+      if (current === anim.slideIdx && !isPresenter) {
+        sendAnimCmd(anim, 'goto', anim.idx);
+      }
+    });
+  }
+});
+
+
+// ---- Per-slide QR code (desktop): scan to open the current slide on the blog ----
+// Set SLIDE_LINK to this deck's public URL once it is published; while empty, no QR is shown.
+const SLIDE_LINK = 'https://piotrgoral.github.io/talks/platos-key/';
+const qrBtn = document.getElementById('slide-qr');
+const qrOverlay = document.getElementById('qr-overlay');
+function slideUrl(i) { return SLIDE_LINK + '#' + i; }
+function qrSvg(text) {
+  const qr = qrcode(0, 'L');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount(), q = 2;
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + q},${r + q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges"><path d="${d}" fill="#111"/></svg>`;
+}
+// Only on the title slide, the live-animation slide
+const QR_SLIDES = new Set([0,
+  ...['slide-pk-transfer'].map(id => slides.findIndex(s => s.id === id))]);
+let qrFor = -1;
+function updateSlideQr() {
+  if (!SLIDE_LINK || typeof qrcode === 'undefined' || isIframe || isPresenter) return;   // offline: no QR
+  const show = QR_SLIDES.has(current);
+  qrBtn.classList.toggle('ready', show);
+  if (!show) { toggleQr(false); return; }
+  if (qrFor !== current) {
+    qrFor = current;
+    const svg = qrSvg(slideUrl(current));
+    qrBtn.innerHTML = svg;
+    qrOverlay.querySelector('.qr-big').innerHTML = svg;
+  }
+  qrOverlay.querySelector('.qr-cap').textContent =
+    `${UI[LANG].slide} ${pad(current + 1)} · ${slideUrl(current).replace(/^https:\/\//, '')}`;
+}
+function toggleQr(force) {
+  const open = force === undefined ? !qrOverlay.classList.contains('open') : force;
+  qrOverlay.classList.toggle('open', open && qrBtn.classList.contains('ready'));
+}
+qrBtn.addEventListener('click', e => { e.stopPropagation(); toggleQr(true); });
+qrOverlay.addEventListener('click', e => { e.stopPropagation(); toggleQr(false); });
+
+// ---- Language switching ----
+function setLang(l, fromBroadcast) {
+  LANG = l === 'pl' ? 'pl' : 'en';
+  localStorage.setItem('prh-lang', LANG);
+  document.documentElement.setAttribute('lang', LANG);
+  i18nEls.forEach(el => {
+    const k = el.dataset.i18n;
+    el.innerHTML = (LANG === 'pl' && PL[k] !== undefined) ? PL[k] : el._en;
+  });
+  // Chrome
+  document.getElementById('glossary-btn').textContent = chromeLabel(UI[LANG].glossary);
+  document.getElementById('presenter-btn').textContent = UI[LANG].notes;
+  document.getElementById('lang-toggle').textContent = chromeLabel(UI[LANG].lang);
+  document.getElementById('mn-replay').textContent = UI[LANG].replay;
+  document.getElementById('g-search').placeholder = UI[LANG].search;
+  document.querySelector('#presenter-view .pv-next').firstChild.nodeValue = UI[LANG].next + ' ';
+  document.querySelector('#presenter-view .pv-clock .lab').textContent = UI[LANG].elapsed;
+  document.querySelectorAll('#presenter-view .pv-clock .lab')[1].textContent = UI[LANG].clock;
+  if (isPresenter) document.title = UI[LANG].presenterTitle;
+  updateThemeButton();
+  updateModeButton();
+  // Embedded animations are separate documents: reload them with ?lang=
+  EMBEDDED_ANIMS.forEach(anim => {
+    if (!anim.iframe) return;
+    const base = ANIM_SRC[anim.iframe.id];
+    const want = LANG === 'pl' ? base + (base.includes('?') ? '&' : '?') + 'lang=pl' : base;
+    if (anim.iframe.getAttribute('src') !== want) anim.iframe.setAttribute('src', want);
+    updateAnimPill(anim);
+  });
+  updateChrome();
+  renderPresenter();
+  if (channel && !fromBroadcast) channel.postMessage({ type: 'lang', lang: LANG });
+}
+function toggleLang() { setLang(LANG === 'pl' ? 'en' : 'pl'); }
+document.getElementById('lang-toggle').addEventListener('click', e => { e.stopPropagation(); toggleLang(); });
+
+// Init
+slides[0].classList.remove('active');
+current = readHash();
+slides[current].classList.add('active');
+updateChrome();
+
+if (isIframe) {
+  document.documentElement.classList.add('in-iframe');
+}
+setLang(LANG, true);   // apply the saved / requested language (also sets button labels)
+if (isPresenter) {
+  document.documentElement.classList.add('presenter-mode');
+  document.title = UI[LANG].presenterTitle;
+  renderPresenter();
+  if (channel) channel.postMessage({ type: 'request-state' });
+  updateClocks();
+  setInterval(updateClocks, 1000);
+}
+</script>
+</body>
+</html>

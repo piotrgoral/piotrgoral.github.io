@@ -7,6 +7,18 @@ ShowToc: false
 ShowPostNavLinks: false
 ShowBreadCrumbs: false
 items:
+  - title: "Plato's Key"
+    url: "/talks/platos-key/"
+    venue: "Latent Space LLM Paper Club"
+    date: "December 2026"
+    links:
+      - kind: "slides"
+        label: "Slides"
+        url: "/talks/platos-key/"
+      - kind: "event"
+        label: "Event"
+        url: "https://luma.com/d6xlllyz?tk=5FNlfT"
+
   - title: "The Platonic Representation: From Hypothesis to Keys"
     url: "/talks/platonic-representation/"
     venue: "The Toronto ML Systems Group"
