@@ -22,11 +22,13 @@
         {{- end }}
       </h2>
     </header>
-    {{- if or .venue .date }}
+    {{- if or .venue .date .status }}
     <div class="card-meta">
       {{- with .venue }}<span>{{ . }}</span>{{- end }}
-      {{- if and .venue .date }}<span class="card-meta-sep">·</span>{{- end }}
+      {{- if and .venue (or .date .status) }}<span class="card-meta-sep">·</span>{{- end }}
       {{- with .date }}<span>{{ . }}</span>{{- end }}
+      {{- if and .date .status }}<span class="card-meta-sep">·</span>{{- end }}
+      {{- with .status }}<span>{{ . }}</span>{{- end }}
     </div>
     {{- end }}
     {{- with .summary }}
