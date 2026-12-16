@@ -1059,10 +1059,6 @@ html.presenter-mode #slide-qr, html.presenter-mode #qr-overlay { display: none !
 <!-- ==================== SLIDE 3: LIVE FIT / SELECT / SWAP ANIMATION ==================== -->
 <section class="slide" data-section="keys" id="slide-pk-transfer">
   <div class="mknn-stage-wrap">
-    <div data-i18n="s252" class="mknn-topbar">
-      <span>Build the dataset → Fit the map → Select the layers <span style="opacity:.7; font-size:.9em;">· Custom animation illustrating Hazy Research (2026)</span></span>
-      <span id="pk-transfer-step-pill" class="pill green">Step 1 / 13 · Press → for next step · Shift+→ skip slide</span>
-    </div>
     <div class="mknn-iframe-box">
       <iframe id="pk-transfer-iframe" src="assets/platos-key-rotation-transfer.html?pause&amp;dataset" title="Plato's Key: build the dataset, fit the rotation map on training facts, then select swap layers by validation transfer accuracy"></iframe>
     </div>
@@ -1545,13 +1541,13 @@ const EMBEDDED_ANIMS = [
   {
     slideIdx: slides.findIndex(s => s.id === 'slide-pk-transfer'),
     iframe: document.getElementById('pk-transfer-iframe'),
-    pillId: 'pk-transfer-step-pill',
+    pillId: null,
     cmdType: 'anim-cmd',
     stateType: 'anim-state',
     keyType: 'anim-key',
     id: 'pk-transfer',
     idx: 0,
-    total: 12
+    total: 13
   },
   ...[['overview', 'mxz', 4], ['method', 'mx', 3], ['darkmemory', 'fig6', 3], ['shared', 'ss', 3], ['imprint', 'imp', 4]].map(([name, figId, total]) => ({
     slideIdx: slides.findIndex(s => s.id === `slide-pk-${name}`),
