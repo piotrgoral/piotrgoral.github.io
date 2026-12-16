@@ -597,6 +597,7 @@
     transition: opacity .42s ease, transform .42s var(--ease);
   }
   .infoCard.on { opacity: 1; transform: none; }
+  .infoCard.on a { pointer-events: auto; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .icKick { font: 700 17.5px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
   .icMain { font-size: 25px; line-height: 1.26; font-weight: 700; color: var(--ink); max-width: 900px; }
   .icMain b.a { color: var(--donor-ink); }
@@ -834,7 +835,8 @@
 
     <div class="infoCard" id="cardM">
       <div class="icKick">Fit · shared space</div>
-      <div class="icMain">Following the <b>Platonic Representation Hypothesis</b> — that neural networks converge toward a shared representation of reality — we place both clouds in <b>one shared space</b></div>
+      <div class="icMain">Following the <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener" title="The Platonic Representation Hypothesis (Huh et al., 2024)"><b>Platonic Representation Hypothesis</b> ↗</a> — that neural networks converge toward a shared representation of reality — we place both clouds in <b>one shared space</b></div>
+      <div class="icSub"><a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. (2024), <i>The Platonic Representation Hypothesis</i> · arXiv:2405.07987 ↗</a></div>
     </div>
 
     <div class="infoCard" id="card3">
