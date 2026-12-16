@@ -63,6 +63,11 @@ enableRobotsTXT = true
     name = "Talks"
     url = "/talks/"
     weight = 15
+  [[menu.main]]
+    identifier = "study-groups"
+    name = "Study Groups"
+    url = "/study-groups/"
+    weight = 18
 
 [markup]
   [markup.goldmark.renderer]
