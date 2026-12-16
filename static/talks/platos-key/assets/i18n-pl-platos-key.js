@@ -6,7 +6,7 @@ Object.assign(window.PL_DECK, {
 "pkt1": "Czas testu · Odłożony fakt",
 "pkt2": "<strong>To jest czas testu</strong>: na slajdzie 3 (krok 2) France i Germany trafiły do zbioru <strong>testowego</strong>. Mapę dopasowano bez nich i warstwy wybrano bez nich. Teraz używamy obu, bez zmian, na tym fakcie.",
 "pkd2": "<strong>Krok 2 (podział)</strong>: Dzielimy pulę <strong>według podmiotu</strong> na train (dopasowanie mapy), walidację (wybór warstw) i test (jednorazowy raport). Praca: 8 800 faktów, 16 relacji.",
-"s252": "<span><b class=\"c-green\">PRZEBIEG NA ŻYWO</b> · Zbuduj zbiór danych → Dopasuj mapę → Wybierz warstwy <span style=\"opacity:.7; font-size:.9em;\">· Własna animacja ilustrująca Hazy Research (2026)</span></span> <span class=\"pill green\" id=\"pk-transfer-step-pill\">Krok 1 / 13 · → następny krok · Shift+→ pomiń slajd</span>",
+"s252": "<span>Zbuduj zbiór danych → Dopasuj mapę → Wybierz warstwy <span style=\"opacity:.7; font-size:.9em;\">· Własna animacja ilustrująca Hazy Research (2026)</span></span> <span class=\"pill green\" id=\"pk-transfer-step-pill\">Krok 1 / 13 · → następny krok · Shift+→ pomiń slajd</span>",
 "s253": "13 kroków animacji (klawisz →)",
 "s254": "<strong>Krok 3 (zbieranie kluczy)</strong>: Każdy prompt treningowy (<code>\"The capital of Japan is\"</code>) przechodzi przez cały zamrożony Donor i Recipient; kluczem jest stan ukryty na <strong>ostatnim tokenie podmiotu</strong>. Tylko fakty treningowe. Z której warstwy bierzemy klucz, zostawiamy otwarte do kroku 9.",
 "s255": "<strong>Krok 4 (centrowanie)</strong>: Każda chmura ma własną średnią kluczy <code>μ</code>; odejmujemy ją, by obie chmury leżały wokół początku układu.",
